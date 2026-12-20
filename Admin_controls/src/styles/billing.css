@@ -1,0 +1,97 @@
+@tailwind components;
+@tailwind utilities;
+
+/* Scoped defaults for Billing views using zero-specificity :where() so
+   Tailwind utility classes always win while existing Admin pages remain unaffected. */
+:where(.billing-scope) {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+  line-height: 1.5;
+}
+
+:where(.billing-scope *, .billing-scope ::before, .billing-scope ::after) {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: #e2e8f0;
+}
+
+:where(.billing-scope h1, .billing-scope h2, .billing-scope h3, .billing-scope h4, .billing-scope p) {
+  margin: 0;
+}
+
+:where(.billing-scope a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(.billing-scope button, .billing-scope input, .billing-scope select, .billing-scope textarea) {
+  font-family: inherit;
+  font-feature-settings: inherit;
+  color: inherit;
+}
+
+:where(.billing-scope button) {
+  background-color: transparent;
+  background-image: none;
+  cursor: pointer;
+}
+
+:where(.billing-scope table) {
+  border-collapse: collapse;
+}
+
+/* Single-page A4 & A5 Invoice Print Mode */
+@media print {
+  @page {
+    margin: 7mm;
+  }
+
+  body:has(.print-only-container) .admin-sidebar,
+  body:has(.print-only-container) .admin-topbar {
+    display: none !important;
+  }
+
+  body:has(.print-only-container) .admin-content,
+  body:has(.print-only-container) .admin-main,
+  body:has(.print-only-container) .admin-page {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body:has(.print-only-container) {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .billing-scope .no-print {
+    display: none !important;
+  }
+
+  .billing-scope .print-only-container {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 auto !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .billing-scope .print-a4-mode {
+    width: 100% !important;
+    max-width: 196mm !important;
+    padding: 4mm !important;
+    font-size: 11px !important;
+  }
+
+  .billing-scope .print-a5-mode {
+    width: 100% !important;
+    max-width: 136mm !important;
+    padding: 3mm !important;
+    font-size: 10px !important;
+  }
+}

@@ -1,0 +1,766 @@
+/* ==========================================================================
+   ADMIN STUDENTS & INVITATIONS STYLES — adminStudents.css
+   Strictly adheres to Dr. Abdul Admin Theme & Design Tokens.
+   No additional/foreign color themes.
+   ========================================================================== */
+
+/* Stat Cards Unified Theme */
+.admin-students-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-student-stat-card {
+  background: var(--admin-surface);
+  border: 1.5px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--admin-shadow-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.admin-student-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--admin-border-hover);
+  box-shadow: var(--admin-shadow-hover);
+}
+
+.admin-student-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--admin-accent-light);
+  color: var(--admin-accent);
+  border: 1px solid rgba(165, 81, 102, 0.22);
+  flex-shrink: 0;
+}
+
+.admin-student-stat-val {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--admin-text);
+  line-height: 1.15;
+}
+
+.admin-student-stat-lbl {
+  font-size: 0.72rem;
+  color: var(--admin-text-faint);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.25rem;
+}
+
+/* Generator & Info Card (Invitations) */
+.admin-invitation-generator-card {
+  background: var(--admin-surface);
+  border: 1.5px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--admin-shadow-sm);
+  max-width: 840px;
+}
+
+.admin-invitation-generator-card .admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 360px));
+  column-gap: 2rem;
+  row-gap: 1.15rem;
+  justify-content: start;
+}
+
+.admin-invitation-generator-card .admin-field-group {
+  max-width: 360px;
+}
+
+.admin-invitation-generator-card .admin-field-input,
+.admin-invitation-generator-card .admin-field-select {
+  width: 100%;
+  max-width: 360px;
+}
+
+.admin-invitation-generator-card .admin-usage-count-input {
+  max-width: 160px !important;
+}
+
+.admin-card-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-card-section-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--admin-accent-light);
+  color: var(--admin-accent);
+  border: 1px solid rgba(165, 81, 102, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-card-section-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.admin-card-section-desc {
+  font-size: 0.8rem;
+  color: var(--admin-text-muted);
+  margin: 0.15rem 0 0 0;
+}
+
+/* Newly Generated Link Panel */
+.admin-generated-link-box {
+  margin-top: 1.25rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--admin-accent-light);
+  border: 1.5px solid rgba(165, 81, 102, 0.35);
+  border-radius: var(--admin-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-link-info {
+  flex: 1;
+  min-width: 260px;
+}
+
+.admin-link-header-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--admin-accent);
+  margin-bottom: 0.35rem;
+}
+
+.admin-link-text {
+  font-family: monospace;
+  font-size: 0.825rem;
+  color: var(--admin-text);
+  word-break: break-all;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--admin-border);
+  user-select: all;
+}
+
+/* Course Badges adhering to theme */
+.course-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.course-badge-bpt {
+  background: var(--admin-surface-2);
+  color: var(--admin-text);
+  border: 1px solid var(--admin-border);
+}
+
+.course-badge-mpt {
+  background: var(--admin-accent-light);
+  color: var(--admin-accent);
+  border: 1px solid rgba(165, 81, 102, 0.35);
+}
+
+.specialization-tag {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--admin-text-muted);
+  margin-top: 0.25rem;
+  line-height: 1.25;
+}
+
+/* Table Specific Layouts & Widths for Students */
+.students-table th:nth-child(1),
+.students-table td:nth-child(1) {
+  width: 13%; /* Reg Number */
+}
+
+.students-table th:nth-child(2),
+.students-table td:nth-child(2) {
+  width: 19%; /* Student Name & Personal Details */
+}
+
+.students-table th:nth-child(3),
+.students-table td:nth-child(3) {
+  width: 17%; /* Course & Specialization */
+}
+
+.students-table th:nth-child(4),
+.students-table td:nth-child(4) {
+  width: 13%; /* Academic Year & Semester */
+}
+
+.students-table th:nth-child(5),
+.students-table td:nth-child(5) {
+  width: 18%; /* College & University */
+}
+
+.students-table th:nth-child(6),
+.students-table td:nth-child(6) {
+  width: 13%; /* Mobile & Email */
+}
+
+.students-table th:nth-child(7),
+.students-table td:nth-child(7) {
+  width: 7%; /* Actions */
+  text-align: right;
+}
+
+/* Table Specific Layouts & Widths for Invitations */
+.invitations-table th:nth-child(1),
+.invitations-table td:nth-child(1) {
+  width: 20%; /* Invitation Token / Ref */
+}
+
+.invitations-table th:nth-child(2),
+.invitations-table td:nth-child(2) {
+  width: 25%; /* Recipient & Notes */
+}
+
+.invitations-table th:nth-child(3),
+.invitations-table td:nth-child(3) {
+  width: 12%; /* Status */
+}
+
+.invitations-table th:nth-child(4),
+.invitations-table td:nth-child(4) {
+  width: 18%; /* Schedule & Validity */
+}
+
+.invitations-table th:nth-child(5),
+.invitations-table td:nth-child(5) {
+  width: 15%; /* Used By */
+}
+
+.invitations-table th:nth-child(6),
+.invitations-table td:nth-child(6) {
+  width: 10%; /* Actions */
+  text-align: right;
+}
+
+/* Cell alignment utilities */
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+
+.cell-primary {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--admin-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-secondary {
+  font-size: 0.71rem;
+  color: var(--admin-text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+/* Row Action Buttons adhering to theme */
+.admin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.admin-icon-btn:hover {
+  background: var(--admin-surface-2);
+  border-color: var(--admin-accent);
+  color: var(--admin-accent);
+}
+
+.admin-icon-btn.btn-delete:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+  background: #fef2f2;
+}
+
+.admin-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Modal Windows */
+.admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+.admin-modal-card {
+  background: var(--admin-surface);
+  border-radius: var(--admin-radius);
+  border: 1.5px solid var(--admin-border);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22);
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-modal-header {
+  padding: 1.15rem 1.4rem;
+  border-bottom: 1.5px solid var(--admin-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--admin-surface-2);
+}
+
+.admin-modal-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.admin-modal-body {
+  padding: 1.4rem;
+}
+
+.admin-modal-footer {
+  padding: 1rem 1.4rem;
+  border-top: 1.5px solid var(--admin-border);
+  background: var(--admin-surface-2);
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* Modal Form Section and Fields */
+.admin-form-section {
+  margin-bottom: 1.35rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px dashed var(--admin-border);
+}
+
+.admin-form-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.admin-form-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--admin-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.75rem;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.admin-form-grid-full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.admin-field-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.admin-field-input,
+.admin-field-select {
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid #94a3b8;
+  border-radius: var(--admin-radius-sm);
+  font-size: 0.825rem;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-field-input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.admin-field-input:hover,
+.admin-field-select:hover {
+  border-color: #64748b;
+}
+
+.admin-field-input:focus,
+.admin-field-select:focus {
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px var(--admin-accent-light);
+}
+
+.admin-field-error {
+  font-size: 0.72rem;
+  color: #ef4444;
+}
+
+/* Toast alert notification */
+.admin-toast-alert {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.15rem;
+  border-radius: var(--admin-radius-sm);
+  font-size: 0.825rem;
+  font-weight: 500;
+  box-shadow: var(--admin-shadow-hover);
+  animation: toastFadeIn 0.25s ease;
+}
+
+@keyframes toastFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-toast-success {
+  background: var(--admin-surface);
+  border: 1.5px solid var(--admin-accent);
+  color: var(--admin-text);
+}
+
+.admin-toast-success svg {
+  color: var(--admin-accent);
+}
+
+.admin-toast-error {
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  color: #991b1b;
+}
+
+.admin-toast-error svg {
+  color: #ef4444;
+}
+
+/* Textarea matching admin-field-input */
+.admin-field-textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid #94a3b8;
+  border-radius: var(--admin-radius-sm);
+  font-size: 0.84rem;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  outline: none;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-field-textarea::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.admin-field-textarea:hover {
+  border-color: #64748b;
+}
+
+.admin-field-textarea:focus {
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px var(--admin-accent-light);
+}
+
+/* Student Details Page Layout & Alignment */
+.admin-breadcrumbs {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.admin-breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--admin-accent);
+  text-decoration: none;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--admin-radius-sm);
+  background: var(--admin-surface);
+  border: 1px solid rgba(165, 81, 102, 0.28);
+  transition: all 0.15s ease;
+}
+
+.admin-breadcrumb-link:hover {
+  background: var(--admin-accent-light);
+  border-color: var(--admin-accent);
+}
+
+.student-details-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.student-details-hero {
+  background: var(--admin-surface);
+  border: 1.5px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.student-details-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.student-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: var(--admin-accent-light);
+  color: var(--admin-accent);
+  border: 1.5px solid rgba(165, 81, 102, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.student-details-name {
+  margin: 0 0 0.4rem;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--admin-text);
+  line-height: 1.2;
+}
+
+.student-details-reg {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.admin-students-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.admin-btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #dc2626;
+}
+
+.admin-btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.student-details-sections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+@media (max-width: 1024px) {
+  .student-details-sections {
+    grid-template-columns: 1fr;
+  }
+}
+
+.student-detail-box {
+  background: var(--admin-surface);
+  border: 1.5px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.student-detail-box-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--admin-accent);
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1.5px solid var(--admin-surface-2);
+}
+
+.student-detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.58rem 0;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.45);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.student-detail-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0.15rem;
+}
+
+.student-detail-lbl {
+  color: #64748b;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.student-detail-val {
+  color: var(--admin-text);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* Modals using admin-modal with header/body/footer (e.g. StudentDetails Edit & Delete) */
+.admin-modal:has(.admin-modal-header) {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
+
+.admin-modal.admin-modal-wide {
+  max-width: 720px;
+  width: 100%;
+}
+
+.admin-modal:has(.admin-modal-header) > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.admin-modal:has(.admin-modal-header) .admin-modal-body {
+  margin-bottom: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.admin-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.admin-modal-close:hover {
+  border-color: var(--admin-accent);
+  color: var(--admin-accent);
+}

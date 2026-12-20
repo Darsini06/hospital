@@ -1,0 +1,56 @@
+/* ==========================================================================
+   Global Color Master File (global.color.css)
+   Change these 4 primary color codes here to update the entire application!
+   ========================================================================== */
+
+:root {
+   /* ==========================================
+     THE 4 CORE COLOR CODES (EDIT THESE 4 CODES)
+     ========================================== */
+   --color-pink-mist: #F7DAE7;
+   /* Light Tint / Subtle Highlights / Soft Pill Tracks */
+   --color-bubblegum: #E2B4C1;
+   /* Soft Rose / Borders / Badges / Sub-accents */
+   --color-cherry-soda: #D38C9D;
+   /* Medium Rose / Active States / Secondary Buttons */
+   --color-ruby-petals: #A55166;
+   /* Deep Ruby / Primary Brand Buttons / Key Accents */
+
+   /* ==========================================
+     HARMONIC SYSTEM MAPPINGS (Auto-calculated from the 4 colors above)
+     ========================================== */
+
+   /* Primary & Accent Semantic Aliases */
+   --teal-900: #4A1926;
+   /* Deep Dark Ruby Tone for Dark Banners / Scrolled Nav */
+   --teal-800: #70263C;
+   /* Dark Brand Tone */
+   --teal-700: var(--color-ruby-petals);
+   /* #A55166 - Primary Buttons, Icons, Key Links */
+   --teal-600: #BA647B;
+   --teal-500: var(--color-cherry-soda);
+   /* #D38C9D - Active Chips, Secondary Accents */
+   --teal-400: #D898A7;
+   --teal-300: var(--color-bubblegum);
+   /* #E2B4C1 - Borders, Watermarks, Highlights */
+   --teal-200: #ECC7D3;
+   --teal-100: var(--color-pink-mist);
+   /* #F7DAE7 - Soft Backgrounds, Badge Surfaces */
+   --teal-50: #FDF4F8;
+   /* Ultra-soft Surface Tint */
+
+   /* Coral / Secondary Accent Aliases */
+   --coral-600: var(--color-ruby-petals);
+   --coral-500: var(--color-cherry-soda);
+   --coral-100: var(--color-pink-mist);
+   --coral-50: #FDF2F6;
+
+   /* Surfaces & Borders */
+   --border-teal-light: var(--color-pink-mist);
+   --bg-tint: #FDF2F6;
+   --bg-secondary: #FFF8FA;
+
+   /* Glowing Shadows */
+   --shadow-teal-glow: 0 0 24px rgba(165, 81, 102, 0.35);
+   --shadow-coral-glow: 0 0 20px rgba(211, 140, 157, 0.4);
+}

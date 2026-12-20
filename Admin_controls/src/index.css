@@ -1,0 +1,17 @@
+@import './global.color.css';
+@import './admin.css';
+@import './styles/billing.css';
+
+/* Admin Controls base reset & typography */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body, 'Inter', system-ui, -apple-system, sans-serif);
+  background: var(--admin-bg, #eef2f7);
+  color: var(--admin-text, #131a25);
+  -webkit-font-smoothing: antialiased;
+}
