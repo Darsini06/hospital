@@ -8,6 +8,7 @@ import { postFinancialTransaction } from "../services/finance.service";
 import { generateNextCode } from "../utils/codes";
 import { AppError, asyncHandler } from "../utils/errors";
 import { buildPaginatedResponse, parsePagination, resolveTotalCount } from "../utils/pagination";
+import { assertSameHospital } from "../utils/tenant";
 
 const router = Router();
 
@@ -61,6 +62,7 @@ router.get(
     const statusFilter = typeof req.query.status === "string" ? req.query.status : "ALL";
 
     const where = {
+      hospital_id: req.user!.hospitalId,
       ...(statusFilter !== "ALL" ? { status: statusFilter } : {}),
       ...(pg.search
         ? {
@@ -109,27 +111,30 @@ router.get(
   "/invoices/:id",
   requirePermission("billing", "view"),
   asyncHandler(async (req, res) => {
-    const inv = await prisma.invoice.findUnique({
-      where: { id: req.params.id },
-      include: {
-        patient: true,
-        generator: true,
-        items: {
-          include: {
-            physio_plan: { select: { id: true, plan_number: true, treatment_name: true, total_sessions: true, payment_type: true } }
+    const inv = assertSameHospital(
+      await prisma.invoice.findUnique({
+        where: { id: req.params.id },
+        include: {
+          patient: true,
+          generator: true,
+          items: {
+            include: {
+              physio_plan: { select: { id: true, plan_number: true, treatment_name: true, total_sessions: true, payment_type: true } }
+            }
+          },
+          payments: {
+            include: { receiver: { select: { first_name: true, last_name: true } } },
+            orderBy: { payment_date: "desc" }
+          },
+          refunds: {
+            include: { processor: { select: { first_name: true, last_name: true } } },
+            orderBy: { created_at: "desc" }
           }
-        },
-        payments: {
-          include: { receiver: { select: { first_name: true, last_name: true } } },
-          orderBy: { payment_date: "desc" }
-        },
-        refunds: {
-          include: { processor: { select: { first_name: true, last_name: true } } },
-          orderBy: { created_at: "desc" }
         }
-      }
-    });
-    if (!inv) throw new AppError("Invoice not found", 404);
+      }),
+      req.user!.hospitalId,
+      "Invoice"
+    );
 
     const tot = Number(inv.total_amount);
     const paid = Number(inv.paid_amount);
@@ -154,9 +159,16 @@ router.post(
     const total = Number((body.subtotal_amount - body.discount_amount).toFixed(2));
 
     const invoice = await prisma.$transaction(async (tx) => {
-      const invNumber = await generateNextCode(tx, "invoices", "invoice_number", "INV", 6, 100001);
+      assertSameHospital(
+        await tx.patient.findUnique({ where: { id: body.patient_id } }),
+        user.hospitalId,
+        "Patient"
+      );
+
+      const invNumber = await generateNextCode(tx, "invoices", "invoice_number", "INV", 6, 100001, user.hospitalId);
       const created = await tx.invoice.create({
         data: {
+          hospital_id: user.hospitalId,
           invoice_number: invNumber,
           patient_id: body.patient_id,
           billing_type: body.billing_type,
@@ -171,6 +183,7 @@ router.post(
 
       await tx.invoiceItem.create({
         data: {
+          hospital_id: user.hospitalId,
           invoice_id: created.id,
           charge_category:
             body.billing_type === "Physiotherapy-Package"
@@ -220,8 +233,11 @@ router.patch(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const inv = await tx.invoice.findUnique({ where: { id } });
-      if (!inv) throw new AppError("Invoice not found", 404);
+      const inv = assertSameHospital(
+        await tx.invoice.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Invoice"
+      );
       const sub = Number(inv.subtotal_amount);
       if (discount_amount > sub) throw new AppError("Discount cannot exceed subtotal", 400);
 
@@ -270,7 +286,9 @@ router.get(
   asyncHandler(async (req, res) => {
     const pg = parsePagination(req.query as Record<string, unknown>, 10);
     const methodFilter = typeof req.query.method === "string" ? req.query.method : "ALL";
+    const hospitalId = req.user!.hospitalId;
     const where = {
+      hospital_id: hospitalId,
       ...(methodFilter !== "ALL" ? { payment_method: methodFilter } : {}),
       ...(pg.search
         ? {
@@ -294,6 +312,7 @@ router.get(
       }),
       prisma.refund.findMany({
         relationLoadStrategy: "join",
+        where: { hospital_id: hospitalId },
         include: { invoice: true, patient: true, processor: true },
         orderBy: { created_at: "desc" }
       })
@@ -318,17 +337,21 @@ router.post(
     const user = req.user!;
 
     const payment = await prisma.$transaction(async (tx) => {
-      const inv = await tx.invoice.findUnique({ where: { id: invoiceId } });
-      if (!inv) throw new AppError("Invoice not found", 404);
+      const inv = assertSameHospital(
+        await tx.invoice.findUnique({ where: { id: invoiceId } }),
+        user.hospitalId,
+        "Invoice"
+      );
 
       const balance = Number(inv.total_amount) - Number(inv.paid_amount) + Number(inv.refunded_amount);
       if (body.amount > balance + 0.01) {
         throw new AppError(`Payment exceeds remaining balance (${balance.toFixed(2)})`, 400);
       }
 
-      const payNumber = await generateNextCode(tx, "payments", "payment_number", "PAY", 6, 100001);
+      const payNumber = await generateNextCode(tx, "payments", "payment_number", "PAY", 6, 100001, user.hospitalId);
       const created = await tx.payment.create({
         data: {
+          hospital_id: user.hospitalId,
           payment_number: payNumber,
           invoice_id: inv.id,
           patient_id: inv.patient_id,
@@ -364,6 +387,7 @@ router.post(
       const deptCode = inv.billing_type.startsWith("Physiotherapy") ? "PHYSIO" : "BILL";
 
       await postFinancialTransaction(tx, {
+        hospitalId: user.hospitalId,
         transactionType: "Income",
         accountCode: acctCode,
         departmentCode: deptCode,
@@ -405,17 +429,21 @@ router.post(
     const user = req.user!;
 
     const refund = await prisma.$transaction(async (tx) => {
-      const inv = await tx.invoice.findUnique({ where: { id: invoiceId } });
-      if (!inv) throw new AppError("Invoice not found", 404);
+      const inv = assertSameHospital(
+        await tx.invoice.findUnique({ where: { id: invoiceId } }),
+        user.hospitalId,
+        "Invoice"
+      );
 
       const refundable = Number(inv.paid_amount) - Number(inv.refunded_amount);
       if (body.refund_amount > refundable + 0.01) {
         throw new AppError(`Refund exceeds net paid amount (${refundable.toFixed(2)})`, 400);
       }
 
-      const refNumber = await generateNextCode(tx, "refunds", "refund_number", "REF", 6, 100001);
+      const refNumber = await generateNextCode(tx, "refunds", "refund_number", "REF", 6, 100001, user.hospitalId);
       const created = await tx.refund.create({
         data: {
+          hospital_id: user.hospitalId,
           refund_number: refNumber,
           invoice_id: inv.id,
           patient_id: inv.patient_id,
@@ -442,6 +470,7 @@ router.post(
       });
 
       await postFinancialTransaction(tx, {
+        hospitalId: user.hospitalId,
         transactionType: "Expense",
         accountCode: "5030",
         departmentCode: "BILL",
@@ -480,8 +509,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.invoice.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Invoice not found", 404);
+      const existing = assertSameHospital(
+        await tx.invoice.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Invoice"
+      );
       const saved = await tx.invoice.update({
         where: { id },
         data: { status: "Cancelled", updated_by: user.employeeId }

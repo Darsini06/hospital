@@ -9,17 +9,149 @@ datasource db {
 }
 
 // ============================================================================
+// 0. MULTI-HOSPITAL & CONFIGURATION TABLES (5 Tables)
+// ============================================================================
+
+model Hospital {
+  id                     String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                   String                         @unique @db.VarChar(30)
+  name                   String                         @db.VarChar(150)
+  is_active              Boolean                        @default(true)
+  created_at             DateTime                       @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime                       @default(now()) @updatedAt @db.Timestamptz(6)
+
+  configuration          HospitalConfiguration?
+  department_configs     HospitalDepartmentConfig[]
+  designations           HospitalDesignation[]
+  configuration_history  HospitalConfigurationHistory[]
+  departments            Department[]
+  roles                  Role[]
+  employees              Employee[]
+  user_accounts          UserAccount[]
+  shifts                 Shift[]
+  shift_schedules        ShiftSchedule[]
+  employee_attendance    EmployeeAttendance[]
+  leave_types            LeaveType[]
+  leave_requests         LeaveRequest[]
+  payroll_runs           PayrollRun[]
+  payroll_items          PayrollItem[]
+  doctors                Doctor[]
+  doctor_schedules       DoctorSchedule[]
+  doctor_leaves          DoctorLeave[]
+  patients               Patient[]
+  appointments           Appointment[]
+  opd_visits             OpdVisit[]
+  wards                  Ward[]
+  rooms                  Room[]
+  beds                   Bed[]
+  ipd_admissions         IpdAdmission[]
+  bed_allocations        BedAllocation[]
+  patient_vitals         PatientVitals[]
+  consultations          Consultation[]
+  invoices               Invoice[]
+  physio_treatments      PhysioTreatment[]
+  physio_treatment_plans PhysioTreatmentPlan[]
+  physio_sessions        PhysioSession[]
+  invoice_items          InvoiceItem[]
+  payments               Payment[]
+  refunds                Refund[]
+  financial_accounts     FinancialAccount[]
+  financial_transactions FinancialTransaction[]
+  audit_outbox           AuditOutbox[]
+
+  @@map("hospitals")
+}
+
+model HospitalConfiguration {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id    String    @unique @db.Uuid
+  hospital_size  String    @default("LARGE") @db.VarChar(20)
+  is_locked      Boolean   @default(true)
+  version        Int       @default(1)
+  workflow_rules Json      @default("{}")
+  updated_by     String?   @db.Uuid
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  hospital       Hospital  @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
+  updater        Employee? @relation("ConfigUpdater", fields: [updated_by], references: [id], onDelete: SetNull)
+
+  @@map("hospital_configurations")
+}
+
+model HospitalDepartmentConfig {
+  id                      String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id             String     @db.Uuid
+  department_id           String     @db.Uuid
+  is_enabled              Boolean    @default(true)
+  enabled_tiers           Json       @default("[]")
+  approval_chain_override Json?
+  created_at              DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime   @default(now()) @updatedAt @db.Timestamptz(6)
+
+  hospital                Hospital   @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
+  department              Department @relation(fields: [department_id], references: [id], onDelete: Restrict)
+
+  @@unique([hospital_id, department_id])
+  @@map("hospital_department_configs")
+}
+
+model HospitalDesignation {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id    String      @db.Uuid
+  department_id  String?     @db.Uuid
+  employee_type  String      @db.VarChar(50)
+  name           String      @db.VarChar(100)
+  hierarchy_tier String      @db.VarChar(40)
+  is_active      Boolean     @default(true)
+  is_optional    Boolean     @default(false)
+  sort_order     Int         @default(0) @db.SmallInt
+  created_at     DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime    @default(now()) @updatedAt @db.Timestamptz(6)
+
+  hospital       Hospital    @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
+  department     Department? @relation(fields: [department_id], references: [id], onDelete: SetNull)
+
+  @@unique([hospital_id, employee_type, name])
+  @@index([hospital_id, is_active], map: "idx_hosp_designations_active")
+  @@map("hospital_designations")
+}
+
+model HospitalConfigurationHistory {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id     String    @db.Uuid
+  version         Int
+  previous_size   String?   @db.VarChar(20)
+  new_size        String    @db.VarChar(20)
+  action          String    @db.VarChar(40)
+  changes_summary Json      @default("{}")
+  snapshot        Json      @default("{}")
+  changed_by      String?   @db.Uuid
+  created_at      DateTime  @default(now()) @db.Timestamptz(6)
+
+  hospital        Hospital  @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
+  changer         Employee? @relation("ConfigHistoryChanger", fields: [changed_by], references: [id], onDelete: SetNull)
+
+  @@index([hospital_id, version(sort: Desc)], map: "idx_hosp_config_history_ver")
+  @@map("hospital_configuration_history")
+}
+
+// ============================================================================
 // 1. ORGANIZATION, MERGED ROLES & EMPLOYEES (4 Tables)
 // ============================================================================
 
 model Department {
-  id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code                   String                 @unique @db.VarChar(20)
-  name                   String                 @unique @db.VarChar(120)
-  is_clinical            Boolean                @default(true)
-  is_active              Boolean                @default(true)
-  created_at             DateTime               @default(now()) @db.Timestamptz(6)
-  updated_at             DateTime               @default(now()) @updatedAt @db.Timestamptz(6)
+  id                     String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id            String                     @db.Uuid
+  code                   String                     @db.VarChar(20)
+  name                   String                     @db.VarChar(120)
+  is_clinical            Boolean                    @default(true)
+  is_active              Boolean                    @default(true)
+  created_at             DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime                   @default(now()) @updatedAt @db.Timestamptz(6)
+  hospital               Hospital                   @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
+  department_configs     HospitalDepartmentConfig[]
+  designations           HospitalDesignation[]
   employees              Employee[]
   shift_schedules        ShiftSchedule[]
   doctors                Doctor[]
@@ -29,28 +161,39 @@ model Department {
   ipd_admissions         IpdAdmission[]
   financial_transactions FinancialTransaction[]
 
+  @@unique([hospital_id, code])
+  @@unique([hospital_id, name])
+  @@index([hospital_id], map: "idx_departments_hospital")
   @@map("departments")
 }
 
 model Role {
   id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code           String        @unique @db.VarChar(50)
-  name           String        @unique @db.VarChar(100)
+  hospital_id    String?       @db.Uuid
+  code           String        @db.VarChar(50)
+  name           String        @db.VarChar(100)
   permissions    Json          @default("{}")
   is_system_role Boolean       @default(true)
   created_at     DateTime      @default(now()) @db.Timestamptz(6)
   updated_at     DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+  hospital       Hospital?     @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   user_accounts  UserAccount[]
 
+  @@unique([hospital_id, code])
+  @@unique([hospital_id, name])
+  @@index([hospital_id], map: "idx_roles_hospital")
   @@map("roles")
 }
 
 model Employee {
-  id                       String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  employee_code            String                 @unique @db.VarChar(30)
-  department_id            String                 @db.Uuid
-  employee_type            String                 @db.VarChar(30)
-  designation              String                 @db.VarChar(120)
+  id                       String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id              String                         @db.Uuid
+  employee_code            String                         @db.VarChar(30)
+  department_id            String                         @db.Uuid
+  reporting_manager_id     String?                        @db.Uuid
+  hierarchy_tier           String?                        @db.VarChar(40)
+  employee_type            String                         @db.VarChar(30)
+  designation              String                         @db.VarChar(120)
   first_name               String                 @db.VarChar(80)
   last_name                String                 @db.VarChar(80)
   gender                   String?                @db.VarChar(20)
@@ -67,13 +210,19 @@ model Employee {
   created_at               DateTime               @default(now()) @db.Timestamptz(6)
   updated_at               DateTime               @default(now()) @updatedAt @db.Timestamptz(6)
 
-  department               Department             @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  hospital                 Hospital                       @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
+  department               Department                     @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  reporting_manager        Employee?                      @relation("EmployeeReporting", fields: [reporting_manager_id], references: [id], onDelete: SetNull)
+  direct_reports           Employee[]                     @relation("EmployeeReporting")
+  updated_configs          HospitalConfiguration[]        @relation("ConfigUpdater")
+  config_history_changes   HospitalConfigurationHistory[] @relation("ConfigHistoryChanger")
   user_account             UserAccount?
   doctor_profile           Doctor?
   shift_schedules          ShiftSchedule[]
   attendance_records       EmployeeAttendance[]
-  leave_requests           LeaveRequest[]         @relation("LeaveEmployee")
-  approved_leaves          LeaveRequest[]         @relation("LeaveApprover")
+  leave_requests           LeaveRequest[]                 @relation("LeaveEmployee")
+  approved_leaves          LeaveRequest[]                 @relation("LeaveApprover")
+  pending_leave_approvals  LeaveRequest[]                 @relation("LeaveNextApprover")
   processed_payroll_runs   PayrollRun[]
   payroll_items            PayrollItem[]
   registered_patients      Patient[]              @relation("PatientRegistrar")
@@ -102,11 +251,15 @@ model Employee {
   recorded_transactions    FinancialTransaction[] @relation("TxRecorder")
   approved_transactions    FinancialTransaction[] @relation("TxApprover")
 
+  @@unique([hospital_id, employee_code])
+  @@index([hospital_id], map: "idx_employees_hospital")
+  @@index([reporting_manager_id], map: "idx_employees_reporting_mgr")
   @@map("employees")
 }
 
 model UserAccount {
   id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id         String        @db.Uuid
   auth_user_id        String?       @unique @db.Uuid
   employee_id         String        @unique @db.Uuid
   role_id             String        @db.Uuid
@@ -120,10 +273,12 @@ model UserAccount {
   created_at          DateTime      @default(now()) @db.Timestamptz(6)
   updated_at          DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital            Hospital      @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   employee            Employee      @relation(fields: [employee_id], references: [id], onDelete: Restrict)
   role                Role          @relation(fields: [role_id], references: [id], onDelete: Restrict)
   audit_outbox        AuditOutbox[]
 
+  @@index([hospital_id], map: "idx_user_accounts_hospital")
   @@map("user_accounts")
 }
 
@@ -133,20 +288,25 @@ model UserAccount {
 
 model Shift {
   id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code            String               @unique @db.VarChar(20)
+  hospital_id     String               @db.Uuid
+  code            String               @db.VarChar(20)
   name            String               @db.VarChar(80)
   start_time      DateTime             @db.Time(6)
   end_time        DateTime             @db.Time(6)
   break_minutes   Int                  @default(0)
   is_active       Boolean              @default(true)
+  hospital        Hospital             @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   shift_schedules ShiftSchedule[]
   attendance      EmployeeAttendance[]
 
+  @@unique([hospital_id, code])
+  @@index([hospital_id], map: "idx_shifts_hospital")
   @@map("shifts")
 }
 
 model ShiftSchedule {
   id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id   String     @db.Uuid
   employee_id   String     @db.Uuid
   shift_id      String     @db.Uuid
   department_id String     @db.Uuid
@@ -154,16 +314,19 @@ model ShiftSchedule {
   status        String     @default("Scheduled") @db.VarChar(20)
   created_at    DateTime   @default(now()) @db.Timestamptz(6)
 
+  hospital      Hospital   @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   employee      Employee   @relation(fields: [employee_id], references: [id], onDelete: Restrict)
   shift         Shift      @relation(fields: [shift_id], references: [id], onDelete: Restrict)
   department    Department @relation(fields: [department_id], references: [id], onDelete: Restrict)
 
   @@unique([employee_id, shift_date, shift_id])
+  @@index([hospital_id, shift_date], map: "idx_shift_schedules_hospital_date")
   @@map("shift_schedules")
 }
 
 model EmployeeAttendance {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id     String    @db.Uuid
   employee_id     String    @db.Uuid
   attendance_date DateTime  @db.Date
   shift_id        String?   @db.Uuid
@@ -171,46 +334,60 @@ model EmployeeAttendance {
   check_out_time  DateTime? @db.Timestamptz(6)
   status          String    @default("Present") @db.VarChar(20)
 
+  hospital        Hospital  @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   employee        Employee  @relation(fields: [employee_id], references: [id], onDelete: Restrict)
   shift           Shift?    @relation(fields: [shift_id], references: [id], onDelete: SetNull)
 
   @@unique([employee_id, attendance_date])
   @@index([attendance_date], map: "idx_attendance_date")
+  @@index([hospital_id, attendance_date], map: "idx_attendance_hospital_date")
   @@map("employee_attendance")
 }
 
 model LeaveType {
   id                String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code              String         @unique @db.VarChar(20)
-  name              String         @unique @db.VarChar(80)
+  hospital_id       String         @db.Uuid
+  code              String         @db.VarChar(20)
+  name              String         @db.VarChar(80)
   max_days_per_year Int            @default(12)
   is_paid           Boolean        @default(true)
+  hospital          Hospital       @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   leave_requests    LeaveRequest[]
 
+  @@unique([hospital_id, code])
+  @@unique([hospital_id, name])
+  @@index([hospital_id], map: "idx_leave_types_hospital")
   @@map("leave_types")
 }
 
 model LeaveRequest {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  employee_id   String    @db.Uuid
-  leave_type_id String    @db.Uuid
-  start_date    DateTime  @db.Date
-  end_date      DateTime  @db.Date
-  total_days    Decimal   @db.Decimal(5, 1)
-  status        String    @default("Pending") @db.VarChar(20)
-  approved_by   String?   @db.Uuid
-  approved_at   DateTime? @db.Timestamptz(6)
-  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id         String    @db.Uuid
+  employee_id         String    @db.Uuid
+  leave_type_id       String    @db.Uuid
+  start_date          DateTime  @db.Date
+  end_date            DateTime  @db.Date
+  total_days          Decimal   @db.Decimal(5, 1)
+  status              String    @default("Pending") @db.VarChar(20)
+  approved_by         String?   @db.Uuid
+  next_approver_id    String?   @db.Uuid
+  approval_request_id String?   @db.VarChar(64)
+  approved_at         DateTime? @db.Timestamptz(6)
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
 
-  employee      Employee  @relation("LeaveEmployee", fields: [employee_id], references: [id], onDelete: Restrict)
-  leave_type    LeaveType @relation(fields: [leave_type_id], references: [id], onDelete: Restrict)
-  approver      Employee? @relation("LeaveApprover", fields: [approved_by], references: [id], onDelete: SetNull)
+  hospital            Hospital  @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
+  employee            Employee  @relation("LeaveEmployee", fields: [employee_id], references: [id], onDelete: Restrict)
+  leave_type          LeaveType @relation(fields: [leave_type_id], references: [id], onDelete: Restrict)
+  approver            Employee? @relation("LeaveApprover", fields: [approved_by], references: [id], onDelete: SetNull)
+  next_approver       Employee? @relation("LeaveNextApprover", fields: [next_approver_id], references: [id], onDelete: SetNull)
 
+  @@index([hospital_id, status], map: "idx_leave_requests_hospital_status")
   @@map("leave_requests")
 }
 
 model PayrollRun {
   id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id            String                 @db.Uuid
   payroll_month          Int                    @db.SmallInt
   payroll_year           Int                    @db.SmallInt
   status                 String                 @default("Draft") @db.VarChar(20)
@@ -218,16 +395,19 @@ model PayrollRun {
   processed_at           DateTime?              @db.Timestamptz(6)
   created_at             DateTime               @default(now()) @db.Timestamptz(6)
 
+  hospital               Hospital               @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   processor              Employee?              @relation(fields: [processed_by], references: [id], onDelete: SetNull)
   payroll_items          PayrollItem[]
   financial_transactions FinancialTransaction[]
 
-  @@unique([payroll_month, payroll_year])
+  @@unique([hospital_id, payroll_month, payroll_year])
+  @@index([hospital_id], map: "idx_payroll_runs_hospital")
   @@map("payroll_runs")
 }
 
 model PayrollItem {
   id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id    String     @db.Uuid
   payroll_run_id String     @db.Uuid
   employee_id    String     @db.Uuid
   basic_salary   Decimal    @default(0) @db.Decimal(12, 2)
@@ -239,10 +419,12 @@ model PayrollItem {
   payment_status String     @default("Pending") @db.VarChar(20)
   paid_at        DateTime?  @db.Timestamptz(6)
 
+  hospital       Hospital   @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   payroll_run    PayrollRun @relation(fields: [payroll_run_id], references: [id], onDelete: Restrict)
   employee       Employee   @relation(fields: [employee_id], references: [id], onDelete: Restrict)
 
   @@unique([payroll_run_id, employee_id])
+  @@index([hospital_id], map: "idx_payroll_items_hospital")
   @@map("payroll_items")
 }
 
@@ -252,9 +434,10 @@ model PayrollItem {
 
 model Doctor {
   id                       String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id              String                @db.Uuid
   employee_id              String                @unique @db.Uuid
   department_id            String                @db.Uuid
-  registration_number      String                @unique @db.VarChar(80)
+  registration_number      String                @db.VarChar(80)
   specialization           String                @db.VarChar(120)
   qualification            String                @db.VarChar(200)
   experience_years         Int                   @default(0) @db.SmallInt
@@ -265,6 +448,7 @@ model Doctor {
   created_at               DateTime              @default(now()) @db.Timestamptz(6)
   updated_at               DateTime              @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital                 Hospital              @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   employee                 Employee              @relation(fields: [employee_id], references: [id], onDelete: Restrict)
   department               Department            @relation(fields: [department_id], references: [id], onDelete: Restrict)
   schedules                DoctorSchedule[]
@@ -276,11 +460,14 @@ model Doctor {
   physio_sessions          PhysioSession[]
   ipd_admissions           IpdAdmission[]
 
+  @@unique([hospital_id, registration_number])
+  @@index([hospital_id], map: "idx_doctors_hospital")
   @@map("doctors")
 }
 
 model DoctorSchedule {
   id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id           String   @db.Uuid
   doctor_id             String   @db.Uuid
   day_of_week           Int      @db.SmallInt
   start_time            DateTime @db.Time(6)
@@ -290,26 +477,32 @@ model DoctorSchedule {
   consultation_room     String?  @db.VarChar(40)
   is_active             Boolean  @default(true)
 
+  hospital              Hospital @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   doctor                Doctor   @relation(fields: [doctor_id], references: [id], onDelete: Cascade)
 
+  @@index([hospital_id], map: "idx_doctor_schedules_hospital")
   @@map("doctor_schedules")
 }
 
 model DoctorLeave {
   id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id      String   @db.Uuid
   doctor_id        String   @db.Uuid
   unavailable_from DateTime @db.Timestamptz(6)
   unavailable_to   DateTime @db.Timestamptz(6)
   created_at       DateTime @default(now()) @db.Timestamptz(6)
 
+  hospital         Hospital @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   doctor           Doctor   @relation(fields: [doctor_id], references: [id], onDelete: Cascade)
 
+  @@index([hospital_id], map: "idx_doctor_leaves_hospital")
   @@map("doctor_leaves")
 }
 
 model Patient {
   id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  uhid                String                @unique @db.VarChar(30)
+  hospital_id         String                @db.Uuid
+  uhid                String                @db.VarChar(30)
   first_name          String                @db.VarChar(80)
   last_name           String                @db.VarChar(80)
   date_of_birth       DateTime              @db.Date
@@ -325,6 +518,7 @@ model Patient {
   created_at          DateTime              @default(now()) @db.Timestamptz(6)
   updated_at          DateTime              @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital            Hospital              @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   registrar           Employee?             @relation("PatientRegistrar", fields: [registered_by], references: [id], onDelete: SetNull)
   updater             Employee?             @relation("PatientUpdater", fields: [updated_by], references: [id], onDelete: SetNull)
   appointments        Appointment[]
@@ -339,6 +533,8 @@ model Patient {
   refunds             Refund[]
   audit_outbox        AuditOutbox[]
 
+  @@unique([hospital_id, uhid])
+  @@index([hospital_id], map: "idx_patients_hospital")
   @@index([phone], map: "idx_patients_phone")
   @@index([phone, date_of_birth], map: "idx_patients_phone_dob")
   @@index([last_name, first_name], map: "idx_patients_name")
@@ -347,7 +543,8 @@ model Patient {
 
 model Appointment {
   id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  appointment_number String         @unique @db.VarChar(30)
+  hospital_id        String         @db.Uuid
+  appointment_number String         @db.VarChar(30)
   patient_id         String         @db.Uuid
   doctor_id          String         @db.Uuid
   department_id      String         @db.Uuid
@@ -364,6 +561,7 @@ model Appointment {
   created_at         DateTime       @default(now()) @db.Timestamptz(6)
   updated_at         DateTime       @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital           Hospital       @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   patient            Patient        @relation(fields: [patient_id], references: [id], onDelete: Restrict)
   doctor             Doctor         @relation(fields: [doctor_id], references: [id], onDelete: Restrict)
   department         Department     @relation(fields: [department_id], references: [id], onDelete: Restrict)
@@ -373,7 +571,9 @@ model Appointment {
   opd_visit          OpdVisit?
   physio_session     PhysioSession?
 
+  @@unique([hospital_id, appointment_number])
   @@unique([doctor_id, appointment_date, token_number])
+  @@index([hospital_id, appointment_date], map: "idx_appointments_hospital_date")
   @@index([doctor_id, appointment_date], map: "idx_appointments_doctor_date")
   @@index([patient_id], map: "idx_appointments_patient")
   @@map("appointments")
@@ -385,7 +585,8 @@ model Appointment {
 
 model OpdVisit {
   id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  opd_number     String          @unique @db.VarChar(30)
+  hospital_id    String          @db.Uuid
+  opd_number     String          @db.VarChar(30)
   patient_id     String          @db.Uuid
   appointment_id String?         @unique @db.Uuid
   doctor_id      String          @db.Uuid
@@ -398,6 +599,7 @@ model OpdVisit {
   created_at     DateTime        @default(now()) @db.Timestamptz(6)
   updated_at     DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital       Hospital        @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   patient        Patient         @relation(fields: [patient_id], references: [id], onDelete: Restrict)
   appointment    Appointment?    @relation(fields: [appointment_id], references: [id], onDelete: Restrict)
   doctor         Doctor          @relation(fields: [doctor_id], references: [id], onDelete: Restrict)
@@ -409,59 +611,73 @@ model OpdVisit {
   ipd_referrals  IpdAdmission[]
   invoices       Invoice[]
 
+  @@unique([hospital_id, opd_number])
+  @@index([hospital_id], map: "idx_opd_visits_hospital")
   @@index([patient_id, visit_date(sort: Desc)], map: "idx_opd_visits_patient_date")
   @@map("opd_visits")
 }
 
 model Ward {
   id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code          String      @unique @db.VarChar(20)
-  name          String      @unique @db.VarChar(100)
+  hospital_id   String      @db.Uuid
+  code          String      @db.VarChar(20)
+  name          String      @db.VarChar(100)
   department_id String?     @db.Uuid
   ward_type     String      @db.VarChar(30)
   floor_number  String?     @db.VarChar(20)
   is_active     Boolean     @default(true)
 
+  hospital      Hospital    @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   department    Department? @relation(fields: [department_id], references: [id], onDelete: SetNull)
   rooms         Room[]
 
+  @@unique([hospital_id, code])
+  @@unique([hospital_id, name])
+  @@index([hospital_id], map: "idx_wards_hospital")
   @@map("wards")
 }
 
 model Room {
-  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ward_id      String  @db.Uuid
-  room_number  String  @db.VarChar(30)
-  room_type    String  @db.VarChar(30)
-  daily_charge Decimal @default(0) @db.Decimal(12, 2)
-  is_active    Boolean @default(true)
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id  String    @db.Uuid
+  ward_id      String    @db.Uuid
+  room_number  String    @db.VarChar(30)
+  room_type    String    @db.VarChar(30)
+  daily_charge Decimal   @default(0) @db.Decimal(12, 2)
+  is_active    Boolean   @default(true)
 
-  ward         Ward    @relation(fields: [ward_id], references: [id], onDelete: Restrict)
+  hospital     Hospital  @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
+  ward         Ward      @relation(fields: [ward_id], references: [id], onDelete: Restrict)
   beds         Bed[]
 
   @@unique([ward_id, room_number])
+  @@index([hospital_id], map: "idx_rooms_hospital")
   @@map("rooms")
 }
 
 model Bed {
   id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id     String          @db.Uuid
   room_id         String          @db.Uuid
   bed_number      String          @db.VarChar(30)
   status          String          @default("Available") @db.VarChar(20)
   is_active       Boolean         @default(true)
 
+  hospital        Hospital        @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   room            Room            @relation(fields: [room_id], references: [id], onDelete: Restrict)
   ipd_admissions  IpdAdmission[]
   bed_allocations BedAllocation[]
 
   @@unique([room_id, bed_number])
   @@index([status], map: "idx_beds_status")
+  @@index([hospital_id, status], map: "idx_beds_hospital_status")
   @@map("beds")
 }
 
 model IpdAdmission {
   id                      String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ipd_number              String          @unique @db.VarChar(30)
+  hospital_id             String          @db.Uuid
+  ipd_number              String          @db.VarChar(30)
   patient_id              String          @db.Uuid
   admitting_doctor_id     String          @db.Uuid
   department_id           String          @db.Uuid
@@ -478,6 +694,7 @@ model IpdAdmission {
   created_at              DateTime        @default(now()) @db.Timestamptz(6)
   updated_at              DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital                Hospital        @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   patient                 Patient         @relation(fields: [patient_id], references: [id], onDelete: Restrict)
   admitting_doctor        Doctor          @relation(fields: [admitting_doctor_id], references: [id], onDelete: Restrict)
   department              Department      @relation(fields: [department_id], references: [id], onDelete: Restrict)
@@ -490,6 +707,8 @@ model IpdAdmission {
   consultations           Consultation[]
   invoices                Invoice[]
 
+  @@unique([hospital_id, ipd_number])
+  @@index([hospital_id, status], map: "idx_ipd_admissions_hospital_status")
   @@index([status], map: "idx_ipd_admissions_status")
   @@index([patient_id], map: "idx_ipd_admissions_patient")
   @@map("ipd_admissions")
@@ -497,6 +716,7 @@ model IpdAdmission {
 
 model BedAllocation {
   id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id      String        @db.Uuid
   ipd_admission_id String        @db.Uuid
   bed_id           String        @db.Uuid
   allocated_from   DateTime      @default(now()) @db.Timestamptz(6)
@@ -504,17 +724,20 @@ model BedAllocation {
   daily_rate       Decimal       @default(0) @db.Decimal(12, 2)
   allocated_by     String?       @db.Uuid
 
+  hospital         Hospital      @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   ipd_admission    IpdAdmission  @relation(fields: [ipd_admission_id], references: [id], onDelete: Restrict)
   bed              Bed           @relation(fields: [bed_id], references: [id], onDelete: Restrict)
   allocator        Employee?     @relation(fields: [allocated_by], references: [id], onDelete: SetNull)
   invoice_items    InvoiceItem[]
 
+  @@index([hospital_id], map: "idx_bed_allocations_hospital")
   @@index([ipd_admission_id], map: "idx_bed_allocations_admission")
   @@map("bed_allocations")
 }
 
 model PatientVitals {
   id                       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id              String        @db.Uuid
   patient_id               String        @db.Uuid
   opd_visit_id             String?       @db.Uuid
   ipd_admission_id         String?       @db.Uuid
@@ -531,17 +754,20 @@ model PatientVitals {
   recorded_by              String?       @db.Uuid
   recorded_at              DateTime      @default(now()) @db.Timestamptz(6)
 
+  hospital                 Hospital      @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   patient                  Patient       @relation(fields: [patient_id], references: [id], onDelete: Restrict)
   opd_visit                OpdVisit?     @relation(fields: [opd_visit_id], references: [id], onDelete: Restrict)
   ipd_admission            IpdAdmission? @relation(fields: [ipd_admission_id], references: [id], onDelete: Restrict)
   recorder                 Employee?     @relation(fields: [recorded_by], references: [id], onDelete: SetNull)
 
+  @@index([hospital_id], map: "idx_vitals_hospital")
   @@index([patient_id, recorded_at(sort: Desc)], map: "idx_vitals_patient_time")
   @@map("patient_vitals")
 }
 
 model Consultation {
   id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id       String        @db.Uuid
   patient_id        String        @db.Uuid
   doctor_id         String        @db.Uuid
   opd_visit_id      String?       @db.Uuid
@@ -554,6 +780,7 @@ model Consultation {
   created_at        DateTime      @default(now()) @db.Timestamptz(6)
   updated_at        DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital          Hospital      @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   patient           Patient       @relation(fields: [patient_id], references: [id], onDelete: Restrict)
   doctor            Doctor        @relation(fields: [doctor_id], references: [id], onDelete: Restrict)
   opd_visit         OpdVisit?     @relation(fields: [opd_visit_id], references: [id], onDelete: Restrict)
@@ -561,6 +788,7 @@ model Consultation {
   updater           Employee?     @relation(fields: [updated_by], references: [id], onDelete: SetNull)
   invoice_items     InvoiceItem[]
 
+  @@index([hospital_id], map: "idx_consultations_hospital")
   @@index([patient_id], map: "idx_consultations_patient")
   @@map("consultations")
 }
@@ -571,7 +799,8 @@ model Consultation {
 
 model Invoice {
   id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  invoice_number         String                 @unique @db.VarChar(30)
+  hospital_id            String                 @db.Uuid
+  invoice_number         String                 @db.VarChar(30)
   patient_id             String                 @db.Uuid
   opd_visit_id           String?                @db.Uuid
   ipd_admission_id       String?                @db.Uuid
@@ -592,6 +821,7 @@ model Invoice {
   created_at             DateTime               @default(now()) @db.Timestamptz(6)
   updated_at             DateTime               @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital               Hospital               @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   patient                Patient                @relation(fields: [patient_id], references: [id], onDelete: Restrict)
   opd_visit              OpdVisit?              @relation(fields: [opd_visit_id], references: [id], onDelete: Restrict)
   ipd_admission          IpdAdmission?          @relation(fields: [ipd_admission_id], references: [id], onDelete: Restrict)
@@ -605,14 +835,17 @@ model Invoice {
   financial_transactions FinancialTransaction[]
   audit_outbox           AuditOutbox[]
 
+  @@unique([hospital_id, invoice_number])
+  @@index([hospital_id, status], map: "idx_invoices_hospital_status")
   @@index([patient_id, status], map: "idx_invoices_patient_status")
   @@map("invoices")
 }
 
 model PhysioTreatment {
   id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  code                String                @unique @db.VarChar(30)
-  name                String                @unique @db.VarChar(160)
+  hospital_id         String                @db.Uuid
+  code                String                @db.VarChar(30)
+  name                String                @db.VarChar(160)
   category            String                @default("Physiotherapy") @db.VarChar(80)
   default_sessions    Int                   @default(10)
   session_gap_days    Int                   @default(2)
@@ -623,14 +856,19 @@ model PhysioTreatment {
   created_at          DateTime              @default(now()) @db.Timestamptz(6)
   updated_at          DateTime              @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital            Hospital              @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   plans               PhysioTreatmentPlan[]
 
+  @@unique([hospital_id, code])
+  @@unique([hospital_id, name])
+  @@index([hospital_id], map: "idx_physio_treatments_hospital")
   @@map("physio_treatments")
 }
 
 model PhysioTreatmentPlan {
   id                   String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  plan_number          String           @unique @db.VarChar(30)
+  hospital_id          String           @db.Uuid
+  plan_number          String           @db.VarChar(30)
   patient_id           String           @db.Uuid
   doctor_id            String           @db.Uuid
   billing_id           String?          @db.Uuid
@@ -651,6 +889,7 @@ model PhysioTreatmentPlan {
   created_at           DateTime         @default(now()) @db.Timestamptz(6)
   updated_at           DateTime         @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital             Hospital         @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   patient              Patient          @relation(fields: [patient_id], references: [id], onDelete: Restrict)
   doctor               Doctor           @relation(fields: [doctor_id], references: [id], onDelete: Restrict)
   invoice              Invoice?         @relation(fields: [billing_id], references: [id], onDelete: Restrict)
@@ -661,12 +900,15 @@ model PhysioTreatmentPlan {
   invoice_items        InvoiceItem[]
   audit_outbox         AuditOutbox[]
 
+  @@unique([hospital_id, plan_number])
+  @@index([hospital_id, status], map: "idx_physio_plans_hospital_status")
   @@index([patient_id, status], map: "idx_physio_plans_patient")
   @@map("physio_treatment_plans")
 }
 
 model PhysioSession {
   id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id       String              @db.Uuid
   treatment_id      String              @db.Uuid
   patient_id        String              @db.Uuid
   doctor_id         String              @db.Uuid
@@ -682,6 +924,7 @@ model PhysioSession {
   created_at        DateTime            @default(now()) @db.Timestamptz(6)
   updated_at        DateTime            @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital          Hospital            @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   treatment_plan    PhysioTreatmentPlan @relation(fields: [treatment_id], references: [id], onDelete: Restrict)
   patient           Patient             @relation(fields: [patient_id], references: [id], onDelete: Restrict)
   doctor            Doctor              @relation(fields: [doctor_id], references: [id], onDelete: Restrict)
@@ -692,6 +935,7 @@ model PhysioSession {
   invoice_items     InvoiceItem[]
 
   @@unique([treatment_id, session_number])
+  @@index([hospital_id], map: "idx_physio_sessions_hospital")
   @@index([treatment_id, session_number], map: "idx_physio_sessions_treatment")
   @@index([doctor_id, scheduled_date], map: "idx_physio_sessions_doctor_date")
   @@map("physio_sessions")
@@ -699,6 +943,7 @@ model PhysioSession {
 
 model InvoiceItem {
   id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id       String               @db.Uuid
   invoice_id        String               @db.Uuid
   charge_category   String               @db.VarChar(30)
   description       String               @db.VarChar(250)
@@ -712,18 +957,21 @@ model InvoiceItem {
   physio_session_id String?              @db.Uuid
   bed_allocation_id String?              @db.Uuid
 
+  hospital          Hospital             @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   invoice           Invoice              @relation(fields: [invoice_id], references: [id], onDelete: Cascade)
   consultation      Consultation?        @relation(fields: [consultation_id], references: [id], onDelete: Restrict)
   physio_plan       PhysioTreatmentPlan? @relation(fields: [physio_plan_id], references: [id], onDelete: Restrict)
   physio_session    PhysioSession?       @relation(fields: [physio_session_id], references: [id], onDelete: Restrict)
   bed_allocation    BedAllocation?       @relation(fields: [bed_allocation_id], references: [id], onDelete: Restrict)
 
+  @@index([hospital_id], map: "idx_invoice_items_hospital")
   @@map("invoice_items")
 }
 
 model Payment {
   id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  payment_number         String                 @unique @db.VarChar(30)
+  hospital_id            String                 @db.Uuid
+  payment_number         String                 @db.VarChar(30)
   invoice_id             String                 @db.Uuid
   patient_id             String                 @db.Uuid
   payment_date           DateTime               @default(now()) @db.Timestamptz(6)
@@ -737,6 +985,7 @@ model Payment {
   created_at             DateTime               @default(now()) @db.Timestamptz(6)
   updated_at             DateTime               @default(now()) @updatedAt @db.Timestamptz(6)
 
+  hospital               Hospital               @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   invoice                Invoice                @relation(fields: [invoice_id], references: [id], onDelete: Restrict)
   patient                Patient                @relation(fields: [patient_id], references: [id], onDelete: Restrict)
   receiver               Employee?              @relation("PaymentReceiver", fields: [received_by], references: [id], onDelete: SetNull)
@@ -745,13 +994,16 @@ model Payment {
   refunds                Refund[]
   financial_transactions FinancialTransaction[]
 
+  @@unique([hospital_id, payment_number])
+  @@index([hospital_id], map: "idx_payments_hospital")
   @@index([invoice_id], map: "idx_payments_invoice")
   @@map("payments")
 }
 
 model Refund {
   id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  refund_number          String                 @unique @db.VarChar(30)
+  hospital_id            String                 @db.Uuid
+  refund_number          String                 @db.VarChar(30)
   invoice_id             String                 @db.Uuid
   payment_id             String?                @db.Uuid
   patient_id             String                 @db.Uuid
@@ -763,6 +1015,7 @@ model Refund {
   processed_at           DateTime?              @db.Timestamptz(6)
   created_at             DateTime               @default(now()) @db.Timestamptz(6)
 
+  hospital               Hospital               @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   invoice                Invoice                @relation(fields: [invoice_id], references: [id], onDelete: Restrict)
   payment                Payment?               @relation(fields: [payment_id], references: [id], onDelete: Restrict)
   patient                Patient                @relation(fields: [patient_id], references: [id], onDelete: Restrict)
@@ -770,6 +1023,8 @@ model Refund {
   processor              Employee?              @relation("RefundProcessor", fields: [processed_by], references: [id], onDelete: SetNull)
   financial_transactions FinancialTransaction[]
 
+  @@unique([hospital_id, refund_number])
+  @@index([hospital_id], map: "idx_refunds_hospital")
   @@map("refunds")
 }
 
@@ -779,23 +1034,28 @@ model Refund {
 
 model FinancialAccount {
   id                String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  account_code      String                 @unique @db.VarChar(30)
+  hospital_id       String                 @db.Uuid
+  account_code      String                 @db.VarChar(30)
   account_name      String                 @db.VarChar(120)
   account_type      String                 @db.VarChar(20)
   parent_account_id String?                @db.Uuid
   is_active         Boolean                @default(true)
   created_at        DateTime               @default(now()) @db.Timestamptz(6)
 
+  hospital          Hospital               @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   parent_account    FinancialAccount?      @relation("AccountHierarchy", fields: [parent_account_id], references: [id], onDelete: SetNull)
   child_accounts    FinancialAccount[]     @relation("AccountHierarchy")
   transactions      FinancialTransaction[]
 
+  @@unique([hospital_id, account_code])
+  @@index([hospital_id], map: "idx_financial_accounts_hospital")
   @@map("financial_accounts")
 }
 
 model FinancialTransaction {
   id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  transaction_number String           @unique @db.VarChar(40)
+  hospital_id        String           @db.Uuid
+  transaction_number String           @db.VarChar(40)
   transaction_date   DateTime         @default(now()) @db.Timestamptz(6)
   transaction_type   String           @db.VarChar(20)
   account_id         String           @db.Uuid
@@ -811,6 +1071,7 @@ model FinancialTransaction {
   approved_by        String?          @db.Uuid
   created_at         DateTime         @default(now()) @db.Timestamptz(6)
 
+  hospital           Hospital         @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   account            FinancialAccount @relation(fields: [account_id], references: [id], onDelete: Restrict)
   department         Department?      @relation(fields: [department_id], references: [id], onDelete: SetNull)
   invoice            Invoice?         @relation(fields: [invoice_id], references: [id], onDelete: Restrict)
@@ -820,6 +1081,8 @@ model FinancialTransaction {
   recorder           Employee?        @relation("TxRecorder", fields: [recorded_by], references: [id], onDelete: SetNull)
   approver           Employee?        @relation("TxApprover", fields: [approved_by], references: [id], onDelete: SetNull)
 
+  @@unique([hospital_id, transaction_number])
+  @@index([hospital_id, transaction_date(sort: Desc)], map: "idx_financial_tx_hospital_date")
   @@index([transaction_date(sort: Desc)], map: "idx_financial_tx_date")
   @@index([account_id], map: "idx_financial_tx_account")
   @@map("financial_transactions")
@@ -831,6 +1094,7 @@ model FinancialTransaction {
 
 model AuditOutbox {
   event_id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  hospital_id         String?              @db.Uuid
   actor_id            String?              @db.Uuid
   actor_role          String               @db.VarChar(40)
   actor_name          String?              @db.VarChar(120)
@@ -852,10 +1116,12 @@ model AuditOutbox {
   created_at          DateTime             @default(now()) @db.Timestamptz(6)
   processed_at        DateTime?            @db.Timestamptz(6)
 
+  hospital            Hospital?            @relation(fields: [hospital_id], references: [id], onDelete: Restrict)
   actor               UserAccount?         @relation(fields: [actor_id], references: [id], onDelete: SetNull)
   patient             Patient?             @relation(fields: [patient_id], references: [id], onDelete: SetNull)
   treatment_plan      PhysioTreatmentPlan? @relation(fields: [treatment_id], references: [id], onDelete: SetNull)
   invoice             Invoice?             @relation(fields: [billing_id], references: [id], onDelete: SetNull)
 
+  @@index([hospital_id], map: "idx_audit_outbox_hospital")
   @@map("audit_outbox")
 }

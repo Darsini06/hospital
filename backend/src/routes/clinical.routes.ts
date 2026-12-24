@@ -10,6 +10,7 @@ import { attachLastActivity, flushOutboxBatch, queueOutboxEvent, recordMongoAudi
 import { generateNextCode } from "../utils/codes";
 import { AppError, asyncHandler } from "../utils/errors";
 import { buildPaginatedResponse, parsePagination, resolveTotalCount } from "../utils/pagination";
+import { assertSameHospital } from "../utils/tenant";
 
 const router = Router();
 
@@ -91,6 +92,7 @@ router.get(
     const statusFilter = typeof req.query.status === "string" ? req.query.status : "ALL";
 
     const where = {
+      hospital_id: req.user!.hospitalId,
       ...(statusFilter !== "ALL" ? { visit_status: statusFilter } : {}),
       ...(pg.search
         ? {
@@ -157,12 +159,21 @@ router.post(
     const user = req.user!;
 
     const visit = await prisma.$transaction(async (tx) => {
-      const doctor = await tx.doctor.findUnique({ where: { id: body.doctor_id } });
-      if (!doctor) throw new AppError("Doctor not found", 404);
+      assertSameHospital(
+        await tx.patient.findUnique({ where: { id: body.patient_id } }),
+        user.hospitalId,
+        "Patient"
+      );
+      const doctor = assertSameHospital(
+        await tx.doctor.findUnique({ where: { id: body.doctor_id } }),
+        user.hospitalId,
+        "Doctor"
+      );
 
-      const opdNumber = await generateNextCode(tx, "opd_visits", "opd_number", "OPD", 6, 100001);
+      const opdNumber = await generateNextCode(tx, "opd_visits", "opd_number", "OPD", 6, 100001, user.hospitalId);
       const created = await tx.opdVisit.create({
         data: {
+          hospital_id: user.hospitalId,
           opd_number: opdNumber,
           patient_id: body.patient_id,
           doctor_id: doctor.id,
@@ -198,14 +209,17 @@ router.get(
   requirePermission("opd", "view"),
   asyncHandler(async (req, res) => {
     const pg = parsePagination(req.query as Record<string, unknown>, 10);
-    const where = pg.search
-      ? {
-          OR: [
-            { patient: { first_name: { contains: pg.search, mode: "insensitive" as const } } },
-            { patient: { uhid: { contains: pg.search, mode: "insensitive" as const } } }
-          ]
-        }
-      : {};
+    const where = {
+      hospital_id: req.user!.hospitalId,
+      ...(pg.search
+        ? {
+            OR: [
+              { patient: { first_name: { contains: pg.search, mode: "insensitive" as const } } },
+              { patient: { uhid: { contains: pg.search, mode: "insensitive" as const } } }
+            ]
+          }
+        : {})
+    };
 
     const items = await prisma.patientVitals.findMany({
       relationLoadStrategy: "join",
@@ -241,8 +255,29 @@ router.post(
         : null;
 
     const vitals = await prisma.$transaction(async (tx) => {
+      assertSameHospital(
+        await tx.patient.findUnique({ where: { id: body.patient_id } }),
+        user.hospitalId,
+        "Patient"
+      );
+      if (body.opd_visit_id) {
+        assertSameHospital(
+          await tx.opdVisit.findUnique({ where: { id: body.opd_visit_id } }),
+          user.hospitalId,
+          "OPD visit"
+        );
+      }
+      if (body.ipd_admission_id) {
+        assertSameHospital(
+          await tx.ipdAdmission.findUnique({ where: { id: body.ipd_admission_id } }),
+          user.hospitalId,
+          "IPD admission"
+        );
+      }
+
       const created = await tx.patientVitals.create({
         data: {
+          hospital_id: user.hospitalId,
           patient_id: body.patient_id,
           opd_visit_id: body.opd_visit_id ?? null,
           ipd_admission_id: body.ipd_admission_id ?? null,
@@ -296,12 +331,16 @@ router.post(
     const body = req.body as z.infer<typeof consultSchema>;
     const user = req.user!;
 
-    const visit = await prisma.opdVisit.findUnique({ where: { id: opdId } });
-    if (!visit) throw new AppError("OPD visit not found", 404);
+    const visit = assertSameHospital(
+      await prisma.opdVisit.findUnique({ where: { id: opdId } }),
+      user.hospitalId,
+      "OPD visit"
+    );
 
     const noteId = crypto.randomUUID();
     if (mongoose.connection.readyState === 1) {
       await ClinicalNoteModel.create({
+        hospital_id: user.hospitalId,
         note_id: noteId,
         note_type: "consultation",
         patient_id: visit.patient_id,
@@ -331,6 +370,7 @@ router.post(
     const consultation = await prisma.$transaction(async (tx) => {
       const created = await tx.consultation.create({
         data: {
+          hospital_id: user.hospitalId,
           patient_id: visit.patient_id,
           doctor_id: visit.doctor_id,
           opd_visit_id: visit.id,
@@ -370,22 +410,24 @@ router.post(
 router.get(
   "/ipd",
   requirePermission("ipd", "view"),
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const hospitalId = req.user!.hospitalId;
     const [wards, rooms, beds, admissions, logs] = await Promise.all([
-      prisma.ward.findMany({ where: { is_active: true }, orderBy: { name: "asc" } }),
+      prisma.ward.findMany({ where: { hospital_id: hospitalId, is_active: true }, orderBy: { name: "asc" } }),
       prisma.room.findMany({
-        where: { is_active: true },
+        where: { hospital_id: hospitalId, is_active: true },
         include: { ward: true },
         orderBy: { room_number: "asc" }
       }),
       prisma.bed.findMany({
         relationLoadStrategy: "join",
-        where: { is_active: true },
+        where: { hospital_id: hospitalId, is_active: true },
         include: { room: { include: { ward: true } } },
         orderBy: [{ room: { room_number: "asc" } }, { bed_number: "asc" }]
       }),
       prisma.ipdAdmission.findMany({
         relationLoadStrategy: "join",
+        where: { hospital_id: hospitalId },
         include: {
           patient: true,
           admitting_doctor: { include: { employee: true } },
@@ -395,7 +437,7 @@ router.get(
         orderBy: { admission_date: "desc" }
       }),
       mongoose.connection.readyState === 1
-        ? IpdDailyCareLogModel.find().sort({ day_number: 1, created_at: 1 }).lean()
+        ? IpdDailyCareLogModel.find({ hospital_id: hospitalId }).sort({ day_number: 1, created_at: 1 }).lean()
         : Promise.resolve([])
     ]);
 
@@ -418,9 +460,18 @@ router.post(
 
     const created = await prisma.$transaction(async (tx) => {
       let targetRoomId = body.room_id?.trim() || "";
-      if (!targetRoomId) {
-        const ward = await tx.ward.findUnique({ where: { id: body.ward_id! } });
-        if (!ward) throw new AppError("Selected ward not found", 404);
+      if (targetRoomId) {
+        assertSameHospital(
+          await tx.room.findUnique({ where: { id: targetRoomId } }),
+          user.hospitalId,
+          "Room"
+        );
+      } else {
+        const ward = assertSameHospital(
+          await tx.ward.findUnique({ where: { id: body.ward_id! } }),
+          user.hospitalId,
+          "Selected ward"
+        );
 
         const existingRoom = await tx.room.findUnique({
           where: { ward_id_room_number: { ward_id: ward.id, room_number: body.room_number!.trim() } }
@@ -430,6 +481,7 @@ router.post(
         } else {
           const newRoom = await tx.room.create({
             data: {
+              hospital_id: user.hospitalId,
               ward_id: ward.id,
               room_number: body.room_number!.trim(),
               room_type: body.room_type,
@@ -450,6 +502,7 @@ router.post(
 
       const bed = await tx.bed.create({
         data: {
+          hospital_id: user.hospitalId,
           room_id: targetRoomId,
           bed_number: body.bed_number,
           status: "Available",
@@ -486,8 +539,11 @@ router.put(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.bed.findUnique({ where: { id }, include: { room: true } });
-      if (!existing) throw new AppError("Bed not found", 404);
+      const existing = assertSameHospital(
+        await tx.bed.findUnique({ where: { id }, include: { room: true } }),
+        user.hospitalId,
+        "Bed"
+      );
 
       if (body.bed_number !== existing.bed_number) {
         const dup = await tx.bed.findUnique({
@@ -535,8 +591,11 @@ router.patch(
   requirePermission("ipd", "admit"),
   asyncHandler(async (req, res) => {
     const id = req.params.id;
-    const bed = await prisma.bed.findUnique({ where: { id } });
-    if (!bed) throw new AppError("Bed not found", 404);
+    const bed = assertSameHospital(
+      await prisma.bed.findUnique({ where: { id } }),
+      req.user!.hospitalId,
+      "Bed"
+    );
     if (bed.status === "Occupied") throw new AppError("Cannot change maintenance on occupied bed", 409);
 
     const updated = await prisma.bed.update({
@@ -556,11 +615,19 @@ router.post(
     const user = req.user!;
 
     const admission = await prisma.$transaction(async (tx) => {
-      const bed = await tx.bed.findUnique({
-        where: { id: body.bed_id },
-        include: { room: true }
-      });
-      if (!bed) throw new AppError("Bed not found", 404);
+      assertSameHospital(
+        await tx.patient.findUnique({ where: { id: body.patient_id } }),
+        user.hospitalId,
+        "Patient"
+      );
+      const bed = assertSameHospital(
+        await tx.bed.findUnique({
+          where: { id: body.bed_id },
+          include: { room: true }
+        }),
+        user.hospitalId,
+        "Bed"
+      );
       if (bed.status !== "Available") throw new AppError("Selected bed is not available", 409);
 
       const occupiedInRoom = await tx.bed.findFirst({
@@ -570,8 +637,11 @@ router.post(
         throw new AppError(`Room ${bed.room.room_number} is already booked until freed`, 409);
       }
 
-      const doctor = await tx.doctor.findUnique({ where: { id: body.admitting_doctor_id } });
-      if (!doctor) throw new AppError("Admitting doctor not found", 404);
+      const doctor = assertSameHospital(
+        await tx.doctor.findUnique({ where: { id: body.admitting_doctor_id } }),
+        user.hospitalId,
+        "Admitting doctor"
+      );
 
       const now = new Date();
       const activeLeave = await tx.doctorLeave.findFirst({
@@ -591,13 +661,15 @@ router.post(
         "ipd_number",
         "IPD",
         6,
-        100001
+        100001,
+        user.hospitalId
       );
 
       await tx.bed.update({ where: { id: bed.id }, data: { status: "Occupied" } });
 
       const created = await tx.ipdAdmission.create({
         data: {
+          hospital_id: user.hospitalId,
           ipd_number: ipdNumber,
           patient_id: body.patient_id,
           admitting_doctor_id: doctor.id,
@@ -616,6 +688,7 @@ router.post(
 
       await tx.bedAllocation.create({
         data: {
+          hospital_id: user.hospitalId,
           ipd_admission_id: created.id,
           bed_id: bed.id,
           daily_rate: bed.room.daily_charge,
@@ -659,15 +732,22 @@ router.post(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const adm = await tx.ipdAdmission.findUnique({ where: { id: admissionId } });
-      if (!adm) throw new AppError("Admission not found", 404);
+      const adm = assertSameHospital(
+        await tx.ipdAdmission.findUnique({ where: { id: admissionId } }),
+        user.hospitalId,
+        "Admission"
+      );
       if (adm.status !== "Admitted") throw new AppError("Patient is not currently admitted", 409);
 
-      const newBed = await tx.bed.findUnique({
-        where: { id: new_bed_id },
-        include: { room: true }
-      });
-      if (!newBed || newBed.status !== "Available") {
+      const newBed = assertSameHospital(
+        await tx.bed.findUnique({
+          where: { id: new_bed_id },
+          include: { room: true }
+        }),
+        user.hospitalId,
+        "Target bed"
+      );
+      if (newBed.status !== "Available") {
         throw new AppError("Target bed is not available", 409);
       }
 
@@ -694,6 +774,7 @@ router.post(
       await tx.bed.update({ where: { id: newBed.id }, data: { status: "Occupied" } });
       await tx.bedAllocation.create({
         data: {
+          hospital_id: user.hospitalId,
           ipd_admission_id: admissionId,
           bed_id: newBed.id,
           allocated_from: now,
@@ -735,8 +816,11 @@ router.post(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const adm = await tx.ipdAdmission.findUnique({ where: { id: admissionId } });
-      if (!adm) throw new AppError("Admission not found", 404);
+      const adm = assertSameHospital(
+        await tx.ipdAdmission.findUnique({ where: { id: admissionId } }),
+        user.hospitalId,
+        "Admission"
+      );
       if (adm.status !== "Admitted") throw new AppError("Admission already closed", 409);
 
       const now = new Date();
@@ -778,14 +862,18 @@ router.get(
   requirePermission("ipd", "view"),
   asyncHandler(async (req, res) => {
     const pg = parsePagination(req.query as Record<string, unknown>, 10);
-    const filter = pg.search
-      ? {
-          $or: [
-            { observations: { $regex: pg.search, $options: "i" } },
-            { nurse_name: { $regex: pg.search, $options: "i" } }
-          ]
-        }
-      : {};
+    const hospitalId = req.user!.hospitalId;
+    const filter = {
+      hospital_id: hospitalId,
+      ...(pg.search
+        ? {
+            $or: [
+              { observations: { $regex: pg.search, $options: "i" } },
+              { nurse_name: { $regex: pg.search, $options: "i" } }
+            ]
+          }
+        : {})
+    };
 
     const [items, total, admissions] = await Promise.all([
       IpdDailyCareLogModel.find(filter)
@@ -794,7 +882,7 @@ router.get(
         .limit(pg.pageSize)
         .lean(),
       IpdDailyCareLogModel.countDocuments(filter),
-      prisma.ipdAdmission.findMany({ include: { patient: true } })
+      prisma.ipdAdmission.findMany({ where: { hospital_id: hospitalId }, include: { patient: true } })
     ]);
 
     const admMap = new Map(admissions.map((a) => [a.id, a]));
@@ -822,11 +910,15 @@ router.post(
     const body = req.body as z.infer<typeof careLogSchema>;
     const user = req.user!;
 
-    const adm = await prisma.ipdAdmission.findUnique({ where: { id: admissionId } });
-    if (!adm) throw new AppError("Admission not found", 404);
+    const adm = assertSameHospital(
+      await prisma.ipdAdmission.findUnique({ where: { id: admissionId } }),
+      user.hospitalId,
+      "Admission"
+    );
 
     const logId = crypto.randomUUID();
     const doc = await IpdDailyCareLogModel.create({
+      hospital_id: user.hospitalId,
       log_id: logId,
       ipd_admission_id: adm.id,
       bed_id: adm.current_bed_id,
@@ -867,8 +959,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.opdVisit.findUnique({ where: { id } });
-      if (!existing) throw new AppError("OPD visit not found", 404);
+      const existing = assertSameHospital(
+        await tx.opdVisit.findUnique({ where: { id } }),
+        user.hospitalId,
+        "OPD visit"
+      );
       const saved = await tx.opdVisit.update({
         where: { id },
         data: { visit_status: "Cancelled", updated_by: user.employeeId }
@@ -898,8 +993,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.bed.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Bed not found", 404);
+      const existing = assertSameHospital(
+        await tx.bed.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Bed"
+      );
       if (existing.status === "Occupied") throw new AppError("Cannot delete an occupied bed", 409);
       const allocCount = await tx.bedAllocation.count({ where: { bed_id: id } });
       const saved =
@@ -930,8 +1028,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.ipdAdmission.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Admission not found", 404);
+      const existing = assertSameHospital(
+        await tx.ipdAdmission.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Admission"
+      );
       if (existing.current_bed_id && existing.status === "Admitted") {
         await tx.bed.update({ where: { id: existing.current_bed_id }, data: { status: "Available" } });
       }

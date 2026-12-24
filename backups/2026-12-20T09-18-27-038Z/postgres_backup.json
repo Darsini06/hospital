@@ -1,0 +1,3059 @@
+{
+  "departments": [
+    {
+      "id": "ab12b22f-c6f3-4935-8145-4ddc3053e784",
+      "code": "PHYSIO",
+      "name": "Physiotherapy & Rehab",
+      "is_clinical": true,
+      "is_active": true,
+      "created_at": "2026-12-14T05:30:35.537Z",
+      "updated_at": "2026-12-14T05:30:35.537Z"
+    },
+    {
+      "id": "bf640a96-be01-42ea-9a5d-412ce41f6655",
+      "code": "ORTHO",
+      "name": "Orthopedics",
+      "is_clinical": true,
+      "is_active": true,
+      "created_at": "2026-12-14T05:30:37.813Z",
+      "updated_at": "2026-12-14T05:30:37.813Z"
+    },
+    {
+      "id": "6c024009-cf29-447d-befb-131c21f517e5",
+      "code": "GEN",
+      "name": "General Medicine",
+      "is_clinical": true,
+      "is_active": true,
+      "created_at": "2026-12-14T05:30:39.230Z",
+      "updated_at": "2026-12-14T05:30:39.230Z"
+    },
+    {
+      "id": "09ff9b00-036f-492f-b4b8-4ea72a955e5c",
+      "code": "NURS",
+      "name": "Nursing",
+      "is_clinical": true,
+      "is_active": true,
+      "created_at": "2026-12-14T05:30:40.693Z",
+      "updated_at": "2026-12-14T05:30:40.693Z"
+    },
+    {
+      "id": "425c8112-0251-4dbe-87d7-9d626e7e6601",
+      "code": "ADMIN",
+      "name": "Administration",
+      "is_clinical": false,
+      "is_active": true,
+      "created_at": "2026-12-14T05:30:42.096Z",
+      "updated_at": "2026-12-14T05:30:42.096Z"
+    },
+    {
+      "id": "eceff60e-6a15-47c0-ab3e-f95c7e7b5764",
+      "code": "BILL",
+      "name": "Billing",
+      "is_clinical": false,
+      "is_active": true,
+      "created_at": "2026-12-14T05:30:43.500Z",
+      "updated_at": "2026-12-14T05:30:43.500Z"
+    },
+    {
+      "id": "c2089510-8913-4e15-8969-147903ef3bce",
+      "code": "HR",
+      "name": "Human Resources",
+      "is_clinical": false,
+      "is_active": true,
+      "created_at": "2026-12-14T05:30:44.933Z",
+      "updated_at": "2026-12-14T05:30:44.933Z"
+    },
+    {
+      "id": "0c916ffc-0c6a-45c7-b34d-13e6a77bdba7",
+      "code": "FIN",
+      "name": "Accounts & Finance",
+      "is_clinical": false,
+      "is_active": true,
+      "created_at": "2026-12-14T05:30:46.334Z",
+      "updated_at": "2026-12-14T05:30:46.334Z"
+    },
+    {
+      "id": "e593f965-e6b2-4e17-9918-51ae083c03c4",
+      "code": "SEC",
+      "name": "Security & Facility",
+      "is_clinical": false,
+      "is_active": true,
+      "created_at": "2026-12-14T05:30:47.733Z",
+      "updated_at": "2026-12-14T05:30:47.733Z"
+    }
+  ],
+  "roles": [
+    {
+      "id": "fb1e4717-d641-4a62-88ad-c85b4ce880b5",
+      "code": "RECEPTIONIST",
+      "name": "Receptionist",
+      "permissions": {
+        "ipd": [
+          "view"
+        ],
+        "opd": [
+          "view",
+          "create"
+        ],
+        "physio": [
+          "view"
+        ],
+        "billing": [
+          "view"
+        ],
+        "doctors": [
+          "view"
+        ],
+        "patients": [
+          "view",
+          "create",
+          "edit"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "appointments": [
+          "view",
+          "create",
+          "edit"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-14T05:30:53.652Z",
+      "updated_at": "2026-12-14T05:30:53.652Z"
+    },
+    {
+      "id": "4b6f221f-6aa8-441c-9fbb-8e3c357baf87",
+      "code": "DOCTOR",
+      "name": "Doctor",
+      "permissions": {
+        "ipd": [
+          "view",
+          "admit",
+          "discharge"
+        ],
+        "opd": [
+          "view",
+          "vitals",
+          "consult"
+        ],
+        "physio": [
+          "view",
+          "create",
+          "edit",
+          "session"
+        ],
+        "doctors": [
+          "view"
+        ],
+        "patients": [
+          "view",
+          "edit"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-14T05:30:55.093Z",
+      "updated_at": "2026-12-14T05:30:55.093Z"
+    },
+    {
+      "id": "290fb702-3211-4e1c-b5fb-2d7e085570a0",
+      "code": "NURSE",
+      "name": "Nurse",
+      "permissions": {
+        "ipd": [
+          "view",
+          "vitals",
+          "care_log"
+        ],
+        "opd": [
+          "view",
+          "vitals"
+        ],
+        "physio": [
+          "view"
+        ],
+        "patients": [
+          "view"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-14T05:30:56.509Z",
+      "updated_at": "2026-12-14T05:30:56.509Z"
+    },
+    {
+      "id": "25cd1c76-599a-456f-a1e4-73bc701db002",
+      "code": "BILLING_STAFF",
+      "name": "Billing Staff",
+      "permissions": {
+        "ipd": [
+          "view"
+        ],
+        "opd": [
+          "view"
+        ],
+        "physio": [
+          "view"
+        ],
+        "billing": [
+          "view",
+          "create",
+          "discount",
+          "refund"
+        ],
+        "patients": [
+          "view"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-14T05:30:57.968Z",
+      "updated_at": "2026-12-14T05:30:57.968Z"
+    },
+    {
+      "id": "dac556a9-e942-4841-8015-62696975bfbc",
+      "code": "WATCHMAN",
+      "name": "Watchman",
+      "permissions": {
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-14T05:30:59.373Z",
+      "updated_at": "2026-12-14T05:30:59.373Z"
+    },
+    {
+      "id": "d75cc62d-3361-43a8-8ab4-72129c59a480",
+      "code": "HR",
+      "name": "HR",
+      "permissions": {
+        "hr": [
+          "view",
+          "manage",
+          "payroll"
+        ],
+        "doctors": [
+          "view"
+        ],
+        "dashboard": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-14T05:31:00.774Z",
+      "updated_at": "2026-12-14T05:31:00.774Z"
+    },
+    {
+      "id": "5534a97d-1318-4cf3-85dd-cf492951500a",
+      "code": "ACCOUNTANT",
+      "name": "Accountant",
+      "permissions": {
+        "hr": [
+          "view"
+        ],
+        "billing": [
+          "view"
+        ],
+        "finance": [
+          "view",
+          "manage"
+        ],
+        "dashboard": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-14T05:31:02.173Z",
+      "updated_at": "2026-12-14T05:31:02.173Z"
+    },
+    {
+      "id": "d0f880c3-74bd-4a28-84fe-d68a87e04145",
+      "code": "SUPERVISOR",
+      "name": "Facility Supervisor",
+      "permissions": {
+        "hr": [
+          "view"
+        ],
+        "audit": [
+          "view"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-18T16:59:22.229Z",
+      "updated_at": "2026-12-20T06:37:47.211Z"
+    },
+    {
+      "id": "9d43d53e-6ffe-470e-95ab-08a1c884ed43",
+      "code": "SUPER_ADMIN",
+      "name": "Super Admin",
+      "permissions": {
+        "all": [
+          "*"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-14T05:30:49.693Z",
+      "updated_at": "2026-12-20T06:37:44.600Z"
+    },
+    {
+      "id": "c406a423-d065-4c0c-b669-519325ee8e3c",
+      "code": "HOSPITAL_ADMIN",
+      "name": "Hospital Admin",
+      "permissions": {
+        "hr": [
+          "view",
+          "manage",
+          "payroll"
+        ],
+        "audit": [
+          "view"
+        ],
+        "doctors": [
+          "view",
+          "manage"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "permissions": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-14T05:30:51.973Z",
+      "updated_at": "2026-12-20T06:37:45.252Z"
+    },
+    {
+      "id": "afbf275c-e7fa-4bef-8a08-36d56f8817d9",
+      "code": "HOSPITAL_OPS_MANAGER",
+      "name": "Hospital Operations Manager",
+      "permissions": {
+        "hr": [
+          "view",
+          "manage"
+        ],
+        "ipd": [
+          "view"
+        ],
+        "opd": [
+          "view"
+        ],
+        "audit": [
+          "view"
+        ],
+        "physio": [
+          "view"
+        ],
+        "billing": [
+          "view"
+        ],
+        "doctors": [
+          "view"
+        ],
+        "finance": [
+          "view"
+        ],
+        "patients": [
+          "view"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "permissions": [
+          "view"
+        ],
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-18T16:59:14.701Z",
+      "updated_at": "2026-12-20T06:37:45.560Z"
+    },
+    {
+      "id": "840c426a-c823-4401-a0a0-e08c72286ba3",
+      "code": "MEDICAL_OPS_MANAGER",
+      "name": "Medical Operations Manager",
+      "permissions": {
+        "hr": [
+          "view"
+        ],
+        "ipd": [
+          "view",
+          "admit",
+          "discharge"
+        ],
+        "opd": [
+          "view",
+          "vitals",
+          "consult"
+        ],
+        "audit": [
+          "view"
+        ],
+        "physio": [
+          "view",
+          "create",
+          "edit",
+          "session"
+        ],
+        "doctors": [
+          "view",
+          "manage"
+        ],
+        "patients": [
+          "view"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-18T16:59:16.678Z",
+      "updated_at": "2026-12-20T06:37:45.871Z"
+    },
+    {
+      "id": "f437ffa2-b22c-4444-9c01-baebd5f5cb45",
+      "code": "DEPT_HEAD",
+      "name": "Department Head",
+      "permissions": {
+        "hr": [
+          "view",
+          "manage"
+        ],
+        "ipd": [
+          "view",
+          "admit",
+          "discharge",
+          "vitals",
+          "care_log"
+        ],
+        "opd": [
+          "view",
+          "vitals"
+        ],
+        "audit": [
+          "view"
+        ],
+        "physio": [
+          "view"
+        ],
+        "doctors": [
+          "view"
+        ],
+        "patients": [
+          "view"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "permissions": [
+          "view"
+        ],
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-18T16:59:18.110Z",
+      "updated_at": "2026-12-20T06:37:46.184Z"
+    },
+    {
+      "id": "a1abe24e-ed05-4eca-9c97-e25957938c3e",
+      "code": "MANAGER",
+      "name": "Department Manager",
+      "permissions": {
+        "hr": [
+          "view",
+          "manage"
+        ],
+        "ipd": [
+          "view",
+          "admit",
+          "vitals",
+          "care_log"
+        ],
+        "opd": [
+          "view",
+          "vitals"
+        ],
+        "audit": [
+          "view"
+        ],
+        "physio": [
+          "view"
+        ],
+        "doctors": [
+          "view"
+        ],
+        "patients": [
+          "view"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "permissions": [
+          "view"
+        ],
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-18T16:59:19.476Z",
+      "updated_at": "2026-12-20T06:37:46.595Z"
+    },
+    {
+      "id": "1b45ea24-bcf8-42b5-8881-12fb851e79c9",
+      "code": "TEAM_LEADER",
+      "name": "Team Leader",
+      "permissions": {
+        "hr": [
+          "view"
+        ],
+        "ipd": [
+          "view",
+          "vitals",
+          "care_log"
+        ],
+        "opd": [
+          "view",
+          "vitals"
+        ],
+        "audit": [
+          "view"
+        ],
+        "physio": [
+          "view"
+        ],
+        "patients": [
+          "view"
+        ],
+        "dashboard": [
+          "view"
+        ],
+        "appointments": [
+          "view"
+        ]
+      },
+      "is_system_role": true,
+      "created_at": "2026-12-18T16:59:20.849Z",
+      "updated_at": "2026-12-20T06:37:46.902Z"
+    }
+  ],
+  "employees": [
+    {
+      "id": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "employee_code": "EMP-01002",
+      "department_id": "ab12b22f-c6f3-4935-8145-4ddc3053e784",
+      "employee_type": "Doctor",
+      "designation": "Chief Physiotherapist",
+      "first_name": "Arun",
+      "last_name": "Kumar",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011002",
+      "email": "arun@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "85000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:31:36.573Z",
+      "updated_at": "2026-12-14T05:31:36.573Z"
+    },
+    {
+      "id": "d6aa2048-123a-4290-96e3-33d070fddd13",
+      "employee_code": "EMP-01003",
+      "department_id": "bf640a96-be01-42ea-9a5d-412ce41f6655",
+      "employee_type": "Doctor",
+      "designation": "Orthopedic Consultant",
+      "first_name": "Meera",
+      "last_name": "Nair",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011003",
+      "email": "meera@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "110000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:31:39.377Z",
+      "updated_at": "2026-12-14T05:31:39.377Z"
+    },
+    {
+      "id": "123e997e-f434-40de-b4a4-c44f034f4118",
+      "employee_code": "EMP-01004",
+      "department_id": "09ff9b00-036f-492f-b4b8-4ea72a955e5c",
+      "employee_type": "Nurse",
+      "designation": "Senior Ward Nurse",
+      "first_name": "Priya",
+      "last_name": "Menon",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011004",
+      "email": "priya@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "38000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:31:42.492Z",
+      "updated_at": "2026-12-14T05:31:42.492Z"
+    },
+    {
+      "id": "cecb2398-c6dc-427d-971e-b2511d10b7b0",
+      "employee_code": "EMP-01005",
+      "department_id": "09ff9b00-036f-492f-b4b8-4ea72a955e5c",
+      "employee_type": "Nurse",
+      "designation": "Staff Nurse",
+      "first_name": "Kavya",
+      "last_name": "S",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011005",
+      "email": "kavya@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "32000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:31:45.332Z",
+      "updated_at": "2026-12-14T05:31:45.332Z"
+    },
+    {
+      "id": "16e28d1a-8289-4c12-b2d1-6441372d04be",
+      "employee_code": "EMP-01006",
+      "department_id": "eceff60e-6a15-47c0-ab3e-f95c7e7b5764",
+      "employee_type": "Biller",
+      "designation": "Senior Billing Executive",
+      "first_name": "Darsini",
+      "last_name": "M",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011006",
+      "email": "darsini@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "35000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:31:48.217Z",
+      "updated_at": "2026-12-14T05:31:48.217Z"
+    },
+    {
+      "id": "678df47c-2410-4e4a-852b-670014d753bc",
+      "employee_code": "EMP-01007",
+      "department_id": "425c8112-0251-4dbe-87d7-9d626e7e6601",
+      "employee_type": "Receptionist",
+      "designation": "Front Desk Coordinator",
+      "first_name": "Anitha",
+      "last_name": "K",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011007",
+      "email": "anitha@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "28000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:31:51.093Z",
+      "updated_at": "2026-12-14T05:31:51.093Z"
+    },
+    {
+      "id": "a78b28e2-6469-4f1e-ab7b-0695a399edbd",
+      "employee_code": "EMP-01008",
+      "department_id": "c2089510-8913-4e15-8969-147903ef3bce",
+      "employee_type": "HR",
+      "designation": "HR Manager",
+      "first_name": "Deepak",
+      "last_name": "Verma",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011008",
+      "email": "deepak@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "48000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:31:53.912Z",
+      "updated_at": "2026-12-14T05:31:53.912Z"
+    },
+    {
+      "id": "6c219352-3efe-44d7-8063-2f40d7f08b08",
+      "employee_code": "EMP-01009",
+      "department_id": "0c916ffc-0c6a-45c7-b34d-13e6a77bdba7",
+      "employee_type": "Accountant",
+      "designation": "Senior Accountant",
+      "first_name": "Suresh",
+      "last_name": "Iyer",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011009",
+      "email": "suresh@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "52000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:31:57.052Z",
+      "updated_at": "2026-12-14T05:31:57.052Z"
+    },
+    {
+      "id": "d44d8b91-ad06-4a34-9f58-db66ff4af26c",
+      "employee_code": "EMP-01010",
+      "department_id": "e593f965-e6b2-4e17-9918-51ae083c03c4",
+      "employee_type": "Watchman",
+      "designation": "Main Gate Security",
+      "first_name": "Raju",
+      "last_name": "Singh",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011010",
+      "email": "raju@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "18000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:00.889Z",
+      "updated_at": "2026-12-14T05:32:00.889Z"
+    },
+    {
+      "id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "employee_code": "EMP-01001",
+      "department_id": "425c8112-0251-4dbe-87d7-9d626e7e6601",
+      "employee_type": "Admin",
+      "designation": "Clinic Director",
+      "first_name": "Darsini",
+      "last_name": "CS",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9840011001",
+      "email": "darsinics@physiocare.local",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2024-03-01T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "95000",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:31:32.059Z",
+      "updated_at": "2026-12-16T15:25:38.702Z"
+    },
+    {
+      "id": "50fa85ac-e2a6-4e42-ba02-4ccd38462416",
+      "employee_code": "EMP-01011",
+      "department_id": "09ff9b00-036f-492f-b4b8-4ea72a955e5c",
+      "employee_type": "Nurse",
+      "designation": "Nurse",
+      "first_name": "Nurse1",
+      "last_name": "N",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "9999999999",
+      "email": "nurse1@gmail.com",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2026-12-19T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "40000",
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-19T10:37:54.718Z",
+      "updated_at": "2026-12-19T10:37:54.718Z"
+    },
+    {
+      "id": "46ab2520-e63e-4757-bb53-dcd41ec9413c",
+      "employee_code": "EMP-01012",
+      "department_id": "09ff9b00-036f-492f-b4b8-4ea72a955e5c",
+      "employee_type": "Nurse",
+      "designation": "Team Leader (Nurse)",
+      "first_name": "Nurse1TL",
+      "last_name": "T",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "8888888888",
+      "email": "nurse1TL@gmail.com",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2026-12-19T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "70000",
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-19T11:05:50.679Z",
+      "updated_at": "2026-12-19T11:05:50.679Z"
+    },
+    {
+      "id": "fc82dbc8-9941-478e-b152-3ecf9aad8ebe",
+      "employee_code": "EMP-01013",
+      "department_id": "09ff9b00-036f-492f-b4b8-4ea72a955e5c",
+      "employee_type": "Nurse",
+      "designation": "Manager (Nurse)",
+      "first_name": "nurse1manager",
+      "last_name": "Y",
+      "gender": null,
+      "date_of_birth": null,
+      "phone": "8888888882",
+      "email": "nurse1manager@gmail.com",
+      "employment_type": "Full-Time",
+      "date_of_joining": "2026-12-20T00:00:00.000Z",
+      "date_of_leaving": null,
+      "status": "Active",
+      "basic_salary": "90000",
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-20T06:28:23.607Z",
+      "updated_at": "2026-12-20T06:28:23.607Z"
+    }
+  ],
+  "user_accounts": [
+    {
+      "id": "09da70e3-afd2-428e-82f4-fd7d0834c40c",
+      "auth_user_id": null,
+      "employee_id": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "role_id": "4b6f221f-6aa8-441c-9fbb-8e3c357baf87",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "dr.arun",
+      "email": "arun@physiocare.local",
+      "password_hash": "$2a$10$FmOMoY4B937jOMQ2ShUekuNqK4teKdDa5CqX7vI/GB79UGDcyGPSq",
+      "is_active": true,
+      "last_login_at": null,
+      "created_at": "2026-12-14T05:31:37.972Z",
+      "updated_at": "2026-12-14T05:31:37.972Z"
+    },
+    {
+      "id": "dbe97d81-c3d2-402c-a1c5-12b197c02c84",
+      "auth_user_id": null,
+      "employee_id": "d6aa2048-123a-4290-96e3-33d070fddd13",
+      "role_id": "4b6f221f-6aa8-441c-9fbb-8e3c357baf87",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "dr.meera",
+      "email": "meera@physiocare.local",
+      "password_hash": "$2a$10$FmOMoY4B937jOMQ2ShUekuNqK4teKdDa5CqX7vI/GB79UGDcyGPSq",
+      "is_active": true,
+      "last_login_at": null,
+      "created_at": "2026-12-14T05:31:41.089Z",
+      "updated_at": "2026-12-14T05:31:41.089Z"
+    },
+    {
+      "id": "46b86860-1fc9-4e2e-a72e-ec217f1a53da",
+      "auth_user_id": null,
+      "employee_id": "123e997e-f434-40de-b4a4-c44f034f4118",
+      "role_id": "290fb702-3211-4e1c-b5fb-2d7e085570a0",
+      "extra_permissions": {
+        "billing": [
+          "view"
+        ]
+      },
+      "revoked_permissions": {},
+      "username": "nurse.priya",
+      "email": "priya@physiocare.local",
+      "password_hash": "$2a$10$FmOMoY4B937jOMQ2ShUekuNqK4teKdDa5CqX7vI/GB79UGDcyGPSq",
+      "is_active": true,
+      "last_login_at": null,
+      "created_at": "2026-12-14T05:31:43.892Z",
+      "updated_at": "2026-12-14T05:31:43.892Z"
+    },
+    {
+      "id": "29a9b2e7-56e9-49c5-a0c6-8cb38675bc04",
+      "auth_user_id": null,
+      "employee_id": "16e28d1a-8289-4c12-b2d1-6441372d04be",
+      "role_id": "25cd1c76-599a-456f-a1e4-73bc701db002",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "biller.darsini",
+      "email": "darsini@physiocare.local",
+      "password_hash": "$2a$10$FmOMoY4B937jOMQ2ShUekuNqK4teKdDa5CqX7vI/GB79UGDcyGPSq",
+      "is_active": true,
+      "last_login_at": null,
+      "created_at": "2026-12-14T05:31:49.693Z",
+      "updated_at": "2026-12-14T05:31:49.693Z"
+    },
+    {
+      "id": "8fdbe201-07f5-489c-9807-51ada442418d",
+      "auth_user_id": null,
+      "employee_id": "678df47c-2410-4e4a-852b-670014d753bc",
+      "role_id": "fb1e4717-d641-4a62-88ad-c85b4ce880b5",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "recep.anitha",
+      "email": "anitha@physiocare.local",
+      "password_hash": "$2a$10$FmOMoY4B937jOMQ2ShUekuNqK4teKdDa5CqX7vI/GB79UGDcyGPSq",
+      "is_active": true,
+      "last_login_at": null,
+      "created_at": "2026-12-14T05:31:52.511Z",
+      "updated_at": "2026-12-14T05:31:52.511Z"
+    },
+    {
+      "id": "4b161228-18b9-48ea-8565-c7a4d1df068a",
+      "auth_user_id": null,
+      "employee_id": "a78b28e2-6469-4f1e-ab7b-0695a399edbd",
+      "role_id": "d75cc62d-3361-43a8-8ab4-72129c59a480",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "hr.deepak",
+      "email": "deepak@physiocare.local",
+      "password_hash": "$2a$10$FmOMoY4B937jOMQ2ShUekuNqK4teKdDa5CqX7vI/GB79UGDcyGPSq",
+      "is_active": true,
+      "last_login_at": null,
+      "created_at": "2026-12-14T05:31:55.333Z",
+      "updated_at": "2026-12-14T05:31:55.333Z"
+    },
+    {
+      "id": "48404ba7-0b81-4351-9cf3-125dd60dfbe1",
+      "auth_user_id": null,
+      "employee_id": "6c219352-3efe-44d7-8063-2f40d7f08b08",
+      "role_id": "5534a97d-1318-4cf3-85dd-cf492951500a",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "acc.suresh",
+      "email": "suresh@physiocare.local",
+      "password_hash": "$2a$10$FmOMoY4B937jOMQ2ShUekuNqK4teKdDa5CqX7vI/GB79UGDcyGPSq",
+      "is_active": true,
+      "last_login_at": null,
+      "created_at": "2026-12-14T05:31:58.937Z",
+      "updated_at": "2026-12-14T05:31:58.937Z"
+    },
+    {
+      "id": "d9444024-a909-4683-acbb-539d362db283",
+      "auth_user_id": null,
+      "employee_id": "d44d8b91-ad06-4a34-9f58-db66ff4af26c",
+      "role_id": "dac556a9-e942-4841-8015-62696975bfbc",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "sec.raju",
+      "email": "raju@physiocare.local",
+      "password_hash": "$2a$10$FmOMoY4B937jOMQ2ShUekuNqK4teKdDa5CqX7vI/GB79UGDcyGPSq",
+      "is_active": true,
+      "last_login_at": null,
+      "created_at": "2026-12-14T05:32:02.831Z",
+      "updated_at": "2026-12-14T05:32:02.831Z"
+    },
+    {
+      "id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "auth_user_id": null,
+      "employee_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "role_id": "9d43d53e-6ffe-470e-95ab-08a1c884ed43",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "darsinics",
+      "email": "darsinics@physiocare.local",
+      "password_hash": "$2a$10$PkhWIddMArBL62P6CSEDl.KVDEH7dWJpbv6Cgi82dlSQtKOLSCkde",
+      "is_active": true,
+      "last_login_at": "2026-12-20T05:44:07.748Z",
+      "created_at": "2026-12-14T05:31:34.333Z",
+      "updated_at": "2026-12-20T05:44:07.757Z"
+    },
+    {
+      "id": "0f6a72ef-4fc8-4c58-b363-0dbc9096b93e",
+      "auth_user_id": null,
+      "employee_id": "50fa85ac-e2a6-4e42-ba02-4ccd38462416",
+      "role_id": "290fb702-3211-4e1c-b5fb-2d7e085570a0",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "nurse1",
+      "email": "nurse1@gmail.com",
+      "password_hash": "$2a$10$N6anWdsPEFn20WoyBcnBKenXSRrgMFBDktIB5iyqgVVSh0RzlfXQG",
+      "is_active": true,
+      "last_login_at": "2026-12-20T06:02:30.760Z",
+      "created_at": "2026-12-19T10:37:56.051Z",
+      "updated_at": "2026-12-20T06:02:30.890Z"
+    },
+    {
+      "id": "b9234105-2586-40eb-802a-3240b5ac2c67",
+      "auth_user_id": null,
+      "employee_id": "46ab2520-e63e-4757-bb53-dcd41ec9413c",
+      "role_id": "1b45ea24-bcf8-42b5-8881-12fb851e79c9",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "nurse1tl",
+      "email": "nurse1tl@gmail.com",
+      "password_hash": "$2a$10$cU0m89QWTkYaDCX5jlceTu.mYqUmH.nxSI7BJ4O0ADlO5.rE1/Rri",
+      "is_active": true,
+      "last_login_at": "2026-12-20T06:16:16.382Z",
+      "created_at": "2026-12-19T11:05:52.747Z",
+      "updated_at": "2026-12-20T06:16:16.404Z"
+    },
+    {
+      "id": "1670a44f-aee5-4eba-a39b-1b01de4b6bdd",
+      "auth_user_id": null,
+      "employee_id": "fc82dbc8-9941-478e-b152-3ecf9aad8ebe",
+      "role_id": "a1abe24e-ed05-4eca-9c97-e25957938c3e",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "nurse1manager",
+      "email": "nurse1manager@gmail.com",
+      "password_hash": "$2a$10$VuReg9GOC0dJd7UMSewz4OSM1Ii1PipB60HZRA8xMDYl0bg1ljgYa",
+      "is_active": true,
+      "last_login_at": "2026-12-20T06:28:44.198Z",
+      "created_at": "2026-12-20T06:28:25.046Z",
+      "updated_at": "2026-12-20T06:28:44.211Z"
+    },
+    {
+      "id": "548844a5-fe46-411c-acc2-04f59cc8d41c",
+      "auth_user_id": null,
+      "employee_id": "cecb2398-c6dc-427d-971e-b2511d10b7b0",
+      "role_id": "290fb702-3211-4e1c-b5fb-2d7e085570a0",
+      "extra_permissions": {},
+      "revoked_permissions": {},
+      "username": "nurse.kavya",
+      "email": "kavya@physiocare.local",
+      "password_hash": "$2a$10$FmOMoY4B937jOMQ2ShUekuNqK4teKdDa5CqX7vI/GB79UGDcyGPSq",
+      "is_active": true,
+      "last_login_at": "2026-12-16T15:49:21.401Z",
+      "created_at": "2026-12-14T05:31:46.784Z",
+      "updated_at": "2026-12-16T15:49:21.404Z"
+    }
+  ],
+  "shifts": [
+    {
+      "id": "553fda85-9d4e-401d-906e-8e8ab0539942",
+      "code": "MORN",
+      "name": "Morning Shift",
+      "start_time": "1970-01-01T07:00:00.000Z",
+      "end_time": "1970-01-01T15:00:00.000Z",
+      "break_minutes": 30,
+      "is_active": true
+    },
+    {
+      "id": "b2a42bf1-94c8-46bd-a6b0-51bb25ed38f8",
+      "code": "EVE",
+      "name": "Evening Shift",
+      "start_time": "1970-01-01T15:00:00.000Z",
+      "end_time": "1970-01-01T23:00:00.000Z",
+      "break_minutes": 30,
+      "is_active": true
+    },
+    {
+      "id": "d0a3ab37-3475-46bf-afd4-9ea048c39e8a",
+      "code": "NIGHT",
+      "name": "Night Shift",
+      "start_time": "1970-01-01T23:00:00.000Z",
+      "end_time": "1970-01-01T07:00:00.000Z",
+      "break_minutes": 30,
+      "is_active": true
+    },
+    {
+      "id": "465c2b07-2276-4619-8c99-dc6b85b079e2",
+      "code": "GEN",
+      "name": "General Day",
+      "start_time": "1970-01-01T09:00:00.000Z",
+      "end_time": "1970-01-01T17:30:00.000Z",
+      "break_minutes": 45,
+      "is_active": true
+    }
+  ],
+  "shift_schedules": [
+    {
+      "id": "2bbcb981-e788-4fe9-9488-00ca40348411",
+      "employee_id": "123e997e-f434-40de-b4a4-c44f034f4118",
+      "shift_id": "553fda85-9d4e-401d-906e-8e8ab0539942",
+      "department_id": "09ff9b00-036f-492f-b4b8-4ea72a955e5c",
+      "shift_date": "2026-12-14T00:00:00.000Z",
+      "status": "Scheduled",
+      "created_at": "2026-12-14T05:32:40.332Z"
+    }
+  ],
+  "employee_attendance": [
+    {
+      "id": "ed567ff6-8b73-4a03-92db-390029d3136c",
+      "employee_id": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "attendance_date": "2026-12-15T00:00:00.000Z",
+      "shift_id": null,
+      "check_in_time": "2026-12-15T06:52:37.024Z",
+      "check_out_time": null,
+      "status": "Absent"
+    },
+    {
+      "id": "9b8c1e71-d982-4c24-a180-92662cada8d5",
+      "employee_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "attendance_date": "2026-12-15T00:00:00.000Z",
+      "shift_id": null,
+      "check_in_time": "2026-12-15T06:52:30.391Z",
+      "check_out_time": null,
+      "status": "Absent"
+    },
+    {
+      "id": "3be808fd-81ee-47e0-b96d-c1223eee2e4c",
+      "employee_id": "d6aa2048-123a-4290-96e3-33d070fddd13",
+      "attendance_date": "2026-12-15T00:00:00.000Z",
+      "shift_id": null,
+      "check_in_time": "2026-12-15T08:00:25.869Z",
+      "check_out_time": null,
+      "status": "Present"
+    },
+    {
+      "id": "99e46685-d834-453b-9c1d-641138c3b279",
+      "employee_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "attendance_date": "2026-12-16T00:00:00.000Z",
+      "shift_id": null,
+      "check_in_time": "2026-12-16T15:38:44.725Z",
+      "check_out_time": "2026-12-16T15:38:54.237Z",
+      "status": "Present"
+    },
+    {
+      "id": "fc1a19e1-17bd-4693-bb62-0765b1f6a5fd",
+      "employee_id": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "attendance_date": "2026-12-16T00:00:00.000Z",
+      "shift_id": null,
+      "check_in_time": "2026-12-16T15:40:43.494Z",
+      "check_out_time": null,
+      "status": "Present"
+    },
+    {
+      "id": "e67f4319-abf6-4638-9362-f990539d0c9d",
+      "employee_id": "cecb2398-c6dc-427d-971e-b2511d10b7b0",
+      "attendance_date": "2026-12-16T00:00:00.000Z",
+      "shift_id": null,
+      "check_in_time": "2026-12-16T15:54:05.172Z",
+      "check_out_time": "2026-12-16T15:54:16.458Z",
+      "status": "Present"
+    },
+    {
+      "id": "182e6ef9-0791-4cc1-b6a4-e097f1d6d987",
+      "employee_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "attendance_date": "2026-12-19T00:00:00.000Z",
+      "shift_id": null,
+      "check_in_time": "2026-12-19T10:44:44.050Z",
+      "check_out_time": "2026-12-19T10:45:48.262Z",
+      "status": "Present"
+    }
+  ],
+  "leave_types": [
+    {
+      "id": "1cba663f-5d2c-4020-a20f-6c55b8ef160d",
+      "code": "CL",
+      "name": "Casual Leave",
+      "max_days_per_year": 12,
+      "is_paid": true
+    },
+    {
+      "id": "24cc2bc7-a140-498a-b14c-92ed9fb5f496",
+      "code": "SL",
+      "name": "Sick Leave",
+      "max_days_per_year": 10,
+      "is_paid": true
+    },
+    {
+      "id": "3df2f26e-c1fa-4d5d-adc3-7089c4bae7c0",
+      "code": "EL",
+      "name": "Earned Leave",
+      "max_days_per_year": 15,
+      "is_paid": true
+    },
+    {
+      "id": "831f5f51-f018-4908-bdbf-6a3c35704a50",
+      "code": "LWP",
+      "name": "Leave Without Pay",
+      "max_days_per_year": 30,
+      "is_paid": false
+    }
+  ],
+  "leave_requests": [
+    {
+      "id": "3a1ffeb0-90d0-4634-968e-856b7f06a9aa",
+      "employee_id": "cecb2398-c6dc-427d-971e-b2511d10b7b0",
+      "leave_type_id": "1cba663f-5d2c-4020-a20f-6c55b8ef160d",
+      "start_date": "2026-12-18T00:00:00.000Z",
+      "end_date": "2026-12-19T00:00:00.000Z",
+      "total_days": "2",
+      "status": "Pending",
+      "approved_by": null,
+      "approved_at": null,
+      "created_at": "2026-12-14T05:32:39.771Z"
+    }
+  ],
+  "payroll_runs": [
+    {
+      "id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "payroll_month": 12,
+      "payroll_year": 2026,
+      "status": "Processed",
+      "processed_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "processed_at": "2026-12-14T15:42:04.719Z",
+      "created_at": "2026-12-14T15:42:04.724Z"
+    }
+  ],
+  "payroll_items": [
+    {
+      "id": "06372e74-1b23-4c42-a859-fbb04983cf35",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "basic_salary": "95000",
+      "allowances": "4750",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "4750",
+      "net_salary": "95000",
+      "payment_status": "Pending",
+      "paid_at": null
+    },
+    {
+      "id": "359395fb-5205-445a-9e35-f8d29344bda7",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "basic_salary": "85000",
+      "allowances": "4250",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "4250",
+      "net_salary": "85000",
+      "payment_status": "Pending",
+      "paid_at": null
+    },
+    {
+      "id": "800bea87-b4d6-4119-9973-5c6608d4d4d3",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "d6aa2048-123a-4290-96e3-33d070fddd13",
+      "basic_salary": "110000",
+      "allowances": "5500",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "5500",
+      "net_salary": "110000",
+      "payment_status": "Pending",
+      "paid_at": null
+    },
+    {
+      "id": "b94f1fa1-6ce0-45fc-9992-77c02e610b66",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "123e997e-f434-40de-b4a4-c44f034f4118",
+      "basic_salary": "38000",
+      "allowances": "1900",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "1900",
+      "net_salary": "38000",
+      "payment_status": "Pending",
+      "paid_at": null
+    },
+    {
+      "id": "aa7b7178-d6ea-45a3-ac7f-4624d2751d6e",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "cecb2398-c6dc-427d-971e-b2511d10b7b0",
+      "basic_salary": "32000",
+      "allowances": "1600",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "1600",
+      "net_salary": "32000",
+      "payment_status": "Pending",
+      "paid_at": null
+    },
+    {
+      "id": "cb1d7bca-b7fd-43b0-9d0b-e4d07b2a1bb9",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "16e28d1a-8289-4c12-b2d1-6441372d04be",
+      "basic_salary": "35000",
+      "allowances": "1750",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "1750",
+      "net_salary": "35000",
+      "payment_status": "Pending",
+      "paid_at": null
+    },
+    {
+      "id": "288e283a-d29b-49a1-bd61-004dad1baef9",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "678df47c-2410-4e4a-852b-670014d753bc",
+      "basic_salary": "28000",
+      "allowances": "1400",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "0",
+      "net_salary": "29400",
+      "payment_status": "Pending",
+      "paid_at": null
+    },
+    {
+      "id": "85e5382d-373f-4ef9-a5c2-411f4993cfe2",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "a78b28e2-6469-4f1e-ab7b-0695a399edbd",
+      "basic_salary": "48000",
+      "allowances": "2400",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "2400",
+      "net_salary": "48000",
+      "payment_status": "Pending",
+      "paid_at": null
+    },
+    {
+      "id": "2642ca1e-fa7b-467e-b8c1-db17b024d2e0",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "6c219352-3efe-44d7-8063-2f40d7f08b08",
+      "basic_salary": "52000",
+      "allowances": "2600",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "2600",
+      "net_salary": "52000",
+      "payment_status": "Pending",
+      "paid_at": null
+    },
+    {
+      "id": "970208e1-c293-40ec-ade3-c4eace4591e7",
+      "payroll_run_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "employee_id": "d44d8b91-ad06-4a34-9f58-db66ff4af26c",
+      "basic_salary": "18000",
+      "allowances": "900",
+      "overtime_pay": "0",
+      "deductions": "0",
+      "tax_deduction": "0",
+      "net_salary": "18900",
+      "payment_status": "Pending",
+      "paid_at": null
+    }
+  ],
+  "doctors": [
+    {
+      "id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "employee_id": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "department_id": "ab12b22f-c6f3-4935-8145-4ddc3053e784",
+      "registration_number": "IAP-PT-44210",
+      "specialization": "Musculoskeletal & Sports Physiotherapy",
+      "qualification": "BPT, MPT (Ortho)",
+      "experience_years": 9,
+      "consultation_fee": "600",
+      "follow_up_fee": "400",
+      "avg_consultation_minutes": 30,
+      "is_available_for_booking": true,
+      "created_at": "2026-12-14T05:32:04.280Z",
+      "updated_at": "2026-12-14T05:32:04.280Z"
+    },
+    {
+      "id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "employee_id": "d6aa2048-123a-4290-96e3-33d070fddd13",
+      "department_id": "bf640a96-be01-42ea-9a5d-412ce41f6655",
+      "registration_number": "MCI-OR-88921",
+      "specialization": "Orthopedic & Spine Surgery",
+      "qualification": "MBBS, MS (Ortho)",
+      "experience_years": 12,
+      "consultation_fee": "900",
+      "follow_up_fee": "500",
+      "avg_consultation_minutes": 20,
+      "is_available_for_booking": true,
+      "created_at": "2026-12-14T05:32:06.567Z",
+      "updated_at": "2026-12-14T05:32:06.567Z"
+    }
+  ],
+  "doctor_schedules": [
+    {
+      "id": "26c965a6-1fc5-446d-81dd-a05ef9590dc3",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "day_of_week": 1,
+      "start_time": "1970-01-01T09:00:00.000Z",
+      "end_time": "1970-01-01T14:00:00.000Z",
+      "slot_duration_minutes": 30,
+      "max_patients_per_slot": 1,
+      "consultation_room": "PT-01",
+      "is_active": true
+    },
+    {
+      "id": "14353fb6-f55d-4a20-9e7e-b6d0d227c391",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "day_of_week": 1,
+      "start_time": "1970-01-01T10:00:00.000Z",
+      "end_time": "1970-01-01T14:00:00.000Z",
+      "slot_duration_minutes": 20,
+      "max_patients_per_slot": 1,
+      "consultation_room": "OPD-02",
+      "is_active": true
+    },
+    {
+      "id": "aefb598e-038e-4fac-8ebb-8184179dd640",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "day_of_week": 3,
+      "start_time": "1970-01-01T09:00:00.000Z",
+      "end_time": "1970-01-01T13:00:00.000Z",
+      "slot_duration_minutes": 30,
+      "max_patients_per_slot": 1,
+      "consultation_room": "OPD-01",
+      "is_active": true
+    }
+  ],
+  "doctor_leaves": [
+    {
+      "id": "387b8967-2cd0-4b77-94bf-1c93ec8173b1",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "unavailable_from": "2026-12-15T07:06:00.000Z",
+      "unavailable_to": "2026-12-23T07:06:00.000Z",
+      "created_at": "2026-12-15T07:06:45.912Z"
+    }
+  ],
+  "patients": [
+    {
+      "id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "uhid": "UHID-2026-100001",
+      "first_name": "Ramesh",
+      "last_name": "Sharma",
+      "date_of_birth": "1989-05-14T00:00:00.000Z",
+      "gender": "Male",
+      "blood_group": "B+",
+      "phone": "9876543210",
+      "email": "ramesh@example.com",
+      "insurance_provider": "Star Health",
+      "insurance_policy_no": null,
+      "registered_by": "678df47c-2410-4e4a-852b-670014d753bc",
+      "updated_by": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:32:09.695Z",
+      "updated_at": "2026-12-14T05:32:09.695Z"
+    },
+    {
+      "id": "25f20979-9c59-4fb9-8156-26e67505dc14",
+      "uhid": "UHID-2026-100002",
+      "first_name": "Lakshmi",
+      "last_name": "Devi",
+      "date_of_birth": "1968-11-20T00:00:00.000Z",
+      "gender": "Female",
+      "blood_group": "O+",
+      "phone": "9876501122",
+      "email": "lakshmi@example.com",
+      "insurance_provider": "HDFC Ergo",
+      "insurance_policy_no": null,
+      "registered_by": "678df47c-2410-4e4a-852b-670014d753bc",
+      "updated_by": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:32:11.971Z",
+      "updated_at": "2026-12-14T05:32:11.971Z"
+    },
+    {
+      "id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "uhid": "UHID-2026-100003",
+      "first_name": "Karthik",
+      "last_name": "Raj",
+      "date_of_birth": "1996-02-08T00:00:00.000Z",
+      "gender": "Male",
+      "blood_group": "A+",
+      "phone": "9811223344",
+      "email": "karthik@example.com",
+      "insurance_provider": null,
+      "insurance_policy_no": null,
+      "registered_by": "678df47c-2410-4e4a-852b-670014d753bc",
+      "updated_by": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:32:13.792Z",
+      "updated_at": "2026-12-14T05:32:13.792Z"
+    },
+    {
+      "id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "uhid": "UHID-2026-100004",
+      "first_name": "Darsini",
+      "last_name": "C S",
+      "date_of_birth": "2026-12-01T00:00:00.000Z",
+      "gender": "Male",
+      "blood_group": "O+",
+      "phone": "9025712644",
+      "email": "darsinichitra18@gmail.com",
+      "insurance_provider": null,
+      "insurance_policy_no": null,
+      "registered_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "is_active": true,
+      "created_at": "2026-12-14T15:39:29.714Z",
+      "updated_at": "2026-12-14T15:39:29.714Z"
+    }
+  ],
+  "appointments": [
+    {
+      "id": "ed476994-5145-487b-af55-37971b705b77",
+      "appointment_number": "APT-100001",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "department_id": "bf640a96-be01-42ea-9a5d-412ce41f6655",
+      "appointment_date": "2026-12-14T00:00:00.000Z",
+      "slot_start_time": "1970-01-01T11:00:00.000Z",
+      "slot_end_time": null,
+      "booking_channel": "Online",
+      "visit_type": "New",
+      "token_number": 1,
+      "status": "Checked-In",
+      "booked_by": "678df47c-2410-4e4a-852b-670014d753bc",
+      "cancelled_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:35.728Z",
+      "updated_at": "2026-12-14T05:32:35.728Z"
+    }
+  ],
+  "opd_visits": [
+    {
+      "id": "5a4f8da8-89e9-4d70-816d-73991d8910f3",
+      "opd_number": "OPD-100002",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "appointment_id": null,
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "department_id": "ab12b22f-c6f3-4935-8145-4ddc3053e784",
+      "visit_date": "2026-12-15T07:07:14.333Z",
+      "visit_status": "Waiting",
+      "follow_up_date": "2026-12-16T00:00:00.000Z",
+      "registered_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T07:07:14.333Z",
+      "updated_at": "2026-12-15T07:07:14.333Z"
+    },
+    {
+      "id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "opd_number": "OPD-100001",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "appointment_id": "ed476994-5145-487b-af55-37971b705b77",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "department_id": "bf640a96-be01-42ea-9a5d-412ce41f6655",
+      "visit_date": "2026-12-14T05:32:36.292Z",
+      "visit_status": "Completed",
+      "follow_up_date": null,
+      "registered_by": "678df47c-2410-4e4a-852b-670014d753bc",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T05:32:36.292Z",
+      "updated_at": "2026-12-16T16:07:13.740Z"
+    }
+  ],
+  "wards": [
+    {
+      "id": "2ade99cd-59e3-49f4-a461-fee8c03214de",
+      "code": "REHAB-G",
+      "name": "Rehab General Ward",
+      "department_id": "09ff9b00-036f-492f-b4b8-4ea72a955e5c",
+      "ward_type": "General",
+      "floor_number": "1st Floor",
+      "is_active": true
+    },
+    {
+      "id": "65b5e7a7-767c-47fc-a17f-a233d9e32f8e",
+      "code": "PVT-1",
+      "name": "Private Recovery Wing",
+      "department_id": "bf640a96-be01-42ea-9a5d-412ce41f6655",
+      "ward_type": "Private",
+      "floor_number": "2nd Floor",
+      "is_active": true
+    }
+  ],
+  "rooms": [
+    {
+      "id": "762ef421-fddb-4f0a-9264-78ad145ce46d",
+      "ward_id": "2ade99cd-59e3-49f4-a461-fee8c03214de",
+      "room_number": "101",
+      "room_type": "Shared",
+      "daily_charge": "1200",
+      "is_active": true
+    },
+    {
+      "id": "89d00e2c-28b6-4193-97f6-ec8bf9bc5222",
+      "ward_id": "65b5e7a7-767c-47fc-a17f-a233d9e32f8e",
+      "room_number": "201",
+      "room_type": "Single",
+      "daily_charge": "2800",
+      "is_active": true
+    },
+    {
+      "id": "5510a137-8049-4022-93f9-d4a37037b6c1",
+      "ward_id": "65b5e7a7-767c-47fc-a17f-a233d9e32f8e",
+      "room_number": "207",
+      "room_type": "Single",
+      "daily_charge": "2200",
+      "is_active": true
+    }
+  ],
+  "beds": [
+    {
+      "id": "5aae7b18-aa2e-421a-8162-239ca52e7dcf",
+      "room_id": "762ef421-fddb-4f0a-9264-78ad145ce46d",
+      "bed_number": "101-A",
+      "status": "Available",
+      "is_active": true
+    },
+    {
+      "id": "bb0a718b-cd8f-4f65-9f80-f8117b5c6ad8",
+      "room_id": "762ef421-fddb-4f0a-9264-78ad145ce46d",
+      "bed_number": "101-B",
+      "status": "Occupied",
+      "is_active": true
+    },
+    {
+      "id": "3a37ed53-fe60-47fc-b518-764952fc660d",
+      "room_id": "5510a137-8049-4022-93f9-d4a37037b6c1",
+      "bed_number": "202-a",
+      "status": "Available",
+      "is_active": true
+    },
+    {
+      "id": "d8013e73-9f70-4cdb-8644-cbbf9b9de6d1",
+      "room_id": "89d00e2c-28b6-4193-97f6-ec8bf9bc5222",
+      "bed_number": "201-A",
+      "status": "Maintenance",
+      "is_active": true
+    }
+  ],
+  "ipd_admissions": [
+    {
+      "id": "691018dc-a486-4483-a042-2b36b93ec57e",
+      "ipd_number": "IPD-100001",
+      "patient_id": "25f20979-9c59-4fb9-8156-26e67505dc14",
+      "admitting_doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "department_id": "bf640a96-be01-42ea-9a5d-412ce41f6655",
+      "source_opd_visit_id": null,
+      "current_bed_id": "5aae7b18-aa2e-421a-8162-239ca52e7dcf",
+      "admission_date": "2026-12-14T05:32:38.030Z",
+      "admission_type": "Planned",
+      "status": "Discharged",
+      "expected_discharge_date": "2026-12-20T00:00:00.000Z",
+      "actual_discharge_date": "2026-12-15T06:43:51.861Z",
+      "mongo_discharge_doc_id": null,
+      "admitted_by": "678df47c-2410-4e4a-852b-670014d753bc",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T05:32:38.030Z",
+      "updated_at": "2026-12-15T06:43:56.370Z"
+    },
+    {
+      "id": "8df7467e-6ae3-4bdf-aded-7669ada910b0",
+      "ipd_number": "IPD-100002",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "admitting_doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "department_id": "ab12b22f-c6f3-4935-8145-4ddc3053e784",
+      "source_opd_visit_id": null,
+      "current_bed_id": "bb0a718b-cd8f-4f65-9f80-f8117b5c6ad8",
+      "admission_date": "2026-12-15T06:50:23.095Z",
+      "admission_type": "Planned",
+      "status": "Admitted",
+      "expected_discharge_date": null,
+      "actual_discharge_date": null,
+      "mongo_discharge_doc_id": null,
+      "admitted_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:50:23.095Z",
+      "updated_at": "2026-12-15T06:50:23.095Z"
+    }
+  ],
+  "bed_allocations": [
+    {
+      "id": "21547e0f-93b9-40e6-8901-b9c84cb18eb1",
+      "ipd_admission_id": "691018dc-a486-4483-a042-2b36b93ec57e",
+      "bed_id": "5aae7b18-aa2e-421a-8162-239ca52e7dcf",
+      "allocated_from": "2026-12-14T05:32:38.594Z",
+      "allocated_to": "2026-12-15T06:43:49.682Z",
+      "daily_rate": "1200",
+      "allocated_by": "123e997e-f434-40de-b4a4-c44f034f4118"
+    },
+    {
+      "id": "c17aac18-3d32-4003-8850-3816ca796824",
+      "ipd_admission_id": "8df7467e-6ae3-4bdf-aded-7669ada910b0",
+      "bed_id": "bb0a718b-cd8f-4f65-9f80-f8117b5c6ad8",
+      "allocated_from": "2026-12-15T06:50:24.330Z",
+      "allocated_to": null,
+      "daily_rate": "1200",
+      "allocated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1"
+    }
+  ],
+  "patient_vitals": [
+    {
+      "id": "90f32089-2519-47e2-9152-3110bf03e27e",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "temperature_c": "36.8",
+      "blood_pressure_systolic": 120,
+      "blood_pressure_diastolic": 80,
+      "pulse_bpm": 74,
+      "respiratory_rate": null,
+      "spo2_percent": "99",
+      "weight_kg": null,
+      "height_cm": null,
+      "bmi": null,
+      "blood_glucose_mgdl": null,
+      "recorded_by": "123e997e-f434-40de-b4a4-c44f034f4118",
+      "recorded_at": "2026-12-14T05:32:36.856Z"
+    },
+    {
+      "id": "004048a8-0251-4a00-8f6e-6de1bbe4c50a",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "temperature_c": "36.8",
+      "blood_pressure_systolic": 120,
+      "blood_pressure_diastolic": 80,
+      "pulse_bpm": 79,
+      "respiratory_rate": null,
+      "spo2_percent": "98",
+      "weight_kg": "90",
+      "height_cm": "68",
+      "bmi": "194.6",
+      "blood_glucose_mgdl": null,
+      "recorded_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "recorded_at": "2026-12-15T06:41:27.033Z"
+    },
+    {
+      "id": "ae161791-b284-4dc0-8163-c3b691f17ca0",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "temperature_c": "36.8",
+      "blood_pressure_systolic": 120,
+      "blood_pressure_diastolic": 80,
+      "pulse_bpm": 79,
+      "respiratory_rate": null,
+      "spo2_percent": "98",
+      "weight_kg": "90",
+      "height_cm": "68",
+      "bmi": "194.6",
+      "blood_glucose_mgdl": null,
+      "recorded_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "recorded_at": "2026-12-15T06:41:28.762Z"
+    }
+  ],
+  "consultations": [
+    {
+      "id": "ffdd9537-ab78-4b3d-8444-6dddedfa2950",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "consultation_date": "2026-12-15T06:07:30.304Z",
+      "diagnosis_code": "M54.5",
+      "diagnosis_summary": "Lumbar mechanical strain",
+      "mongo_note_id": "2f57e01f-01c9-4a7e-8ef9-cf5e049938db",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:30.304Z",
+      "updated_at": "2026-12-15T06:07:30.304Z"
+    },
+    {
+      "id": "ce05d4f2-ec86-4168-a373-73f6c1e1edbd",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "consultation_date": "2026-12-15T06:07:30.578Z",
+      "diagnosis_code": "M54.5",
+      "diagnosis_summary": "Lumbar mechanical strain",
+      "mongo_note_id": "7b64c0b5-359c-4cde-af9c-9d8c3692100e",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:30.578Z",
+      "updated_at": "2026-12-15T06:07:30.578Z"
+    },
+    {
+      "id": "32cdb455-3bc1-4918-8770-574979b52ff7",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "consultation_date": "2026-12-15T06:07:31.526Z",
+      "diagnosis_code": "M54.5",
+      "diagnosis_summary": "Lumbar mechanical strain",
+      "mongo_note_id": "c5e01bb5-02a9-454f-a53d-9518fb3fe196",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:31.526Z",
+      "updated_at": "2026-12-15T06:07:31.526Z"
+    },
+    {
+      "id": "ffd75b8a-861b-4b57-bdcd-39eec7a700a9",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "consultation_date": "2026-12-15T06:07:32.230Z",
+      "diagnosis_code": "M54.5",
+      "diagnosis_summary": "Lumbar mechanical strain",
+      "mongo_note_id": "d7307d6e-93c9-4e7a-862b-3ba1507a2118",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:32.230Z",
+      "updated_at": "2026-12-15T06:07:32.230Z"
+    },
+    {
+      "id": "a388558e-263b-4262-96b7-3fe526cfe74b",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "consultation_date": "2026-12-15T06:07:46.106Z",
+      "diagnosis_code": "M54.5",
+      "diagnosis_summary": "Lumbar mechanical strain",
+      "mongo_note_id": "bfdafb0e-0e4e-4cb0-8f6b-6519d06a7155",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:46.106Z",
+      "updated_at": "2026-12-15T06:07:46.106Z"
+    },
+    {
+      "id": "8c4934d9-7c03-4399-bcda-11a4bff864aa",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "consultation_date": "2026-12-15T06:07:48.249Z",
+      "diagnosis_code": "M54.5",
+      "diagnosis_summary": "Lumbar mechanical strain",
+      "mongo_note_id": "2277deff-6fc0-448b-87d4-0347324c10d3",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:48.249Z",
+      "updated_at": "2026-12-15T06:07:48.249Z"
+    },
+    {
+      "id": "fced3177-58b8-489d-a03f-e8cc8baef2dd",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "consultation_date": "2026-12-16T16:07:12.805Z",
+      "diagnosis_code": "M54.5",
+      "diagnosis_summary": "Lumbar mechanical strain",
+      "mongo_note_id": "f3b2f6b8-cbce-4bd7-a032-0540976971dd",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-16T16:07:12.805Z",
+      "updated_at": "2026-12-16T16:07:12.805Z"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "invoice_number": "INV-100001",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "opd_visit_id": null,
+      "ipd_admission_id": null,
+      "billing_type": "Physiotherapy-Package",
+      "invoice_date": "2026-12-14T05:32:29.492Z",
+      "due_date": null,
+      "subtotal_amount": "5000",
+      "discount_amount": "500",
+      "tax_amount": "0",
+      "total_amount": "4500",
+      "paid_amount": "4500",
+      "refunded_amount": "0",
+      "balance_amount": "0",
+      "status": "Paid",
+      "pdf_storage_path": null,
+      "generated_by": "16e28d1a-8289-4c12-b2d1-6441372d04be",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T05:32:29.492Z",
+      "updated_at": "2026-12-14T05:32:29.492Z"
+    },
+    {
+      "id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "invoice_number": "INV-100003",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "opd_visit_id": null,
+      "ipd_admission_id": null,
+      "billing_type": "Physiotherapy-Package",
+      "invoice_date": "2026-12-14T15:50:14.099Z",
+      "due_date": null,
+      "subtotal_amount": "5000",
+      "discount_amount": "0",
+      "tax_amount": "0",
+      "total_amount": "5000",
+      "paid_amount": "0",
+      "refunded_amount": "0",
+      "balance_amount": "0",
+      "status": "Issued",
+      "pdf_storage_path": null,
+      "generated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:14.099Z",
+      "updated_at": "2026-12-14T15:50:14.099Z"
+    },
+    {
+      "id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "invoice_number": "INV-100004",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "opd_visit_id": null,
+      "ipd_admission_id": null,
+      "billing_type": "Physiotherapy-Session",
+      "invoice_date": "2026-12-17T05:54:11.593Z",
+      "due_date": null,
+      "subtotal_amount": "6000",
+      "discount_amount": "0",
+      "tax_amount": "0",
+      "total_amount": "6000",
+      "paid_amount": "5000",
+      "refunded_amount": "0",
+      "balance_amount": "0",
+      "status": "Partially-Paid",
+      "pdf_storage_path": null,
+      "generated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:11.593Z",
+      "updated_at": "2026-12-17T05:55:25.016Z"
+    },
+    {
+      "id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "invoice_number": "INV-100002",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "opd_visit_id": null,
+      "ipd_admission_id": null,
+      "billing_type": "Physiotherapy-Session",
+      "invoice_date": "2026-12-14T15:44:28.145Z",
+      "due_date": null,
+      "subtotal_amount": "5000",
+      "discount_amount": "0",
+      "tax_amount": "0",
+      "total_amount": "5000",
+      "paid_amount": "5000",
+      "refunded_amount": "5000",
+      "balance_amount": "0",
+      "status": "Refunded",
+      "pdf_storage_path": null,
+      "generated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:28.145Z",
+      "updated_at": "2026-12-17T05:56:35.983Z"
+    }
+  ],
+  "physio_treatments": [
+    {
+      "id": "b89f322e-5f68-481c-a3e9-817b6e1b9718",
+      "code": "TRT-001",
+      "name": "ACL Knee Post-Op Rehab",
+      "category": "Orthopedic Rehab",
+      "default_sessions": 10,
+      "session_gap_days": 2,
+      "skip_sundays": true,
+      "default_package_fee": "5000",
+      "per_session_fee": "600",
+      "is_active": true,
+      "created_at": "2026-12-15T05:20:08.798Z",
+      "updated_at": "2026-12-15T05:20:08.798Z"
+    },
+    {
+      "id": "d51295aa-2d55-4c30-bd4c-7f4899fa8bd8",
+      "code": "TRT-002",
+      "name": "Cervical Spondylosis Therapy",
+      "category": "Spine Care",
+      "default_sessions": 5,
+      "session_gap_days": 2,
+      "skip_sundays": true,
+      "default_package_fee": "2500",
+      "per_session_fee": "550",
+      "is_active": true,
+      "created_at": "2026-12-15T05:20:11.040Z",
+      "updated_at": "2026-12-15T05:20:11.040Z"
+    },
+    {
+      "id": "5a6bcea4-68fe-4888-91c6-f5a0098ab467",
+      "code": "TRT-003",
+      "name": "Lumbar Stabilization Rehab",
+      "category": "Spine Care",
+      "default_sessions": 10,
+      "session_gap_days": 2,
+      "skip_sundays": true,
+      "default_package_fee": "4800",
+      "per_session_fee": "550",
+      "is_active": true,
+      "created_at": "2026-12-15T05:20:12.897Z",
+      "updated_at": "2026-12-15T05:20:12.897Z"
+    },
+    {
+      "id": "24043992-9cc1-4b82-90c6-2b72edbf48e8",
+      "code": "TRT-004",
+      "name": "Frozen Shoulder Mobilization",
+      "category": "Joint Rehab",
+      "default_sessions": 8,
+      "session_gap_days": 2,
+      "skip_sundays": true,
+      "default_package_fee": "4000",
+      "per_session_fee": "550",
+      "is_active": true,
+      "created_at": "2026-12-15T05:20:14.301Z",
+      "updated_at": "2026-12-15T05:20:14.301Z"
+    },
+    {
+      "id": "f5b59830-01ae-4c7c-b2b7-98048467694e",
+      "code": "TRT-005",
+      "name": "hii",
+      "category": "Orthopedic Rehab",
+      "default_sessions": 10,
+      "session_gap_days": 2,
+      "skip_sundays": true,
+      "default_package_fee": "5000",
+      "per_session_fee": "600",
+      "is_active": true,
+      "created_at": "2026-12-15T06:04:04.873Z",
+      "updated_at": "2026-12-15T06:04:04.873Z"
+    }
+  ],
+  "physio_treatment_plans": [
+    {
+      "id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "plan_number": "PHY-100002",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "treatment_catalog_id": null,
+      "treatment_name": "Lumbar Stabilization Rehab",
+      "total_sessions": 10,
+      "session_gap_days": 2,
+      "skip_sundays": true,
+      "attended_sessions": 0,
+      "remaining_sessions": 0,
+      "package_fee": "5000",
+      "discount_amount": "0",
+      "net_amount": "0",
+      "payment_type": "Per-Session",
+      "status": "Active",
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:28.450Z",
+      "updated_at": "2026-12-14T15:44:28.450Z"
+    },
+    {
+      "id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "plan_number": "PHY-100003",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "treatment_catalog_id": null,
+      "treatment_name": "Lumbar Stabilization Rehab",
+      "total_sessions": 10,
+      "session_gap_days": 2,
+      "skip_sundays": true,
+      "attended_sessions": 0,
+      "remaining_sessions": 0,
+      "package_fee": "5000",
+      "discount_amount": "0",
+      "net_amount": "0",
+      "payment_type": "Full-Package",
+      "status": "Active",
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:14.731Z",
+      "updated_at": "2026-12-14T15:50:49.337Z"
+    },
+    {
+      "id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "plan_number": "PHY-100001",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "treatment_catalog_id": null,
+      "treatment_name": "ACL Knee Post-Op Rehab (10 Sessions)",
+      "total_sessions": 10,
+      "session_gap_days": 2,
+      "skip_sundays": true,
+      "attended_sessions": 4,
+      "remaining_sessions": 0,
+      "package_fee": "5000",
+      "discount_amount": "500",
+      "net_amount": "0",
+      "payment_type": "Full-Package",
+      "status": "Active",
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T05:32:30.093Z",
+      "updated_at": "2026-12-17T05:30:15.326Z"
+    },
+    {
+      "id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "plan_number": "PHY-100004",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "treatment_catalog_id": "f5b59830-01ae-4c7c-b2b7-98048467694e",
+      "treatment_name": "hii",
+      "total_sessions": 10,
+      "session_gap_days": 2,
+      "skip_sundays": true,
+      "attended_sessions": 0,
+      "remaining_sessions": 0,
+      "package_fee": "6000",
+      "discount_amount": "0",
+      "net_amount": "0",
+      "payment_type": "Per-Session",
+      "status": "Active",
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:12.214Z",
+      "updated_at": "2026-12-17T05:54:12.214Z"
+    }
+  ],
+  "physio_sessions": [
+    {
+      "id": "5acf59c7-bd4a-4233-aaf5-1034aeddc0b7",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 1,
+      "scheduled_date": "2026-12-02T00:00:00.000Z",
+      "attended_at": "2026-12-02T10:00:00.000Z",
+      "attendance_status": "Attended",
+      "mongo_note_id": null,
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:30.675Z",
+      "updated_at": "2026-12-14T05:32:30.675Z"
+    },
+    {
+      "id": "36bb1206-80d1-4d5b-8e40-998e43c5653d",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 2,
+      "scheduled_date": "2026-12-03T00:00:00.000Z",
+      "attended_at": "2026-12-03T10:00:00.000Z",
+      "attendance_status": "Attended",
+      "mongo_note_id": null,
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:31.253Z",
+      "updated_at": "2026-12-14T05:32:31.253Z"
+    },
+    {
+      "id": "f6d5200b-f4d0-4522-8778-536f4ae4950d",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 3,
+      "scheduled_date": "2026-12-04T00:00:00.000Z",
+      "attended_at": "2026-12-04T10:00:00.000Z",
+      "attendance_status": "Attended",
+      "mongo_note_id": null,
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:31.567Z",
+      "updated_at": "2026-12-14T05:32:31.567Z"
+    },
+    {
+      "id": "75a237f4-59da-4bc2-b2d4-8197b8bab114",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 4,
+      "scheduled_date": "2026-12-05T00:00:00.000Z",
+      "attended_at": "2026-12-05T10:00:00.000Z",
+      "attendance_status": "Attended",
+      "mongo_note_id": "f12fdb23-e069-4684-ba27-625d73c23758",
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:31.850Z",
+      "updated_at": "2026-12-14T05:32:31.850Z"
+    },
+    {
+      "id": "e785b6a7-486f-4137-aca4-be80ef2d9f95",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 6,
+      "scheduled_date": "2026-12-07T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:32.447Z",
+      "updated_at": "2026-12-14T05:32:32.447Z"
+    },
+    {
+      "id": "2cde2c7c-58cd-4470-bd8e-004cc0e80128",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 7,
+      "scheduled_date": "2026-12-08T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:32.734Z",
+      "updated_at": "2026-12-14T05:32:32.734Z"
+    },
+    {
+      "id": "8932ef48-57ca-439c-af82-e0ab28c8c46a",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 8,
+      "scheduled_date": "2026-12-09T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:33.026Z",
+      "updated_at": "2026-12-14T05:32:33.026Z"
+    },
+    {
+      "id": "b23164dd-0815-49d2-a7f4-a00353e2133e",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 9,
+      "scheduled_date": "2026-12-10T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:33.312Z",
+      "updated_at": "2026-12-14T05:32:33.312Z"
+    },
+    {
+      "id": "4feaf3da-3a63-4580-a117-b1a06ba8b5eb",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 10,
+      "scheduled_date": "2026-12-11T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:33.610Z",
+      "updated_at": "2026-12-14T05:32:33.610Z"
+    },
+    {
+      "id": "7a801877-df0e-45fa-aba7-9caebf80f3f3",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 1,
+      "scheduled_date": "2026-12-14T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "8bbd0f83-e571-4035-923a-2aacc292bc4c",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 2,
+      "scheduled_date": "2026-12-16T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "3f326248-fdfc-442a-a599-8139f2f283c4",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 3,
+      "scheduled_date": "2026-12-18T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "235b1d55-dd0b-4aab-bf5a-34dfba67f3c6",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 4,
+      "scheduled_date": "2026-12-20T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "f50346e6-327a-46ae-8a41-babb7ff07acb",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 5,
+      "scheduled_date": "2026-12-22T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "64710f13-651e-4574-95c7-263781b876eb",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 6,
+      "scheduled_date": "2026-12-24T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "3f0fd9a1-dc28-404e-94d6-19fcc79832b7",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 7,
+      "scheduled_date": "2026-12-26T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "eb2ed67c-b3f3-4b92-90cb-b68900a17d8d",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 8,
+      "scheduled_date": "2026-12-28T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "a2503f2a-ccf8-451c-8099-9fda61f9145e",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 9,
+      "scheduled_date": "2026-12-30T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "f2feef68-0d64-4fa3-a2c6-919a7058d279",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "appointment_id": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "session_number": 10,
+      "scheduled_date": "2027-01-01T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:44:29.083Z",
+      "updated_at": "2026-12-14T15:44:29.083Z"
+    },
+    {
+      "id": "044530df-3a0f-418e-8478-0120a0009c6e",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 2,
+      "scheduled_date": "2026-12-16T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:16.086Z"
+    },
+    {
+      "id": "c0affbad-4ee6-4f6f-9bc6-1af02e7e0400",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 3,
+      "scheduled_date": "2026-12-18T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:16.086Z"
+    },
+    {
+      "id": "cadf3be9-b03e-4ce1-9d1b-260cf94f7bfd",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 4,
+      "scheduled_date": "2026-12-20T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:16.086Z"
+    },
+    {
+      "id": "7968b33a-cfd4-45ce-91b2-53bd3ca40b57",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 5,
+      "scheduled_date": "2026-12-22T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:16.086Z"
+    },
+    {
+      "id": "1cb7c724-6dbb-4779-ab28-a0b8cc94d65d",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 6,
+      "scheduled_date": "2026-12-24T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:16.086Z"
+    },
+    {
+      "id": "d3fcc837-45cf-44b3-b7b1-f39a50da07d7",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 7,
+      "scheduled_date": "2026-12-26T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:16.086Z"
+    },
+    {
+      "id": "381b1028-f366-4621-a083-692e7a4d4369",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 8,
+      "scheduled_date": "2026-12-28T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:16.086Z"
+    },
+    {
+      "id": "d04ed55a-f3be-4349-b984-788a94e41439",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 9,
+      "scheduled_date": "2026-12-30T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:16.086Z"
+    },
+    {
+      "id": "0a6c5c11-5cf4-435a-ad6c-b345f0bd1f84",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 10,
+      "scheduled_date": "2027-01-01T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:16.086Z"
+    },
+    {
+      "id": "4f21ca44-41d2-4f6f-bca5-ae37f0a6429c",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "session_number": 1,
+      "scheduled_date": "2026-12-14T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": "a7bc7db5-cc14-4a40-a0e5-5613c8597257",
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:16.086Z",
+      "updated_at": "2026-12-14T15:50:47.899Z"
+    },
+    {
+      "id": "4c9f3883-1644-4ef7-a63a-f0f70d5250e6",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "session_number": 5,
+      "scheduled_date": "2026-12-06T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Missed",
+      "mongo_note_id": "fc90be20-d585-4134-b72f-5473291b16fa",
+      "created_by": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T05:32:32.131Z",
+      "updated_at": "2026-12-17T05:30:13.827Z"
+    },
+    {
+      "id": "b303ed9d-8170-4429-80d6-bd176a46ae11",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 1,
+      "scheduled_date": "2026-12-17T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    },
+    {
+      "id": "0d5c95a4-717f-4bc7-a06f-23ae3f4de74a",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 2,
+      "scheduled_date": "2026-12-19T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    },
+    {
+      "id": "b291e717-9405-4d30-9a11-584bb7bc424f",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 3,
+      "scheduled_date": "2026-12-21T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    },
+    {
+      "id": "1b41102e-80e7-445c-a552-6258bb296b93",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 4,
+      "scheduled_date": "2026-12-23T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    },
+    {
+      "id": "1863417c-a2dc-4a1b-8af7-5691994644d2",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 5,
+      "scheduled_date": "2026-12-25T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    },
+    {
+      "id": "1a12160c-76be-4149-aadd-ae47439aa05f",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 6,
+      "scheduled_date": "2026-12-28T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    },
+    {
+      "id": "da3d97ad-414c-4096-afba-334e6ad68f74",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 7,
+      "scheduled_date": "2026-12-30T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    },
+    {
+      "id": "102816e2-1dd2-4c87-9459-e2841b917bba",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 8,
+      "scheduled_date": "2027-01-01T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    },
+    {
+      "id": "ccc8f910-2c87-4ba0-8dd2-8786ef186469",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 9,
+      "scheduled_date": "2027-01-04T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    },
+    {
+      "id": "2742b094-3ad4-4103-a3ab-d10974c69356",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "appointment_id": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "session_number": 10,
+      "scheduled_date": "2027-01-06T00:00:00.000Z",
+      "attended_at": null,
+      "attendance_status": "Scheduled",
+      "mongo_note_id": null,
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:54:13.392Z",
+      "updated_at": "2026-12-17T05:54:13.392Z"
+    }
+  ],
+  "invoice_items": [
+    {
+      "id": "89293504-11ff-4e31-afad-406b57926fba",
+      "invoice_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "charge_category": "Physio-Session",
+      "description": "Lumbar Stabilization Rehab (10 Sessions)",
+      "quantity": "1",
+      "unit_price": "5000",
+      "discount_amount": "0",
+      "tax_amount": "0",
+      "line_total": "5000",
+      "consultation_id": null,
+      "physio_plan_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "physio_session_id": null,
+      "bed_allocation_id": null
+    },
+    {
+      "id": "0bc2dc8d-14a0-4e78-8a2e-be498d956c88",
+      "invoice_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "charge_category": "Physio-Package",
+      "description": "Lumbar Stabilization Rehab (10 Sessions)",
+      "quantity": "1",
+      "unit_price": "5000",
+      "discount_amount": "0",
+      "tax_amount": "0",
+      "line_total": "5000",
+      "consultation_id": null,
+      "physio_plan_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "physio_session_id": null,
+      "bed_allocation_id": null
+    },
+    {
+      "id": "18b5e93d-ccc7-4f1e-b74e-975bccf793f9",
+      "invoice_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "charge_category": "Physio-Session",
+      "description": "hii (10 Sessions)",
+      "quantity": "1",
+      "unit_price": "6000",
+      "discount_amount": "0",
+      "tax_amount": "0",
+      "line_total": "6000",
+      "consultation_id": null,
+      "physio_plan_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "physio_session_id": null,
+      "bed_allocation_id": null
+    }
+  ],
+  "payments": [
+    {
+      "id": "c8b3c0c4-f8dd-4252-a07a-39021a173819",
+      "payment_number": "PAY-100001",
+      "invoice_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "payment_date": "2026-12-14T05:32:33.891Z",
+      "amount": "4500",
+      "payment_method": "UPI",
+      "transaction_reference": "UTR9981223",
+      "status": "Completed",
+      "received_by": "16e28d1a-8289-4c12-b2d1-6441372d04be",
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:33.891Z",
+      "updated_at": "2026-12-14T05:32:33.891Z"
+    },
+    {
+      "id": "b79fdcbf-08ed-4ea1-8589-c443f83b30ba",
+      "payment_number": "PAY-100002",
+      "invoice_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "payment_date": "2026-12-14T15:47:24.444Z",
+      "amount": "5000",
+      "payment_method": "Cash",
+      "transaction_reference": null,
+      "status": "Completed",
+      "received_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:47:24.444Z",
+      "updated_at": "2026-12-14T15:47:24.444Z"
+    },
+    {
+      "id": "721c28d9-66ae-4616-8cf1-13a46f39a166",
+      "payment_number": "PAY-100003",
+      "invoice_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "payment_date": "2026-12-17T05:55:24.407Z",
+      "amount": "5000",
+      "payment_method": "Cash",
+      "transaction_reference": null,
+      "status": "Completed",
+      "received_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-17T05:55:24.407Z",
+      "updated_at": "2026-12-17T05:55:24.407Z"
+    }
+  ],
+  "refunds": [
+    {
+      "id": "4d1b51cf-0c42-4597-a4ba-9d996c9135a8",
+      "refund_number": "REF-100001",
+      "invoice_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "payment_id": null,
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "refund_amount": "5000",
+      "refund_method": "Cash",
+      "status": "Processed",
+      "approved_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "processed_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "processed_at": "2026-12-17T05:56:35.404Z",
+      "created_at": "2026-12-17T05:56:35.406Z"
+    }
+  ],
+  "financial_accounts": [
+    {
+      "id": "56c0df97-1c7a-4da9-8cdd-465ac615e312",
+      "account_code": "1000",
+      "account_name": "Cash in Hand",
+      "account_type": "Asset",
+      "parent_account_id": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:31:18.655Z"
+    },
+    {
+      "id": "b0e7cd5e-8ca0-46fc-9f03-adbc0233a913",
+      "account_code": "1010",
+      "account_name": "Clinic Bank Account",
+      "account_type": "Asset",
+      "parent_account_id": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:31:20.991Z"
+    },
+    {
+      "id": "4ce113b9-f609-4c66-93c9-b7f82c313b06",
+      "account_code": "4000",
+      "account_name": "OPD Consultation Revenue",
+      "account_type": "Income",
+      "parent_account_id": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:31:22.452Z"
+    },
+    {
+      "id": "d51e189c-12fd-4e3c-b5cd-71c84ead1046",
+      "account_code": "4010",
+      "account_name": "IPD & Bed Revenue",
+      "account_type": "Income",
+      "parent_account_id": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:31:23.888Z"
+    },
+    {
+      "id": "c6e4d847-f070-444d-bc80-f891d8d633fd",
+      "account_code": "4040",
+      "account_name": "Physiotherapy Package Revenue",
+      "account_type": "Income",
+      "parent_account_id": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:31:25.573Z"
+    },
+    {
+      "id": "4311f390-1b0e-4a39-8f89-f6099cb886ab",
+      "account_code": "5000",
+      "account_name": "Staff Salaries & Payroll",
+      "account_type": "Expense",
+      "parent_account_id": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:31:27.022Z"
+    },
+    {
+      "id": "4f0a2771-98be-48cf-99b9-b78df792188d",
+      "account_code": "5020",
+      "account_name": "Clinic Rent, Utilities & Maint.",
+      "account_type": "Expense",
+      "parent_account_id": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:31:28.487Z"
+    },
+    {
+      "id": "b3e1c8ed-7f0e-4f9f-b2f5-0c90e348ffc2",
+      "account_code": "5030",
+      "account_name": "Patient Refunds",
+      "account_type": "Expense",
+      "parent_account_id": null,
+      "is_active": true,
+      "created_at": "2026-12-14T05:31:29.893Z"
+    }
+  ],
+  "financial_transactions": [
+    {
+      "id": "9d7167e9-5730-4773-b836-561d4cc040f8",
+      "transaction_number": "TX-2026-0001",
+      "transaction_date": "2026-12-14T05:32:34.493Z",
+      "transaction_type": "Income",
+      "account_id": "c6e4d847-f070-444d-bc80-f891d8d633fd",
+      "department_id": "ab12b22f-c6f3-4935-8145-4ddc3053e784",
+      "amount": "4500",
+      "payment_mode": "UPI",
+      "category": "Physiotherapy-Package",
+      "invoice_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "payment_id": null,
+      "refund_id": null,
+      "payroll_run_id": null,
+      "recorded_by": "6c219352-3efe-44d7-8063-2f40d7f08b08",
+      "approved_by": null,
+      "created_at": "2026-12-14T05:32:34.493Z"
+    },
+    {
+      "id": "8f7bdb55-7a99-4826-96c3-3fadcb78de0f",
+      "transaction_number": "TX-2026-0002",
+      "transaction_date": "2026-12-14T15:47:25.989Z",
+      "transaction_type": "Income",
+      "account_id": "c6e4d847-f070-444d-bc80-f891d8d633fd",
+      "department_id": "ab12b22f-c6f3-4935-8145-4ddc3053e784",
+      "amount": "5000",
+      "payment_mode": "Cash",
+      "category": "Physiotherapy-Session",
+      "invoice_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "payment_id": "b79fdcbf-08ed-4ea1-8589-c443f83b30ba",
+      "refund_id": null,
+      "payroll_run_id": null,
+      "recorded_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "approved_by": null,
+      "created_at": "2026-12-14T15:47:25.989Z"
+    },
+    {
+      "id": "6b8af227-9af2-4019-bcf7-c1ecf1b683f0",
+      "transaction_number": "TX-2026-0003",
+      "transaction_date": "2026-12-17T05:55:27.307Z",
+      "transaction_type": "Income",
+      "account_id": "c6e4d847-f070-444d-bc80-f891d8d633fd",
+      "department_id": "ab12b22f-c6f3-4935-8145-4ddc3053e784",
+      "amount": "5000",
+      "payment_mode": "Cash",
+      "category": "Physiotherapy-Session",
+      "invoice_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "payment_id": "721c28d9-66ae-4616-8cf1-13a46f39a166",
+      "refund_id": null,
+      "payroll_run_id": null,
+      "recorded_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "approved_by": null,
+      "created_at": "2026-12-17T05:55:27.307Z"
+    },
+    {
+      "id": "25e35f90-f924-4d0c-95e1-25f247a269c9",
+      "transaction_number": "TX-2026-0004",
+      "transaction_date": "2026-12-17T05:56:38.266Z",
+      "transaction_type": "Expense",
+      "account_id": "b3e1c8ed-7f0e-4f9f-b2f5-0c90e348ffc2",
+      "department_id": "eceff60e-6a15-47c0-ab3e-f95c7e7b5764",
+      "amount": "5000",
+      "payment_mode": "Cash",
+      "category": "Patient-Refund",
+      "invoice_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "payment_id": null,
+      "refund_id": "4d1b51cf-0c42-4597-a4ba-9d996c9135a8",
+      "payroll_run_id": null,
+      "recorded_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "approved_by": null,
+      "created_at": "2026-12-17T05:56:38.266Z"
+    }
+  ],
+  "audit_outbox": []
+}

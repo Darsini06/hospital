@@ -11,6 +11,7 @@ import { generateNextCode } from "../utils/codes";
 import { AppError, asyncHandler } from "../utils/errors";
 import { buildPaginatedResponse, parsePagination, resolveTotalCount } from "../utils/pagination";
 import { buildSessionDates } from "../utils/schedule";
+import { assertSameHospital } from "../utils/tenant";
 
 const router = Router();
 
@@ -20,7 +21,7 @@ const createTreatmentSchema = z.object({
   default_sessions: z.coerce.number().int().min(1).max(100).default(10),
   session_gap_days: z.coerce.number().int().min(1).max(30).default(2),
   skip_sundays: z.boolean().default(true),
-  default_package_fee: z.coerce.number().min(0).default(5000),
+  default_package_fee: z.coerce.number().min(0).optional(),
   per_session_fee: z.coerce.number().min(0).default(600)
 });
 
@@ -34,6 +35,7 @@ const createPlanSchema = z
     session_gap_days: z.coerce.number().int().min(1).max(30).optional(),
     skip_sundays: z.boolean().optional(),
     payment_type: z.enum(["Full-Package", "Per-Session"]).default("Full-Package"),
+    per_session_fee: z.coerce.number().min(0).optional(),
     package_fee: z.coerce.number().min(0),
     discount_amount: z.coerce.number().min(0).default(0),
     start_date: z.string().min(4)
@@ -61,6 +63,7 @@ router.get(
 
     const items = await prisma.physioTreatment.findMany({
       where: {
+        hospital_id: req.user!.hospitalId,
         ...(activeOnly ? { is_active: true } : {}),
         ...(search
           ? {
@@ -90,20 +93,22 @@ router.post(
 
     const created = await prisma.$transaction(async (tx) => {
       const dup = await tx.physioTreatment.findFirst({
-        where: { name: { equals: body.name, mode: "insensitive" } }
+        where: { hospital_id: user.hospitalId, name: { equals: body.name, mode: "insensitive" } }
       });
       if (dup) throw new AppError(`Treatment "${dup.name}" already exists`, 409);
 
-      const code = await generateNextCode(tx, "physio_treatments", "code", "TRT", 3, 1);
+      const code = await generateNextCode(tx, "physio_treatments", "code", "TRT", 3, 1, user.hospitalId);
+      const computedPackageFee = Math.round(body.per_session_fee * body.default_sessions * 100) / 100;
       const item = await tx.physioTreatment.create({
         data: {
+          hospital_id: user.hospitalId,
           code,
           name: body.name,
           category: body.category,
           default_sessions: body.default_sessions,
           session_gap_days: body.session_gap_days,
           skip_sundays: body.skip_sundays,
-          default_package_fee: body.default_package_fee,
+          default_package_fee: computedPackageFee,
           per_session_fee: body.per_session_fee,
           is_active: true
         }
@@ -135,8 +140,11 @@ router.patch(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.physioTreatment.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Treatment not found", 404);
+      const existing = assertSameHospital(
+        await tx.physioTreatment.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Treatment"
+      );
       const saved = await tx.physioTreatment.update({
         where: { id },
         data: { is_active: !existing.is_active }
@@ -159,6 +167,88 @@ router.patch(
   })
 );
 
+router.post(
+  "/sessions/:id/invoice",
+  requirePermission("physio", "session"),
+  asyncHandler(async (req, res) => {
+    const sessionId = req.params.id;
+    const user = req.user!;
+
+    const invoice = await prisma.$transaction(async (tx) => {
+      const session = assertSameHospital(
+        await tx.physioSession.findUnique({
+          where: { id: sessionId },
+          include: { treatment_plan: true }
+        }),
+        user.hospitalId,
+        "Physio session"
+      );
+
+      if (session.billing_id) {
+        const existingInv = await tx.invoice.findUnique({ where: { id: session.billing_id } });
+        if (existingInv) return existingInv;
+      }
+
+      const perSessionFee =
+        Math.round(
+          (Number(session.treatment_plan.package_fee) / Math.max(1, session.treatment_plan.total_sessions)) * 100
+        ) / 100;
+      const invNumber = await generateNextCode(tx, "invoices", "invoice_number", "INV", 6, 100001, user.hospitalId);
+      const createdInv = await tx.invoice.create({
+        data: {
+          hospital_id: user.hospitalId,
+          invoice_number: invNumber,
+          patient_id: session.patient_id,
+          billing_type: "Physiotherapy-Session",
+          subtotal_amount: perSessionFee,
+          discount_amount: 0,
+          total_amount: perSessionFee,
+          status: "Issued",
+          generated_by: user.employeeId,
+          updated_by: user.employeeId
+        }
+      });
+
+      await tx.invoiceItem.create({
+        data: {
+          hospital_id: user.hospitalId,
+          invoice_id: createdInv.id,
+          charge_category: "Physio-Session",
+          description: `${session.treatment_plan.treatment_name} — Session #${session.session_number} of ${session.treatment_plan.total_sessions}`,
+          quantity: 1,
+          unit_price: perSessionFee,
+          discount_amount: 0,
+          line_total: perSessionFee,
+          physio_plan_id: session.treatment_id
+        }
+      });
+
+      await tx.physioSession.update({
+        where: { id: sessionId },
+        data: { billing_id: createdInv.id, updated_by: user.employeeId }
+      });
+
+      await queueOutboxEvent(tx, {
+        actor: user,
+        entityType: "invoices",
+        entityId: createdInv.id,
+        patientId: session.patient_id,
+        treatmentId: session.treatment_id,
+        billingId: createdInv.id,
+        action: "CREATE",
+        changedFields: ["invoice_number", "total_amount"],
+        newValues: { invoice_number: invNumber, session_number: session.session_number, amount: perSessionFee },
+        requestId: req.requestId
+      });
+
+      return createdInv;
+    });
+
+    void flushOutboxBatch();
+    res.status(201).json(invoice);
+  })
+);
+
 router.put(
   "/treatments/:id",
   requirePermission("physio", "edit"),
@@ -169,9 +259,13 @@ router.put(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.physioTreatment.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Treatment not found", 404);
+      const existing = assertSameHospital(
+        await tx.physioTreatment.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Treatment"
+      );
 
+      const computedPackageFee = Math.round(body.per_session_fee * body.default_sessions * 100) / 100;
       const saved = await tx.physioTreatment.update({
         where: { id },
         data: {
@@ -180,7 +274,7 @@ router.put(
           default_sessions: body.default_sessions,
           session_gap_days: body.session_gap_days,
           skip_sundays: body.skip_sundays,
-          default_package_fee: body.default_package_fee,
+          default_package_fee: computedPackageFee,
           per_session_fee: body.per_session_fee
         }
       });
@@ -203,6 +297,88 @@ router.put(
   })
 );
 
+router.post(
+  "/sessions/:id/invoice",
+  requirePermission("physio", "session"),
+  asyncHandler(async (req, res) => {
+    const sessionId = req.params.id;
+    const user = req.user!;
+
+    const invoice = await prisma.$transaction(async (tx) => {
+      const session = assertSameHospital(
+        await tx.physioSession.findUnique({
+          where: { id: sessionId },
+          include: { treatment_plan: true }
+        }),
+        user.hospitalId,
+        "Physio session"
+      );
+
+      if (session.billing_id) {
+        const existingInv = await tx.invoice.findUnique({ where: { id: session.billing_id } });
+        if (existingInv) return existingInv;
+      }
+
+      const perSessionFee =
+        Math.round(
+          (Number(session.treatment_plan.package_fee) / Math.max(1, session.treatment_plan.total_sessions)) * 100
+        ) / 100;
+      const invNumber = await generateNextCode(tx, "invoices", "invoice_number", "INV", 6, 100001, user.hospitalId);
+      const createdInv = await tx.invoice.create({
+        data: {
+          hospital_id: user.hospitalId,
+          invoice_number: invNumber,
+          patient_id: session.patient_id,
+          billing_type: "Physiotherapy-Session",
+          subtotal_amount: perSessionFee,
+          discount_amount: 0,
+          total_amount: perSessionFee,
+          status: "Issued",
+          generated_by: user.employeeId,
+          updated_by: user.employeeId
+        }
+      });
+
+      await tx.invoiceItem.create({
+        data: {
+          hospital_id: user.hospitalId,
+          invoice_id: createdInv.id,
+          charge_category: "Physio-Session",
+          description: `${session.treatment_plan.treatment_name} — Session #${session.session_number} of ${session.treatment_plan.total_sessions}`,
+          quantity: 1,
+          unit_price: perSessionFee,
+          discount_amount: 0,
+          line_total: perSessionFee,
+          physio_plan_id: session.treatment_id
+        }
+      });
+
+      await tx.physioSession.update({
+        where: { id: sessionId },
+        data: { billing_id: createdInv.id, updated_by: user.employeeId }
+      });
+
+      await queueOutboxEvent(tx, {
+        actor: user,
+        entityType: "invoices",
+        entityId: createdInv.id,
+        patientId: session.patient_id,
+        treatmentId: session.treatment_id,
+        billingId: createdInv.id,
+        action: "CREATE",
+        changedFields: ["invoice_number", "total_amount"],
+        newValues: { invoice_number: invNumber, session_number: session.session_number, amount: perSessionFee },
+        requestId: req.requestId
+      });
+
+      return createdInv;
+    });
+
+    void flushOutboxBatch();
+    res.status(201).json(invoice);
+  })
+);
+
 router.get(
   "/plans",
   requirePermission("physio", "view"),
@@ -211,6 +387,7 @@ router.get(
     const payFilter = typeof req.query.payment_type === "string" ? req.query.payment_type : "ALL";
 
     const where = {
+      hospital_id: req.user!.hospitalId,
       ...(payFilter !== "ALL" ? { payment_type: payFilter } : {}),
       ...(pg.search
         ? {
@@ -250,10 +427,26 @@ router.get(
         : [];
     const noteMap = new Map(notes.map((n) => [n.note_id, n]));
 
+    const sessionInvoiceIds = Array.from(
+      new Set(
+        items
+          .flatMap((p) => p.sessions.map((s) => s.billing_id))
+          .filter((id): id is string => Boolean(id))
+      )
+    );
+    const sessionInvoices =
+      sessionInvoiceIds.length > 0
+        ? await prisma.invoice.findMany({
+            where: { id: { in: sessionInvoiceIds }, hospital_id: req.user!.hospitalId }
+          })
+        : [];
+    const sessionInvoiceMap = new Map(sessionInvoices.map((inv) => [inv.id, inv]));
+
     const enrichedPlans = items.map((p) => ({
       ...p,
       sessions: p.sessions.map((s) => ({
         ...s,
+        invoice: s.billing_id ? (sessionInvoiceMap.get(s.billing_id) ?? null) : null,
         clinical_note: s.mongo_note_id ? (noteMap.get(s.mongo_note_id) ?? null) : null
       }))
     }));
@@ -279,39 +472,69 @@ router.post(
     const user = req.user!;
 
     const result = await prisma.$transaction(async (tx) => {
+      assertSameHospital(
+        await tx.patient.findUnique({ where: { id: body.patient_id } }),
+        user.hospitalId,
+        "Patient"
+      );
+      assertSameHospital(
+        await tx.doctor.findUnique({ where: { id: body.doctor_id } }),
+        user.hospitalId,
+        "Doctor"
+      );
+
       let resolvedTreatmentName = body.treatment_name ?? "";
       let resolvedGapDays = body.session_gap_days ?? 2;
       let resolvedSkipSundays = body.skip_sundays ?? true;
 
       if (body.treatment_catalog_id) {
-        const catalogItem = await tx.physioTreatment.findUnique({
-          where: { id: body.treatment_catalog_id }
-        });
-        if (!catalogItem) throw new AppError("Selected treatment name not found", 404);
+        const catalogItem = assertSameHospital(
+          await tx.physioTreatment.findUnique({
+            where: { id: body.treatment_catalog_id }
+          }),
+          user.hospitalId,
+          "Selected treatment name"
+        );
         resolvedTreatmentName = catalogItem.name;
         if (body.session_gap_days === undefined) resolvedGapDays = catalogItem.session_gap_days;
         if (body.skip_sundays === undefined) resolvedSkipSundays = catalogItem.skip_sundays;
       }
 
-      const invNumber = await generateNextCode(tx, "invoices", "invoice_number", "INV", 6, 100001);
+      const invNumber = await generateNextCode(tx, "invoices", "invoice_number", "INV", 6, 100001, user.hospitalId);
       const planNumber = await generateNextCode(
         tx,
         "physio_treatment_plans",
         "plan_number",
         "PHY",
         6,
-        100001
+        100001,
+        user.hospitalId
       );
-      const totalAmount = Math.max(0, body.package_fee - body.discount_amount);
+
+      const isPerSession = body.payment_type === "Per-Session";
+      const perSessionFee =
+        body.per_session_fee !== undefined
+          ? body.per_session_fee
+          : Math.round((body.package_fee / Math.max(1, body.total_sessions)) * 100) / 100;
+      const fullPackageFee =
+        body.per_session_fee !== undefined
+          ? Math.round(perSessionFee * body.total_sessions * 100) / 100
+          : body.package_fee;
+
+      const invoiceSubtotal = isPerSession ? perSessionFee : fullPackageFee;
+      const invoiceDiscount = isPerSession
+        ? Math.min(body.discount_amount, perSessionFee)
+        : body.discount_amount;
+      const totalAmount = Math.max(0, invoiceSubtotal - invoiceDiscount);
 
       const invoice = await tx.invoice.create({
         data: {
+          hospital_id: user.hospitalId,
           invoice_number: invNumber,
           patient_id: body.patient_id,
-          billing_type:
-            body.payment_type === "Full-Package" ? "Physiotherapy-Package" : "Physiotherapy-Session",
-          subtotal_amount: body.package_fee,
-          discount_amount: body.discount_amount,
+          billing_type: isPerSession ? "Physiotherapy-Session" : "Physiotherapy-Package",
+          subtotal_amount: invoiceSubtotal,
+          discount_amount: invoiceDiscount,
           total_amount: totalAmount,
           status: "Issued",
           generated_by: user.employeeId,
@@ -321,6 +544,7 @@ router.post(
 
       const plan = await tx.physioTreatmentPlan.create({
         data: {
+          hospital_id: user.hospitalId,
           plan_number: planNumber,
           patient_id: body.patient_id,
           doctor_id: body.doctor_id,
@@ -331,7 +555,7 @@ router.post(
           session_gap_days: resolvedGapDays,
           skip_sundays: resolvedSkipSundays,
           attended_sessions: 0,
-          package_fee: body.package_fee,
+          package_fee: fullPackageFee,
           discount_amount: body.discount_amount,
           payment_type: body.payment_type,
           status: "Active",
@@ -342,12 +566,15 @@ router.post(
 
       await tx.invoiceItem.create({
         data: {
+          hospital_id: user.hospitalId,
           invoice_id: invoice.id,
-          charge_category: body.payment_type === "Full-Package" ? "Physio-Package" : "Physio-Session",
-          description: `${resolvedTreatmentName} (${body.total_sessions} Sessions)`,
+          charge_category: isPerSession ? "Physio-Session" : "Physio-Package",
+          description: isPerSession
+            ? `${resolvedTreatmentName} — Session #1 of ${body.total_sessions}`
+            : `${resolvedTreatmentName} (${body.total_sessions} Sessions Full Package)`,
           quantity: 1,
-          unit_price: body.package_fee,
-          discount_amount: body.discount_amount,
+          unit_price: invoiceSubtotal,
+          discount_amount: invoiceDiscount,
           line_total: totalAmount,
           physio_plan_id: plan.id
         }
@@ -360,10 +587,11 @@ router.post(
         resolvedSkipSundays
       );
       const sessionsToCreate = scheduledDates.map((dt, i) => ({
+        hospital_id: user.hospitalId,
         treatment_id: plan.id,
         patient_id: body.patient_id,
         doctor_id: body.doctor_id,
-        billing_id: invoice.id,
+        billing_id: isPerSession ? (i === 0 ? invoice.id : null) : invoice.id,
         session_number: i + 1,
         scheduled_date: dt,
         attendance_status: "Scheduled",
@@ -408,8 +636,11 @@ router.post(
     const user = req.user!;
 
     const session = await prisma.$transaction(async (tx) => {
-      const plan = await tx.physioTreatmentPlan.findUnique({ where: { id: planId } });
-      if (!plan) throw new AppError("Physio treatment plan not found", 404);
+      const plan = assertSameHospital(
+        await tx.physioTreatmentPlan.findUnique({ where: { id: planId } }),
+        user.hospitalId,
+        "Physio treatment plan"
+      );
 
       const maxAgg = await tx.physioSession.aggregate({
         where: { treatment_id: planId },
@@ -425,6 +656,7 @@ router.post(
 
       const created = await tx.physioSession.create({
         data: {
+          hospital_id: user.hospitalId,
           treatment_id: plan.id,
           patient_id: plan.patient_id,
           doctor_id: plan.doctor_id,
@@ -466,6 +698,7 @@ router.get(
     const statusFilter = typeof req.query.status === "string" ? req.query.status : "ALL";
 
     const where = {
+      hospital_id: req.user!.hospitalId,
       ...(statusFilter !== "ALL" ? { attendance_status: statusFilter } : {}),
       ...(pg.search
         ? {
@@ -517,11 +750,14 @@ router.put(
     const body = req.body as z.infer<typeof updateSessionSchema>;
     const user = req.user!;
 
-    const session = await prisma.physioSession.findUnique({
-      where: { id: sessionId },
-      include: { treatment_plan: true }
-    });
-    if (!session) throw new AppError("Physio session not found", 404);
+    const session = assertSameHospital(
+      await prisma.physioSession.findUnique({
+        where: { id: sessionId },
+        include: { treatment_plan: true }
+      }),
+      user.hospitalId,
+      "Physio session"
+    );
 
     let mongoNoteId = session.mongo_note_id;
     const trimmedNote = body.note_content?.trim();
@@ -535,6 +771,7 @@ router.put(
       } else {
         mongoNoteId = crypto.randomUUID();
         await ClinicalNoteModel.create({
+          hospital_id: user.hospitalId,
           note_id: mongoNoteId,
           note_type: "physio_session",
           patient_id: session.patient_id,
@@ -566,6 +803,47 @@ router.put(
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      let resolvedBillingId = session.billing_id;
+      if (
+        body.attendance_status === "Attended" &&
+        session.treatment_plan.payment_type === "Per-Session" &&
+        !resolvedBillingId
+      ) {
+        const perSessionFee =
+          Math.round(
+            (Number(session.treatment_plan.package_fee) / Math.max(1, session.treatment_plan.total_sessions)) * 100
+          ) / 100;
+        const invNumber = await generateNextCode(tx, "invoices", "invoice_number", "INV", 6, 100001, user.hospitalId);
+        const newInv = await tx.invoice.create({
+          data: {
+            hospital_id: user.hospitalId,
+            invoice_number: invNumber,
+            patient_id: session.patient_id,
+            billing_type: "Physiotherapy-Session",
+            subtotal_amount: perSessionFee,
+            discount_amount: 0,
+            total_amount: perSessionFee,
+            status: "Issued",
+            generated_by: user.employeeId,
+            updated_by: user.employeeId
+          }
+        });
+        await tx.invoiceItem.create({
+          data: {
+            hospital_id: user.hospitalId,
+            invoice_id: newInv.id,
+            charge_category: "Physio-Session",
+            description: `${session.treatment_plan.treatment_name} — Session #${session.session_number} of ${session.treatment_plan.total_sessions}`,
+            quantity: 1,
+            unit_price: perSessionFee,
+            discount_amount: 0,
+            line_total: perSessionFee,
+            physio_plan_id: session.treatment_id
+          }
+        });
+        resolvedBillingId = newInv.id;
+      }
+
       const saved = await tx.physioSession.update({
         where: { id: sessionId },
         data: {
@@ -575,6 +853,7 @@ router.put(
             : session.scheduled_date,
           attended_at:
             body.attendance_status === "Attended" ? session.attended_at ?? new Date() : null,
+          billing_id: resolvedBillingId,
           mongo_note_id: mongoNoteId,
           updated_by: user.employeeId
         }
@@ -619,6 +898,88 @@ router.put(
   })
 );
 
+router.post(
+  "/sessions/:id/invoice",
+  requirePermission("physio", "session"),
+  asyncHandler(async (req, res) => {
+    const sessionId = req.params.id;
+    const user = req.user!;
+
+    const invoice = await prisma.$transaction(async (tx) => {
+      const session = assertSameHospital(
+        await tx.physioSession.findUnique({
+          where: { id: sessionId },
+          include: { treatment_plan: true }
+        }),
+        user.hospitalId,
+        "Physio session"
+      );
+
+      if (session.billing_id) {
+        const existingInv = await tx.invoice.findUnique({ where: { id: session.billing_id } });
+        if (existingInv) return existingInv;
+      }
+
+      const perSessionFee =
+        Math.round(
+          (Number(session.treatment_plan.package_fee) / Math.max(1, session.treatment_plan.total_sessions)) * 100
+        ) / 100;
+      const invNumber = await generateNextCode(tx, "invoices", "invoice_number", "INV", 6, 100001, user.hospitalId);
+      const createdInv = await tx.invoice.create({
+        data: {
+          hospital_id: user.hospitalId,
+          invoice_number: invNumber,
+          patient_id: session.patient_id,
+          billing_type: "Physiotherapy-Session",
+          subtotal_amount: perSessionFee,
+          discount_amount: 0,
+          total_amount: perSessionFee,
+          status: "Issued",
+          generated_by: user.employeeId,
+          updated_by: user.employeeId
+        }
+      });
+
+      await tx.invoiceItem.create({
+        data: {
+          hospital_id: user.hospitalId,
+          invoice_id: createdInv.id,
+          charge_category: "Physio-Session",
+          description: `${session.treatment_plan.treatment_name} — Session #${session.session_number} of ${session.treatment_plan.total_sessions}`,
+          quantity: 1,
+          unit_price: perSessionFee,
+          discount_amount: 0,
+          line_total: perSessionFee,
+          physio_plan_id: session.treatment_id
+        }
+      });
+
+      await tx.physioSession.update({
+        where: { id: sessionId },
+        data: { billing_id: createdInv.id, updated_by: user.employeeId }
+      });
+
+      await queueOutboxEvent(tx, {
+        actor: user,
+        entityType: "invoices",
+        entityId: createdInv.id,
+        patientId: session.patient_id,
+        treatmentId: session.treatment_id,
+        billingId: createdInv.id,
+        action: "CREATE",
+        changedFields: ["invoice_number", "total_amount"],
+        newValues: { invoice_number: invNumber, session_number: session.session_number, amount: perSessionFee },
+        requestId: req.requestId
+      });
+
+      return createdInv;
+    });
+
+    void flushOutboxBatch();
+    res.status(201).json(invoice);
+  })
+);
+
 router.delete(
   "/treatments/:id",
   requirePermission("physio", "edit"),
@@ -626,8 +987,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.physioTreatment.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Treatment not found", 404);
+      const existing = assertSameHospital(
+        await tx.physioTreatment.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Treatment"
+      );
       const usedCount = await tx.physioTreatmentPlan.count({ where: { treatment_catalog_id: id } });
       const saved =
         usedCount === 0
@@ -657,8 +1021,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.physioTreatmentPlan.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Plan not found", 404);
+      const existing = assertSameHospital(
+        await tx.physioTreatmentPlan.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Plan"
+      );
       const saved = await tx.physioTreatmentPlan.update({
         where: { id },
         data: { status: "Cancelled", updated_by: user.employeeId }

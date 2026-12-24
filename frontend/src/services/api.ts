@@ -33,8 +33,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const payload = text ? (JSON.parse(text) as Record<string, unknown>) : {};
 
   if (!res.ok) {
-    const msg =
+    let msg =
       typeof payload.error === "string" ? payload.error : `Request failed (${res.status})`;
+    if (payload.details && typeof payload.details === "object" && !msg.includes("—")) {
+      const firstField = Object.entries(payload.details as Record<string, unknown>)
+        .filter(([, v]) => Array.isArray(v) && v.length > 0)
+        .map(([k, v]) => `${k}: ${String((v as unknown[])[0])}`);
+      if (firstField.length > 0) msg = `${msg} — ${firstField.join("; ")}`;
+    }
     throw new ApiError(msg, res.status);
   }
   return payload as T;

@@ -39,8 +39,12 @@ export async function errorHandler(
     details = err.details;
   } else if (err instanceof ZodError) {
     statusCode = 400;
-    message = "Validation failed";
-    details = err.flatten().fieldErrors;
+    const fieldErrors = err.flatten().fieldErrors;
+    const firstIssues = Object.entries(fieldErrors)
+      .filter(([, msgs]) => Array.isArray(msgs) && msgs.length > 0)
+      .map(([field, msgs]) => `${field}: ${(msgs as string[])[0]}`);
+    message = firstIssues.length > 0 ? `Validation failed — ${firstIssues.join("; ")}` : "Validation failed";
+    details = fieldErrors;
   } else if (
     typeof err === "object" &&
     err !== null &&

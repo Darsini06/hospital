@@ -9,6 +9,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { api, downloadCsv, formatDateOnly } from "../services/api";
+import type { PageId } from "../config/navigation";
 import type { LastActivitySummary, PaginatedResult } from "../types/erp";
 
 const DOCTOR_OPTIONS = [
@@ -67,6 +68,7 @@ interface ConsultationRow {
   consultation_id: string;
   consultation_code: string;
   lead_code?: string | null;
+  patient_id?: string | null;
   name: string;
   date_of_birth?: string | null;
   gender?: string | null;
@@ -83,6 +85,14 @@ interface ConsultationRow {
   treatments_planned?: string | null;
   consultation_fee?: string | null;
   notes?: string | null;
+  treatment_history_photo?: string | null;
+  treatment_history_photo_name?: string | null;
+  treatment_history_photos?: Array<{
+    photo_id: string;
+    photo_data: string;
+    file_name?: string | null;
+    uploaded_at?: string;
+  }>;
   status: string;
   created_by_name?: string | null;
   updated_by_name?: string | null;
@@ -106,7 +116,7 @@ function getWhatsAppUrl(phone: string, name: string): string {
   return `https://wa.me/${normalized}?text=${text}`;
 }
 
-export function ConsultationsPage() {
+export function ConsultationsPage({ onNavigate }: { onNavigate?: (page: PageId) => void }) {
   const { can } = useAuth();
   const { showToast } = useToast();
   const { auditState, openAuditHistory, closeAuditHistory } = useEntityAuditHistory();
@@ -133,6 +143,183 @@ export function ConsultationsPage() {
   const [viewingItem, setViewingItem] = useState<ConsultationRow | null>(null);
   const [editingItem, setEditingItem] = useState<ConsultationRow | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [photoTarget, setPhotoTarget] = useState<ConsultationRow | null>(null);
+  const [photoSaving, setPhotoSaving] = useState(false);
+  const [registerTarget, setRegisterTarget] = useState<ConsultationRow | null>(null);
+  const [registerSaving, setRegisterSaving] = useState(false);
+  const [registerReports, setRegisterReports] = useState<
+    Array<{ title: string; photo_data: string; file_name?: string; source?: string }>
+  >([]);
+
+  const getConsultationPhotos = (c: ConsultationRow) => {
+    if (c.treatment_history_photos && c.treatment_history_photos.length > 0) {
+      return c.treatment_history_photos;
+    }
+    if (c.treatment_history_photo) {
+      return [
+        {
+          photo_id: "legacy-0",
+          photo_data: c.treatment_history_photo,
+          file_name: c.treatment_history_photo_name || "consultation-treatment-photo"
+        }
+      ];
+    }
+    return [];
+  };
+
+  const openRegisterModal = (c: ConsultationRow) => {
+    setRegisterTarget(c);
+    const photos = getConsultationPhotos(c);
+    if (photos.length > 0) {
+      setRegisterReports(
+        photos.map((p, idx) => ({
+          title: p.file_name?.replace(/\.[^.]+$/, "") || `Consultation (${c.consultation_code}) #${idx + 1}`,
+          photo_data: p.photo_data,
+          file_name: p.file_name || `consultation-photo-${idx + 1}.jpg`,
+          source: `Consultation ${c.consultation_code}`
+        }))
+      );
+    } else {
+      setRegisterReports([]);
+    }
+  };
+
+  const handleRegisterFilesChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    try {
+      const items = await Promise.all(
+        files.map(
+          (file) =>
+            new Promise<{ title: string; photo_data: string; file_name: string; source: string }>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                resolve({
+                  title: file.name.replace(/\.[^.]+$/, "") || "Treatment Report",
+                  photo_data: String(reader.result || ""),
+                  file_name: file.name,
+                  source: "Registration Upload"
+                });
+              reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+              reader.readAsDataURL(file);
+            })
+        )
+      );
+      setRegisterReports((prev) => [...prev, ...items]);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to read image files");
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0 || !photoTarget) return;
+    setPhotoSaving(true);
+    try {
+      const add_photos = await Promise.all(
+        files.map(
+          (file) =>
+            new Promise<{ photo_data: string; file_name: string }>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                resolve({
+                  photo_data: String(reader.result || ""),
+                  file_name: file.name
+                });
+              reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+              reader.readAsDataURL(file);
+            })
+        )
+      );
+      const updated = await api.patch<ConsultationRow>(`/consultations/${photoTarget.consultation_id}/photo`, {
+        add_photos
+      });
+      setPhotoTarget(updated);
+      showToast(`${add_photos.length} treatment photo${add_photos.length > 1 ? "s" : ""} uploaded`);
+      await load();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to upload photos");
+    } finally {
+      setPhotoSaving(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleRemoveSinglePhoto = async (photoId: string) => {
+    if (!photoTarget) return;
+    setPhotoSaving(true);
+    try {
+      const updated = await api.patch<ConsultationRow>(`/consultations/${photoTarget.consultation_id}/photo`, {
+        remove_photo_id: photoId
+      });
+      setPhotoTarget(updated);
+      showToast("Photo removed");
+      await load();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to remove photo");
+    } finally {
+      setPhotoSaving(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    if (!photoTarget) return;
+    setPhotoSaving(true);
+    try {
+      await api.patch(`/consultations/${photoTarget.consultation_id}/photo`, {
+        clear_all: true
+      });
+      setPhotoTarget(null);
+      showToast("All treatment history photos removed");
+      await load();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to remove photos");
+    } finally {
+      setPhotoSaving(false);
+    }
+  };
+
+  const handleRegisterPatient = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!registerTarget) return;
+    const f = new FormData(e.currentTarget);
+    setRegisterSaving(true);
+    try {
+      const allergiesRaw = String(f.get("allergies") || "");
+      const patient = await api.post<{ id: string; uhid: string }>("/patients", {
+        first_name: String(f.get("first_name") || "").trim(),
+        last_name: String(f.get("last_name") || "").trim(),
+        date_of_birth: String(f.get("date_of_birth") || ""),
+        gender: String(f.get("gender") || "Male"),
+        blood_group: String(f.get("blood_group") || "Unknown"),
+        phone: String(f.get("phone") || "").trim(),
+        email: String(f.get("email") || "").trim(),
+        insurance_provider: String(f.get("insurance_provider") || "").trim(),
+        insurance_policy_no: String(f.get("insurance_policy_no") || "").trim(),
+        address: String(f.get("address") || "").trim(),
+        emergency_contact: String(f.get("emergency_contact") || "").trim(),
+        allergies: allergiesRaw ? allergiesRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
+        treatment_reports: registerReports
+      });
+      await api.patch(`/consultations/${registerTarget.consultation_id}/link-patient`, {
+        patient_id: patient.id
+      });
+      showToast(`Registered in Patient Directory (${patient.uhid})`);
+      setRegisterTarget(null);
+      setRegisterReports([]);
+      if (onNavigate) {
+        onNavigate("patients");
+      } else {
+        await load();
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Registration failed");
+    } finally {
+      setRegisterSaving(false);
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -420,6 +607,22 @@ export function ConsultationsPage() {
             )
           },
           {
+            header: "Treatment Photo",
+            render: (c) => {
+              const count = getConsultationPhotos(c).length;
+              return (
+                <button
+                  type="button"
+                  className={`badge ${count > 0 ? "badge-green" : "badge-warning"}`}
+                  style={{ cursor: "pointer", border: "none" }}
+                  onClick={() => setPhotoTarget(c)}
+                >
+                  {count > 0 ? `Uploaded (${count}) • View` : "Not Uploaded"}
+                </button>
+              );
+            }
+          },
+          {
             header: "Status",
             render: (c) =>
               canEdit ? (
@@ -449,6 +652,18 @@ export function ConsultationsPage() {
             header: "Actions",
             render: (c) => (
               <div className="action-group">
+                {c.patient_id ? (
+                  <StatusBadge status="Registered" tone="badge-green" />
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={!canCreate}
+                    onClick={() => openRegisterModal(c)}
+                  >
+                    Register
+                  </button>
+                )}
                 <IconViewButton title="View Consultation Details" onClick={() => setViewingItem(c)} />
                 <IconEditButton
                   title="Edit Consultation"
@@ -598,6 +813,196 @@ export function ConsultationsPage() {
             <button type="submit" className="btn btn-primary">{editingItem ? "Update Consultation" : "Save Consultation"}</button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(photoTarget)}
+        title={photoTarget ? `Treatment History Photos — ${photoTarget.name}` : ""}
+        onClose={() => setPhotoTarget(null)}
+        size="wide"
+      >
+        {photoTarget && (() => {
+          const photos = getConsultationPhotos(photoTarget);
+          return (
+            <div style={{ display: "grid", gap: 12 }}>
+              <div style={{ fontSize: 13 }}>
+                Monitor Status:{" "}
+                <StatusBadge
+                  status={photos.length > 0 ? `Uploaded (${photos.length})` : "Not Uploaded"}
+                  tone={photos.length > 0 ? "badge-green" : "badge-warning"}
+                />
+              </div>
+              {photos.length > 0 && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                  {photos.map((p) => (
+                    <div
+                      key={p.photo_id}
+                      style={{
+                        position: "relative",
+                        border: "1px solid var(--border)",
+                        borderRadius: 8,
+                        padding: 6,
+                        width: 150,
+                        background: "var(--surface)"
+                      }}
+                    >
+                      <a href={p.photo_data} target="_blank" rel="noreferrer" title="Open image">
+                        <img
+                          src={p.photo_data}
+                          alt={p.file_name || "Treatment History"}
+                          style={{ width: "100%", height: 100, objectFit: "cover", borderRadius: 6 }}
+                        />
+                      </a>
+                      <div style={{ fontSize: 11, marginTop: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {p.file_name || "Treatment Photo"}
+                      </div>
+                      {canEdit && (
+                        <button
+                          type="button"
+                          title="Remove photo"
+                          disabled={photoSaving}
+                          onClick={() => void handleRemoveSinglePhoto(p.photo_id)}
+                          style={{
+                            position: "absolute",
+                            top: 4,
+                            right: 4,
+                            width: 20,
+                            height: 20,
+                            borderRadius: "50%",
+                            border: "none",
+                            background: "rgba(0,0,0,0.65)",
+                            color: "#fff",
+                            cursor: "pointer",
+                            fontSize: 12,
+                            lineHeight: "20px"
+                          }}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {canEdit && (
+                <div className="form-field">
+                  <label>Upload Treatment History Photos (Multiple Allowed)</label>
+                  <input type="file" accept="image/*" multiple disabled={photoSaving} onChange={(e) => void handlePhotoUpload(e)} />
+                </div>
+              )}
+              <div className="form-actions" style={{ marginTop: 0 }}>
+                {photos.length > 0 && canEdit && (
+                  <button type="button" className="btn btn-outline btn-sm" disabled={photoSaving} onClick={() => void handleRemovePhoto()}>
+                    Remove All
+                  </button>
+                )}
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setPhotoTarget(null)}>
+                  Close
+                </button>
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
+
+      <Modal
+        open={Boolean(registerTarget)}
+        title={registerTarget ? `Register Patient — ${registerTarget.consultation_code}` : ""}
+        onClose={() => setRegisterTarget(null)}
+        size="wide"
+      >
+        {registerTarget && (() => {
+          const nameParts = registerTarget.name.trim().split(/\s+/);
+          const defaultFirst = nameParts[0] || "";
+          const defaultLast = nameParts.slice(1).join(" ") || "Patient";
+          return (
+            <form key={registerTarget.consultation_id} onSubmit={(e) => void handleRegisterPatient(e)}>
+              <div className="form-grid">
+                <div className="form-field"><label>First Name *</label><input name="first_name" defaultValue={defaultFirst} required /></div>
+                <div className="form-field"><label>Last Name *</label><input name="last_name" defaultValue={defaultLast} required /></div>
+                <div className="form-field"><label>Date of Birth *</label><input name="date_of_birth" type="date" defaultValue={registerTarget.date_of_birth ?? ""} required /></div>
+                <div className="form-field">
+                  <label>Gender *</label>
+                  <select name="gender" defaultValue={registerTarget.gender === "Female" || registerTarget.gender === "Other" ? registerTarget.gender : "Male"}>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div className="form-field">
+                  <label>Blood Group</label>
+                  <select name="blood_group" defaultValue="Unknown">
+                    {["Unknown", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((bg) => <option key={bg}>{bg}</option>)}
+                  </select>
+                </div>
+                <div className="form-field"><label>Phone *</label><input name="phone" defaultValue={registerTarget.phone} required /></div>
+                <div className="form-field"><label>Email</label><input name="email" type="email" defaultValue={registerTarget.email ?? ""} /></div>
+                <div className="form-field"><label>Insurance Provider</label><input name="insurance_provider" placeholder="e.g. Star Health" /></div>
+                <div className="form-field"><label>Policy Number</label><input name="insurance_policy_no" placeholder="Optional" /></div>
+                <div className="form-field"><label>Address / Native Place</label><input name="address" defaultValue={registerTarget.native_place ?? ""} /></div>
+                <div className="form-field"><label>Emergency Contact</label><input name="emergency_contact" defaultValue={registerTarget.alternate_phone ?? ""} /></div>
+                <div className="form-field"><label>Allergies (comma separated)</label><input name="allergies" placeholder="e.g. Penicillin, Dust" /></div>
+              </div>
+              <div className="form-field" style={{ marginTop: 12 }}>
+                <label>Treatment Report Photos (Optional — Multiple Allowed)</label>
+                <input type="file" accept="image/*" multiple onChange={(e) => void handleRegisterFilesChange(e)} />
+                {registerReports.length > 0 && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 8 }}>
+                    {registerReports.map((rep, idx) => (
+                      <div
+                        key={`${rep.file_name || "rep"}-${idx}`}
+                        style={{
+                          position: "relative",
+                          border: "1px solid var(--border)",
+                          borderRadius: 8,
+                          padding: 6,
+                          width: 120,
+                          background: "var(--surface)"
+                        }}
+                      >
+                        <img
+                          src={rep.photo_data}
+                          alt={rep.title}
+                          style={{ width: "100%", height: 72, objectFit: "cover", borderRadius: 6 }}
+                        />
+                        <div style={{ fontSize: 11, fontWeight: 600, marginTop: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {rep.source === `Consultation ${registerTarget.consultation_code}` ? "From Consultation" : rep.title}
+                        </div>
+                        <button
+                          type="button"
+                          title="Remove photo"
+                          onClick={() => setRegisterReports((prev) => prev.filter((_, i) => i !== idx))}
+                          style={{
+                            position: "absolute",
+                            top: 2,
+                            right: 2,
+                            width: 20,
+                            height: 20,
+                            borderRadius: "50%",
+                            border: "none",
+                            background: "rgba(0,0,0,0.65)",
+                            color: "#fff",
+                            cursor: "pointer",
+                            fontSize: 12,
+                            lineHeight: "20px"
+                          }}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="form-actions">
+                <button type="button" className="btn btn-outline" onClick={() => setRegisterTarget(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary" disabled={registerSaving}>
+                  {registerSaving ? "Registering..." : "Register & Open Patient Directory"}
+                </button>
+              </div>
+            </form>
+          );
+        })()}
       </Modal>
 
       <AuditHistoryModal auditState={auditState} onClose={closeAuditHistory} />

@@ -27,6 +27,44 @@ import {
 
 const LOCAL_CONSULT_KEY = 'dr_abdul_consultations_v1';
 const LOCAL_CONSULT_SEEDED_KEY = 'dr_abdul_consultations_seeded_v1';
+const LOCAL_CONSULT_PHOTOS_KEY = 'dr_abdul_consult_photos_v1';
+
+function readPhotoCache() {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_CONSULT_PHOTOS_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function writePhotoCache(map) {
+  try {
+    localStorage.setItem(LOCAL_CONSULT_PHOTOS_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+const ERP_SYNC_URL =
+  import.meta.env?.VITE_HOSPITAL_ERP_SYNC_URL ||
+  'http://localhost:4000/api/consultations/webhook-sync';
+const ERP_SYNC_KEY =
+  import.meta.env?.VITE_HOSPITAL_ERP_SYNC_KEY || 'physiocare-erp-sync-2026';
+
+async function pushConsultationsToHospitalErp(list = []) {
+  if (!Array.isArray(list) || list.length === 0) return;
+  try {
+    await fetch(ERP_SYNC_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-erp-sync-key': ERP_SYNC_KEY,
+      },
+      body: JSON.stringify({ hospital_code: 'HOSP-001', consultations: list }),
+    });
+  } catch {
+    // Non-blocking sync when Hospital ERP backend is offline
+  }
+}
 
 function getInitialSampleConsultations() {
   const tomorrow = getOffsetDateString(1);
@@ -380,16 +418,48 @@ export async function getConsultations() {
       auditById.get(a.entity_id).push(a);
     }
 
-    return sortConsultations(
-      (rows || []).map((r) => mapConsultationRowFromDb(r, auditById.get(r.id) || []))
+    const photoCache = readPhotoCache();
+    const finalRows = sortConsultations(
+      (rows || []).map((r) => {
+        const mapped = mapConsultationRowFromDb(r, auditById.get(r.id) || []);
+        const cachedPhoto = photoCache[mapped.consultationCode] || photoCache[mapped.id];
+        if (!cachedPhoto) return mapped;
+        const cachedList = Array.isArray(cachedPhoto.photos)
+          ? cachedPhoto.photos
+          : cachedPhoto.photo
+            ? [{ id: 'legacy-0', photo: cachedPhoto.photo, name: cachedPhoto.name || 'treatment-history.jpg', uploadedAt: cachedPhoto.uploadedAt }]
+            : [];
+        return {
+          ...mapped,
+          treatmentHistoryPhotos: cachedList,
+          treatmentHistoryPhoto: cachedList[0]?.photo || cachedPhoto.photo || null,
+          treatmentHistoryPhotoName: cachedList[0]?.name || cachedPhoto.name || null,
+          treatmentHistoryPhotoUploadedAt: cachedList[0]?.uploadedAt || cachedPhoto.uploadedAt || null,
+        };
+      })
     );
+    void pushConsultationsToHospitalErp(finalRows);
+    return finalRows;
   }
   const localExisting = readLocalConsultations();
   const synced = await ensureConsultationLeadsSynced(localExisting);
-  return sortConsultations(synced);
+  const sorted = sortConsultations(synced);
+  void pushConsultationsToHospitalErp(sorted);
+  return sorted;
 }
 
 export async function createConsultationFromLead(lead, consultationData, actorName, actorEmail) {
+  const inputPhotos = Array.isArray(consultationData?.treatmentHistoryPhotos)
+    ? consultationData.treatmentHistoryPhotos
+        .filter((p) => p && (p.photo || p.photo_data))
+        .map((p, idx) => ({
+          id: p.id || `photo-${Date.now()}-${idx}`,
+          photo: p.photo || p.photo_data,
+          name: p.name || p.file_name || `treatment-${idx + 1}.jpg`,
+          uploadedAt: p.uploadedAt || new Date().toISOString(),
+        }))
+    : [];
+
   if (isSupabaseConfigured && supabase && lead?.id) {
     const { data, error } = await supabase.rpc('book_consultation_from_lead_tx', {
       p_lead_id: lead.id,
@@ -399,7 +469,23 @@ export async function createConsultationFromLead(lead, consultationData, actorNa
       },
     });
     if (error) throw new Error(error.message);
-    return mapConsultationRowFromDb(data, []);
+    const mapped = mapConsultationRowFromDb(data, []);
+    if (inputPhotos.length > 0) {
+      const photoCache = readPhotoCache();
+      photoCache[mapped.consultationCode || mapped.id] = {
+        photos: inputPhotos,
+        photo: inputPhotos[0].photo,
+        name: inputPhotos[0].name,
+        uploadedAt: inputPhotos[0].uploadedAt,
+      };
+      writePhotoCache(photoCache);
+      mapped.treatmentHistoryPhotos = inputPhotos;
+      mapped.treatmentHistoryPhoto = inputPhotos[0].photo;
+      mapped.treatmentHistoryPhotoName = inputPhotos[0].name;
+      mapped.treatmentHistoryPhotoUploadedAt = inputPhotos[0].uploadedAt;
+    }
+    void pushConsultationsToHospitalErp([mapped]);
+    return mapped;
   }
   const actor = resolveActorInfo(actorName, actorEmail);
   const existing = readAllLocalConsultations();
@@ -431,6 +517,14 @@ export async function createConsultationFromLead(lead, consultationData, actorNa
     treatmentsPlanned: (consultationData.treatmentsPlanned || '').trim(),
     consultationFee: (consultationData.consultationFee || lead.estimatedValue || '').trim(),
     notes: (consultationData.notes || lead.notes || '').trim(),
+    ...(inputPhotos.length > 0
+      ? {
+          treatmentHistoryPhotos: inputPhotos,
+          treatmentHistoryPhoto: inputPhotos[0].photo,
+          treatmentHistoryPhotoName: inputPhotos[0].name,
+          treatmentHistoryPhotoUploadedAt: inputPhotos[0].uploadedAt,
+        }
+      : {}),
     status:
       existingForLead?.status &&
       existingForLead.status !== CONSULTATION_STATUS.NEEDS_FOLLOW_UP &&
@@ -513,7 +607,9 @@ export async function createConsultation(formData, actorName, actorEmail) {
       p_payload: { ...clean, actorName: actorName || formData.actorName || '' },
     });
     if (error) throw new Error(error.message);
-    return mapConsultationRowFromDb(data, []);
+    const mapped = mapConsultationRowFromDb(data, []);
+    void pushConsultationsToHospitalErp([mapped]);
+    return mapped;
   }
 
   const actor = resolveActorInfo(
@@ -551,6 +647,7 @@ export async function createConsultation(formData, actorName, actorEmail) {
   };
 
   writeLocalConsultations([created, ...existing]);
+  void pushConsultationsToHospitalErp([created]);
   return created;
 }
 
@@ -573,7 +670,9 @@ export async function updateConsultation(id, formData, actorName, actorEmail) {
       p_payload: { ...clean, actorName: actorName || formData.actorName || '' },
     });
     if (error) throw new Error(error.message);
-    return mapConsultationRowFromDb(data, []);
+    const mapped = mapConsultationRowFromDb(data, []);
+    void pushConsultationsToHospitalErp([mapped]);
+    return mapped;
   }
 
   const actor = resolveActorInfo(
@@ -619,6 +718,7 @@ export async function updateConsultation(id, formData, actorName, actorEmail) {
   };
 
   writeLocalConsultations(existing.map((c) => (c.id === id ? merged : c)));
+  void pushConsultationsToHospitalErp([merged]);
   return merged;
 }
 
@@ -957,5 +1057,95 @@ export async function deleteConsultation(id) {
     changes: softAudit.changes,
   });
 
+  void pushConsultationsToHospitalErp([{ ...target, isDeleted: true }]);
   return true;
+}
+
+export async function updateConsultationPhoto(
+  consultation,
+  photoDataUrlOrArray,
+  photoName,
+  actorName,
+  actorEmail
+) {
+  const id = typeof consultation === 'string' ? consultation : consultation?.id;
+  if (!id) throw new Error('Consultation ID is required.');
+  const actor = resolveActorInfo(actorName, actorEmail);
+  const nowIso = new Date().toISOString();
+
+  const photoCache = readPhotoCache();
+  const cacheKey =
+    (typeof consultation === 'object' && consultation?.consultationCode) || id;
+
+  let nextPhotos = [];
+  if (Array.isArray(photoDataUrlOrArray)) {
+    nextPhotos = photoDataUrlOrArray
+      .filter((p) => p && (p.photo || p.photo_data))
+      .map((p, idx) => ({
+        id: p.id || `photo-${Date.now()}-${idx}`,
+        photo: p.photo || p.photo_data,
+        name: p.name || p.file_name || `treatment-${idx + 1}.jpg`,
+        uploadedAt: p.uploadedAt || nowIso,
+      }));
+  } else if (photoDataUrlOrArray) {
+    const existingCache = photoCache[cacheKey] || photoCache[id];
+    const prevPhotos = Array.isArray(existingCache?.photos)
+      ? existingCache.photos
+      : existingCache?.photo
+        ? [{ id: 'legacy-0', photo: existingCache.photo, name: existingCache.name || 'treatment-history.jpg', uploadedAt: existingCache.uploadedAt || nowIso }]
+        : [];
+    nextPhotos = [
+      ...prevPhotos,
+      {
+        id: `photo-${Date.now()}`,
+        photo: photoDataUrlOrArray,
+        name: photoName || 'treatment-history.jpg',
+        uploadedAt: nowIso,
+      },
+    ];
+  }
+
+  if (nextPhotos.length > 0) {
+    photoCache[cacheKey] = {
+      photos: nextPhotos,
+      photo: nextPhotos[0].photo,
+      name: nextPhotos[0].name,
+      uploadedAt: nextPhotos[0].uploadedAt,
+    };
+  } else {
+    delete photoCache[cacheKey];
+    delete photoCache[id];
+  }
+  writePhotoCache(photoCache);
+
+  const first = nextPhotos[0] || null;
+  const existing = readAllLocalConsultations();
+  const current = existing.find((c) => c.id === id && !c.isDeleted);
+  if (current) {
+    const updated = {
+      ...current,
+      treatmentHistoryPhotos: nextPhotos,
+      treatmentHistoryPhoto: first ? first.photo : null,
+      treatmentHistoryPhotoName: first ? first.name : null,
+      treatmentHistoryPhotoUploadedAt: first ? first.uploadedAt : null,
+      updatedBy: actor.name,
+      updatedByEmail: actor.email,
+      updatedAt: nowIso,
+    };
+    writeLocalConsultations(existing.map((c) => (c.id === id ? updated : c)));
+    void pushConsultationsToHospitalErp([updated]);
+    return updated;
+  }
+
+  const baseObj = typeof consultation === 'object' && consultation ? consultation : { id };
+  const updatedPayload = {
+    ...baseObj,
+    treatmentHistoryPhotos: nextPhotos,
+    treatmentHistoryPhoto: first ? first.photo : null,
+    treatmentHistoryPhotoName: first ? first.name : null,
+    treatmentHistoryPhotoUploadedAt: first ? first.uploadedAt : null,
+    updatedBy: actor.name,
+  };
+  void pushConsultationsToHospitalErp([updatedPayload]);
+  return updatedPayload;
 }

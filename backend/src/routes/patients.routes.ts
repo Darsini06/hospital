@@ -10,8 +10,17 @@ import { attachLastActivity, flushOutboxBatch, queueOutboxEvent, recordMongoAudi
 import { generateNextCode } from "../utils/codes";
 import { AppError, asyncHandler } from "../utils/errors";
 import { buildPaginatedResponse, parsePagination, resolveTotalCount } from "../utils/pagination";
+import { assertSameHospital } from "../utils/tenant";
 
 const router = Router();
+
+const treatmentReportInputSchema = z.object({
+  report_id: z.string().optional(),
+  title: z.string().max(150).optional().default("Treatment Report"),
+  photo_data: z.string().min(1),
+  file_name: z.string().max(255).optional().nullable(),
+  source: z.string().max(80).optional().nullable()
+});
 
 const patientCreateSchema = z.object({
   first_name: z.string().min(1).max(80).trim(),
@@ -28,7 +37,8 @@ const patientCreateSchema = z.object({
   insurance_policy_no: z.string().max(80).optional().or(z.literal("")),
   allergies: z.array(z.string()).optional().default([]),
   address: z.string().max(300).optional().or(z.literal("")),
-  emergency_contact: z.string().max(160).optional().or(z.literal(""))
+  emergency_contact: z.string().max(160).optional().or(z.literal("")),
+  treatment_reports: z.array(treatmentReportInputSchema).optional().default([])
 });
 
 const patientUpdateSchema = patientCreateSchema.partial();
@@ -50,8 +60,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const pg = parsePagination(req.query as Record<string, unknown>, 10);
     const statusFilter = typeof req.query.status === "string" ? req.query.status : "ALL";
+    const hospitalId = req.user!.hospitalId;
 
     const where = {
+      hospital_id: hospitalId,
       ...(statusFilter === "Active"
         ? { is_active: true }
         : statusFilter === "Inactive"
@@ -87,20 +99,25 @@ router.get(
   requirePermission("patients", "view"),
   asyncHandler(async (req, res) => {
     const pg = parsePagination(req.query as Record<string, unknown>, 10);
+    const hospitalId = req.user!.hospitalId;
     const patients = await prisma.patient.findMany({
+      where: { hospital_id: hospitalId },
       select: { id: true, uhid: true, first_name: true, last_name: true }
     });
     const patMap = new Map(patients.map((p) => [p.id, p]));
 
-    const queryFilter = pg.search
-      ? {
-          $or: [
-            { uhid: { $regex: pg.search, $options: "i" } },
-            { allergies: { $regex: pg.search, $options: "i" } },
-            { chronic_conditions: { $regex: pg.search, $options: "i" } }
-          ]
-        }
-      : {};
+    const queryFilter = {
+      hospital_id: hospitalId,
+      ...(pg.search
+        ? {
+            $or: [
+              { uhid: { $regex: pg.search, $options: "i" } },
+              { allergies: { $regex: pg.search, $options: "i" } },
+              { chronic_conditions: { $regex: pg.search, $options: "i" } }
+            ]
+          }
+        : {})
+    };
 
     const [docs, total] = await Promise.all([
       PatientMedicalHistoryModel.find(queryFilter)
@@ -133,7 +150,7 @@ router.post(
     const user = req.user!;
 
     const duplicate = await prisma.patient.findFirst({
-      where: { phone: body.phone, date_of_birth: dob }
+      where: { hospital_id: user.hospitalId, phone: body.phone, date_of_birth: dob }
     });
     if (duplicate) {
       throw new AppError(
@@ -144,9 +161,10 @@ router.post(
 
     const patient = await prisma.$transaction(async (tx) => {
       const year = new Date().getUTCFullYear();
-      const uhid = await generateNextCode(tx, "patients", "uhid", `UHID-${year}`, 6, 100001);
+      const uhid = await generateNextCode(tx, "patients", "uhid", `UHID-${year}`, 6, 100001, user.hospitalId);
       const created = await tx.patient.create({
         data: {
+          hospital_id: user.hospitalId,
           uhid,
           first_name: body.first_name,
           last_name: body.last_name,
@@ -177,7 +195,17 @@ router.post(
     });
 
     if (mongoose.connection.readyState === 1) {
+      const mappedReports = (body.treatment_reports || []).map((r) => ({
+        report_id: r.report_id || crypto.randomUUID(),
+        title: r.title || "Treatment Report",
+        photo_data: r.photo_data,
+        file_name: r.file_name || null,
+        source: r.source || "Registration",
+        uploaded_at: new Date(),
+        uploaded_by: user.employeeId
+      }));
       await PatientMedicalHistoryModel.create({
+        hospital_id: user.hospitalId,
         history_id: crypto.randomUUID(),
         patient_id: patient.id,
         uhid: patient.uhid,
@@ -185,6 +213,7 @@ router.post(
         chronic_conditions: [],
         past_surgeries: [],
         current_medications: [],
+        treatment_reports: mappedReports,
         extended_profile: {
           address: body.address || "",
           emergency_contact: body.emergency_contact || ""
@@ -210,8 +239,11 @@ router.put(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.patient.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Patient not found", 404);
+      const existing = assertSameHospital(
+        await tx.patient.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Patient"
+      );
 
       const saved = await tx.patient.update({
         where: { id },
@@ -269,8 +301,11 @@ router.patch(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.patient.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Patient not found", 404);
+      const existing = assertSameHospital(
+        await tx.patient.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Patient"
+      );
 
       const nextActive = !existing.is_active;
       const saved = await tx.patient.update({
@@ -307,14 +342,18 @@ router.put(
     const body = req.body as z.infer<typeof medicalHistorySchema>;
     const user = req.user!;
 
-    const patient = await prisma.patient.findUnique({ where: { id } });
-    if (!patient) throw new AppError("Patient not found", 404);
+    const patient = assertSameHospital(
+      await prisma.patient.findUnique({ where: { id } }),
+      user.hospitalId,
+      "Patient"
+    );
 
     const existing = await PatientMedicalHistoryModel.findOne({ patient_id: id }).lean();
     const doc = await PatientMedicalHistoryModel.findOneAndUpdate(
       { patient_id: id },
       {
         $set: {
+          hospital_id: user.hospitalId,
           uhid: patient.uhid,
           allergies: body.allergies,
           chronic_conditions: body.chronic_conditions,
@@ -351,27 +390,132 @@ router.put(
   })
 );
 
+router.post(
+  "/:id/history/reports",
+  requirePermission("patients", "edit"),
+  validateBody(z.object({ reports: z.array(treatmentReportInputSchema).min(1) })),
+  asyncHandler(async (req, res) => {
+    const id = req.params.id;
+    const { reports } = req.body as { reports: Array<z.infer<typeof treatmentReportInputSchema>> };
+    const user = req.user!;
+
+    const patient = assertSameHospital(
+      await prisma.patient.findUnique({ where: { id } }),
+      user.hospitalId,
+      "Patient"
+    );
+
+    const now = new Date();
+    const newReports = reports.map((r) => ({
+      report_id: r.report_id || crypto.randomUUID(),
+      title: r.title || "Treatment Report",
+      photo_data: r.photo_data,
+      file_name: r.file_name || null,
+      source: r.source || "Medical History",
+      uploaded_at: now,
+      uploaded_by: user.employeeId
+    }));
+
+    const doc = await PatientMedicalHistoryModel.findOneAndUpdate(
+      { patient_id: id },
+      {
+        $push: { treatment_reports: { $each: newReports } },
+        $set: { hospital_id: user.hospitalId, uhid: patient.uhid, updated_by: user.employeeId },
+        $setOnInsert: {
+          history_id: crypto.randomUUID(),
+          patient_id: id,
+          allergies: [],
+          chronic_conditions: [],
+          past_surgeries: [],
+          current_medications: [],
+          family_history: [],
+          immunizations: [],
+          summary_notes: "Treatment report added",
+          recorded_by: user.employeeId
+        }
+      },
+      { upsert: true, new: true }
+    );
+
+    await recordMongoAudit({
+      actor: user,
+      entityType: "patient_medical_histories",
+      entityId: doc.history_id,
+      patientId: id,
+      action: "UPDATE",
+      changedFields: ["treatment_reports"],
+      oldValues: null,
+      newValues: { added_reports: newReports.length },
+      requestId: req.requestId
+    });
+
+    res.json(doc);
+  })
+);
+
+router.delete(
+  "/:id/history/reports/:reportId",
+  requirePermission("patients", "edit"),
+  asyncHandler(async (req, res) => {
+    const { id, reportId } = req.params;
+    const user = req.user!;
+
+    assertSameHospital(await prisma.patient.findUnique({ where: { id } }), user.hospitalId, "Patient");
+
+    const doc = await PatientMedicalHistoryModel.findOneAndUpdate(
+      { patient_id: id, hospital_id: user.hospitalId },
+      {
+        $pull: { treatment_reports: { report_id: reportId } },
+        $set: { updated_by: user.employeeId }
+      },
+      { new: true }
+    );
+
+    if (!doc) {
+      throw new AppError("Medical history not found", 404);
+    }
+
+    await recordMongoAudit({
+      actor: user,
+      entityType: "patient_medical_histories",
+      entityId: doc.history_id,
+      patientId: id,
+      action: "UPDATE",
+      changedFields: ["treatment_reports"],
+      oldValues: { removed_report_id: reportId },
+      newValues: null,
+      requestId: req.requestId
+    });
+
+    res.json(doc);
+  })
+);
+
 router.get(
   "/:id/360",
   requirePermission("patients", "view"),
   asyncHandler(async (req, res) => {
     const id = req.params.id;
-    const patient = await prisma.patient.findUnique({
-      where: { id },
-      include: {
-        physio_plans: { orderBy: { created_at: "desc" } },
-        invoices: { orderBy: { invoice_date: "desc" } },
-        appointments: { orderBy: { appointment_date: "desc" }, take: 10 },
-        ipd_admissions: { orderBy: { admission_date: "desc" }, take: 5 }
-      }
-    });
-    if (!patient) throw new AppError("Patient not found", 404);
+    const hospitalId = req.user!.hospitalId;
+    const patient = assertSameHospital(
+      await prisma.patient.findUnique({
+        where: { id },
+        include: {
+          physio_plans: { orderBy: { created_at: "desc" } },
+          invoices: { orderBy: { invoice_date: "desc" } },
+          appointments: { orderBy: { appointment_date: "desc" }, take: 10 },
+          ipd_admissions: { orderBy: { admission_date: "desc" }, take: 5 }
+        }
+      }),
+      hospitalId,
+      "Patient"
+    );
 
     const [history, audits] =
       mongoose.connection.readyState === 1
         ? await Promise.all([
-            PatientMedicalHistoryModel.findOne({ patient_id: id }).lean(),
-            AuditEventModel.find({ patient_id: id }).sort({ timestamp: -1 }).limit(30).lean()
+            PatientMedicalHistoryModel.findOne({ patient_id: id, hospital_id: hospitalId }).lean(),
+            AuditEventModel.find({ patient_id: id, hospital_id: hospitalId }).sort({ timestamp: -1 }).limit(30).lean()
           ])
         : [null, []];
 
@@ -386,8 +530,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.patient.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Patient not found", 404);
+      const existing = assertSameHospital(
+        await tx.patient.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Patient"
+      );
       const saved = await tx.patient.update({
         where: { id },
         data: { is_active: false, updated_by: user.employeeId }

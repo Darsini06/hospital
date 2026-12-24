@@ -18,6 +18,8 @@ export type PageId =
   | "hr-permissions"
   | "hr-leaves"
   | "hr-payroll"
+  | "my-salary-slips"
+  | "hospital-config"
   | "audit-events"
   | "audit-notes"
   | "audit-logs";
@@ -45,10 +47,13 @@ export const DASHBOARD_NAV: NavItem = {
 export function canAccessNavPage(
   id: PageId,
   perm: string,
-  can: (moduleName: string, action?: string) => boolean
+  can: (moduleName: string, action?: string) => boolean,
+  tier?: string
 ): boolean {
+  if (id === "hospital-config") return tier === "SUPER_ADMIN";
+  if (id === "my-salary-slips") return true;
   if (id.startsWith("audit")) return can("audit", "view");
-  if (id === "hr-permissions") return can("permissions", "view") || can("hr", "manage");
+  if (id === "hr-permissions") return can("permissions", "view") || can("hr", "view") || can("hr", "manage");
   return can(perm, "view");
 }
 
@@ -99,12 +104,13 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "grp-hr",
-    title: "Staff, HR & Access",
+    title: "Staff & Access",
     items: [
-      { id: "hr", label: "Staff Directory", perm: "hr", sub: "Add & Manage Clinic Staff Profiles" },
-      { id: "hr-permissions", label: "Login Access & Permissions", perm: "permissions", sub: "Create Staff Logins, Roles & Page-Level Access" },
+      { id: "hr-permissions", label: "Staff & Login Access", perm: "permissions", sub: "Staff Directory, Login Accounts, Roles & Page-Level Access" },
+      { id: "hospital-config", label: "Hospital Configuration", perm: "hospital_config", sub: "Hospital Size, Department Hierarchy, Reporting & Upgrades" },
       { id: "hr-leaves", label: "Leaves & Shift Roster", perm: "hr", sub: "Leave Approvals & Daily Shift Schedules" },
-      { id: "hr-payroll", label: "Monthly Payroll", perm: "hr", sub: "Salary Breakdowns & Payroll CSV Export" }
+      { id: "hr-payroll", label: "Monthly Payroll", perm: "hr", sub: "Salary Breakdowns & Payroll CSV Export" },
+      { id: "my-salary-slips", label: "My Salary Slips", perm: "dashboard", sub: "View & Print Your Monthly Salary Slips" }
     ]
   },
   {

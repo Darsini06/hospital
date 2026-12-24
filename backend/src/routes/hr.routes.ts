@@ -1,9 +1,13 @@
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { NextFunction, Request, Response, Router } from "express";
+import mongoose from "mongoose";
 import { z } from "zod";
 import { prisma } from "../config/databases";
 import { invalidateUserCache, requirePermission } from "../middleware/auth.middleware";
 import { validateBody } from "../middleware/validate.middleware";
+import { ApprovalRequestModel } from "../models/mongo.models";
+import { resolveDynamicApprovalChain, verifyActorForDynamicStep } from "../services/approvalResolver.service";
 import { attachLastActivity, flushOutboxBatch, queueOutboxEvent } from "../services/audit.service";
 import { buildOrgHierarchySnapshot, ensureHierarchyRoles } from "../services/hierarchy.service";
 import { generateNextCode } from "../utils/codes";
@@ -11,9 +15,16 @@ import { AppError, asyncHandler } from "../utils/errors";
 import { buildHierarchyProfile, canActOnApprovalStep, type HierarchyTier } from "../utils/hierarchy";
 import { buildPaginatedResponse, parsePagination, resolveTotalCount } from "../utils/pagination";
 import { hasEffectivePagePermission, PERMISSION_MODULES } from "../utils/rbac";
+import { validateReportingManager } from "../utils/reporting";
+import { assertSameHospital } from "../utils/tenant";
 
 const router = Router();
-let metaCache: { data: unknown; expiresAt: number } | null = null;
+const metaCache = new Map<string, { data: unknown; expiresAt: number }>();
+
+export function invalidateHrMetaCache(hospitalId?: string): void {
+  if (hospitalId) metaCache.delete(hospitalId);
+  else metaCache.clear();
+}
 
 /**
  * Returns the employee_type the logged-in user is strictly scoped to inside HR views
@@ -26,6 +37,56 @@ function getScopedEmployeeType(user: NonNullable<Request["user"]>): string | nul
     return null;
   }
   return user.employeeType;
+}
+
+const BASE_ROLE_FOR_TYPE: Record<string, string> = {
+  Doctor: "DOCTOR",
+  Nurse: "NURSE",
+  Receptionist: "RECEPTIONIST",
+  Biller: "BILLING_STAFF",
+  Accountant: "ACCOUNTANT",
+  Watchman: "WATCHMAN"
+};
+
+function getAllowedRoleCodesForScopedActor(user: NonNullable<Request["user"]>): Set<string> | null {
+  const scopedType = getScopedEmployeeType(user);
+  if (!scopedType) return null;
+  const allowed = new Set<string>();
+  const baseCode = BASE_ROLE_FOR_TYPE[scopedType];
+  if (baseCode) allowed.add(baseCode);
+  if (user.hierarchy.rank >= 2) {
+    allowed.add(scopedType === "Watchman" ? "SUPERVISOR" : "TEAM_LEADER");
+  }
+  if (user.hierarchy.rank >= 3) allowed.add("MANAGER");
+  if (user.hierarchy.rank >= 4) {
+    allowed.add(scopedType === "Doctor" ? "MEDICAL_OPS_MANAGER" : "DEPT_HEAD");
+  }
+  return allowed;
+}
+
+function assertScopedStaffAccess(
+  user: NonNullable<Request["user"]>,
+  targetEmployeeType: string,
+  targetDepartmentId?: string
+): void {
+  const scopedType = getScopedEmployeeType(user);
+  if (!scopedType) return;
+  if (targetEmployeeType !== scopedType) {
+    throw new AppError(
+      `Access denied: you can only create or manage ${scopedType} staff and logins`,
+      403
+    );
+  }
+  if (
+    targetDepartmentId &&
+    scopedType !== "Doctor" &&
+    targetDepartmentId !== user.departmentId
+  ) {
+    throw new AppError(
+      "Access denied: you can only manage staff within your own department",
+      403
+    );
+  }
 }
 
 function requirePermissionsAccess(action: "view" | "manage") {
@@ -48,6 +109,7 @@ function requirePermissionsAccess(action: "view" | "manage") {
 
 async function createLockedAttendance(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  hospitalId: string,
   employeeId: string,
   dateStr: string,
   status: string,
@@ -72,6 +134,7 @@ async function createLockedAttendance(
   const nonWorking = status === "Absent" || status === "On-Leave" || status === "Holiday";
   return tx.employeeAttendance.create({
     data: {
+      hospital_id: hospitalId,
       employee_id: employeeId,
       attendance_date: date,
       check_in_time: checkInTime !== undefined ? checkInTime : nonWorking ? null : new Date(),
@@ -97,7 +160,8 @@ const createEmployeeSchema = z.object({
     "Other"
   ]),
   designation: z.string().min(2).max(120).trim(),
-  phone: z.string().min(6).max(30).trim(),
+  reporting_manager_id: z.string().uuid().nullable().optional(),
+  phone: z.string().trim().regex(/^\d{10}$/, "Mobile number must be exactly 10 digits"),
   email: z.string().email().optional().or(z.literal("")),
   basic_salary: z.coerce.number().min(0),
   create_login: z.boolean().optional().default(false),
@@ -168,7 +232,8 @@ const updateEmployeeSchema = z.object({
     "Other"
   ]),
   designation: z.string().min(2).max(120).trim(),
-  phone: z.string().min(6).max(30).trim(),
+  reporting_manager_id: z.string().uuid().nullable().optional(),
+  phone: z.string().trim().regex(/^\d{10}$/, "Mobile number must be exactly 10 digits"),
   basic_salary: z.coerce.number().min(0),
   status: z.enum(["Active", "On-Leave", "Resigned"]).default("Active")
 });
@@ -195,28 +260,82 @@ const createPayrollSchema = z.object({
 router.get(
   "/meta",
   requirePermissionsAccess("view"),
-  asyncHandler(async (_req, res) => {
-    if (metaCache && metaCache.expiresAt > Date.now()) {
-      res.json(metaCache.data);
+  asyncHandler(async (req, res) => {
+    const hospitalId = req.user!.hospitalId;
+    const user = req.user!;
+    const scopedType = getScopedEmployeeType(user);
+    const allowedRoleCodes = getAllowedRoleCodesForScopedActor(user);
+
+    const filterForActor = (raw: {
+      departments: Array<{ id: string; is_clinical: boolean; [k: string]: unknown }>;
+      roles: Array<{ code: string; [k: string]: unknown }>;
+      [k: string]: unknown;
+    }) => {
+      if (!scopedType) return raw;
+      return {
+        ...raw,
+        departments: raw.departments.filter((d) =>
+          scopedType === "Doctor" ? d.is_clinical : d.id === user.departmentId
+        ),
+        roles: allowedRoleCodes
+          ? raw.roles.filter((r) => allowedRoleCodes.has(r.code))
+          : raw.roles
+      };
+    };
+
+    const cached = metaCache.get(hospitalId);
+    if (cached && cached.expiresAt > Date.now()) {
+      res.json(filterForActor(cached.data as any));
       return;
     }
     await ensureHierarchyRoles();
-    const [departments, roles, shifts, leaveTypes] = await Promise.all([
-      prisma.department.findMany({ where: { is_active: true }, orderBy: { name: "asc" } }),
-      prisma.role.findMany({ orderBy: { name: "asc" } }),
-      prisma.shift.findMany({ where: { is_active: true }, orderBy: { code: "asc" } }),
-      prisma.leaveType.findMany({ orderBy: { name: "asc" } })
+    const [departments, roles, shifts, leaveTypes, designations, departmentConfigs, hospitalConfig] = await Promise.all([
+      prisma.department.findMany({
+        where: { hospital_id: hospitalId, is_active: true, code: { not: "HR" } },
+        orderBy: { name: "asc" }
+      }),
+      prisma.role.findMany({
+        where: {
+          code: { not: "HR" },
+          OR: [{ hospital_id: null }, { hospital_id: hospitalId }]
+        },
+        orderBy: { name: "asc" }
+      }),
+      prisma.shift.findMany({ where: { hospital_id: hospitalId, is_active: true }, orderBy: { code: "asc" } }),
+      prisma.leaveType.findMany({ where: { hospital_id: hospitalId }, orderBy: { name: "asc" } }),
+      prisma.hospitalDesignation.findMany({
+        where: { hospital_id: hospitalId },
+        orderBy: [{ employee_type: "asc" }, { sort_order: "asc" }, { name: "asc" }]
+      }),
+      prisma.hospitalDepartmentConfig.findMany({
+        where: { hospital_id: hospitalId },
+        include: { department: true }
+      }),
+      prisma.hospitalConfiguration.findUnique({ where: { hospital_id: hospitalId } })
     ]);
-    const payload = { departments, roles, shifts, leaveTypes, permissionModules: PERMISSION_MODULES };
-    metaCache = { data: payload, expiresAt: Date.now() + 60_000 };
-    res.json(payload);
+    const disabledDeptIds = new Set(
+      departmentConfigs.filter((dc) => !dc.is_enabled).map((dc) => dc.department_id)
+    );
+    const enabledDepartments = departments.filter((d) => !disabledDeptIds.has(d.id));
+    const payload = {
+      departments: enabledDepartments,
+      roles,
+      shifts,
+      leaveTypes,
+      designations,
+      departmentConfigs,
+      hospitalConfig,
+      permissionModules: PERMISSION_MODULES
+    };
+    metaCache.set(hospitalId, { data: payload, expiresAt: Date.now() + 60_000 });
+    res.json(filterForActor(payload as any));
   })
 );
 
 router.get(
   "/hierarchy",
-  asyncHandler(async (_req, res) => {
-    const snapshot = await buildOrgHierarchySnapshot();
+  asyncHandler(async (req, res) => {
+    const snapshot = await buildOrgHierarchySnapshot(req.user!.hospitalId);
     res.json(snapshot);
   })
 );
@@ -231,6 +350,7 @@ router.get(
     const empType = scopedType ?? requestedType;
 
     const where = {
+      hospital_id: req.user!.hospitalId,
       ...(empType !== "ALL" ? { employee_type: empType } : {}),
       ...(pg.search
         ? {
@@ -248,7 +368,10 @@ router.get(
       relationLoadStrategy: "join",
       where,
       include: {
-        department: true
+        department: true,
+        reporting_manager: {
+          select: { id: true, employee_code: true, first_name: true, last_name: true, designation: true }
+        }
       },
       orderBy: { employee_code: "asc" },
       skip: pg.skip,
@@ -268,18 +391,46 @@ router.post(
   asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof createEmployeeSchema>;
     const user = req.user!;
+    assertScopedStaffAccess(user, body.employee_type, body.department_id);
 
     const employee = await prisma.$transaction(async (tx) => {
+      assertSameHospital(
+        await tx.department.findUnique({ where: { id: body.department_id } }),
+        user.hospitalId,
+        "Department"
+      );
+      const disabledDesig = await tx.hospitalDesignation.findFirst({
+        where: {
+          hospital_id: user.hospitalId,
+          employee_type: body.employee_type,
+          name: body.designation,
+          is_active: false
+        }
+      });
+      if (disabledDesig) {
+        throw new AppError(`Designation "${body.designation}" is currently disabled in Hospital Configuration`, 400);
+      }
+
+      const validManagerId = await validateReportingManager({
+        tx,
+        hospitalId: user.hospitalId,
+        employeeDepartmentId: body.department_id,
+        employeeType: body.employee_type,
+        reportingManagerId: body.reporting_manager_id
+      });
+
       if (body.create_login && body.username) {
         const dup = await tx.userAccount.findUnique({ where: { username: body.username.toLowerCase() } });
         if (dup) throw new AppError("Username is already in use", 409);
       }
 
-      const empCode = await generateNextCode(tx, "employees", "employee_code", "EMP", 5, 1001);
+      const empCode = await generateNextCode(tx, "employees", "employee_code", "EMP", 5, 1001, user.hospitalId);
       const created = await tx.employee.create({
         data: {
+          hospital_id: user.hospitalId,
           employee_code: empCode,
           department_id: body.department_id,
+          reporting_manager_id: validManagerId,
           employee_type: body.employee_type,
           designation: body.designation,
           first_name: body.first_name,
@@ -299,6 +450,7 @@ router.post(
         const hash = await bcrypt.hash(body.password, 10);
         await tx.userAccount.create({
           data: {
+            hospital_id: user.hospitalId,
             employee_id: created.id,
             role_id: body.role_id,
             username: body.username.toLowerCase(),
@@ -337,13 +489,49 @@ router.put(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.employee.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Staff member not found", 404);
+      const existing = assertSameHospital(
+        await tx.employee.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Staff member"
+      );
+      assertScopedStaffAccess(user, existing.employee_type, existing.department_id);
+      assertScopedStaffAccess(user, body.employee_type, body.department_id);
+      assertSameHospital(
+        await tx.department.findUnique({ where: { id: body.department_id } }),
+        user.hospitalId,
+        "Department"
+      );
+      if (body.designation !== existing.designation) {
+        const disabledDesig = await tx.hospitalDesignation.findFirst({
+          where: {
+            hospital_id: user.hospitalId,
+            employee_type: body.employee_type,
+            name: body.designation,
+            is_active: false
+          }
+        });
+        if (disabledDesig) {
+          throw new AppError(`Designation "${body.designation}" is currently disabled in Hospital Configuration`, 400);
+        }
+      }
+
+      const validManagerId =
+        body.reporting_manager_id !== undefined
+          ? await validateReportingManager({
+              tx,
+              hospitalId: user.hospitalId,
+              employeeId: id,
+              employeeDepartmentId: body.department_id,
+              employeeType: body.employee_type,
+              reportingManagerId: body.reporting_manager_id
+            })
+          : existing.reporting_manager_id;
 
       const saved = await tx.employee.update({
         where: { id },
         data: {
           department_id: body.department_id,
+          reporting_manager_id: validManagerId,
           employee_type: body.employee_type,
           designation: body.designation,
           phone: body.phone,
@@ -351,7 +539,12 @@ router.put(
           status: body.status,
           updated_by: user.employeeId
         },
-        include: { department: true }
+        include: {
+          department: true,
+          reporting_manager: {
+            select: { id: true, employee_code: true, first_name: true, last_name: true, designation: true }
+          }
+        }
       });
 
       await queueOutboxEvent(tx, {
@@ -422,7 +615,7 @@ router.post(
     const dateStr = (body.attendance_date ?? new Date().toISOString().slice(0, 10)).slice(0, 10);
 
     const record = await prisma.$transaction(async (tx) => {
-      const saved = await createLockedAttendance(tx, user.employeeId, dateStr, body.status);
+      const saved = await createLockedAttendance(tx, user.hospitalId, user.employeeId, dateStr, body.status);
 
       await queueOutboxEvent(tx, {
         actor: user,
@@ -511,6 +704,7 @@ router.get(
     const scopedType = getScopedEmployeeType(req.user!);
 
     const where = {
+      hospital_id: req.user!.hospitalId,
       ...(employeeId ? { employee_id: employeeId } : {}),
       ...(statusFilter !== "ALL" ? { status: statusFilter } : {}),
       ...(dateParam ? { attendance_date: new Date(dateParam) } : {}),
@@ -565,6 +759,7 @@ router.get(
     const targetDate = new Date(dateStr);
 
     const where = {
+      hospital_id: req.user!.hospitalId,
       status: "Active",
       ...(empType !== "ALL" ? { employee_type: empType } : {}),
       ...(pg.search
@@ -608,7 +803,12 @@ router.post(
     const dateStr = body.attendance_date.slice(0, 10);
 
     const record = await prisma.$transaction(async (tx) => {
-      const saved = await createLockedAttendance(tx, body.employee_id, dateStr, body.status);
+      assertSameHospital(
+        await tx.employee.findUnique({ where: { id: body.employee_id } }),
+        user.hospitalId,
+        "Employee"
+      );
+      const saved = await createLockedAttendance(tx, user.hospitalId, body.employee_id, dateStr, body.status);
 
       await queueOutboxEvent(tx, {
         actor: user,
@@ -642,8 +842,11 @@ router.put(
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.employeeAttendance.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Attendance record not found", 404);
+      const existing = assertSameHospital(
+        await tx.employeeAttendance.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Attendance record"
+      );
 
       const nextDate = body.attendance_date ? new Date(body.attendance_date.slice(0, 10)) : existing.attendance_date;
       const nextCheckIn =
@@ -705,10 +908,14 @@ router.get(
   requirePermissionsAccess("view"),
   asyncHandler(async (req, res) => {
     const scopedType = getScopedEmployeeType(req.user!);
+    const hospitalId = req.user!.hospitalId;
     const [accounts, unlinkedEmployees] = await Promise.all([
       prisma.userAccount.findMany({
         relationLoadStrategy: "join",
-        ...(scopedType ? { where: { employee: { employee_type: scopedType } } } : {}),
+        where: {
+          hospital_id: hospitalId,
+          ...(scopedType ? { employee: { employee_type: scopedType } } : {})
+        },
         select: {
           id: true,
           username: true,
@@ -726,6 +933,7 @@ router.get(
       prisma.employee.findMany({
         relationLoadStrategy: "join",
         where: {
+          hospital_id: hospitalId,
           user_account: null,
           status: { not: "Resigned" },
           ...(scopedType ? { employee_type: scopedType } : {})
@@ -758,18 +966,28 @@ router.post(
     const usernameNorm = body.username.toLowerCase();
 
     const created = await prisma.$transaction(async (tx) => {
-      const emp = await tx.employee.findUnique({
-        where: { id: body.employee_id },
-        include: { user_account: true, department: true }
-      });
-      if (!emp) throw new AppError("Employee not found", 404);
+      const emp = assertSameHospital(
+        await tx.employee.findUnique({
+          where: { id: body.employee_id },
+          include: { user_account: true, department: true }
+        }),
+        user.hospitalId,
+        "Employee"
+      );
+      assertScopedStaffAccess(user, emp.employee_type, emp.department_id);
       if (emp.user_account) throw new AppError("This employee already has a login account", 409);
 
       const dupUser = await tx.userAccount.findUnique({ where: { username: usernameNorm } });
       if (dupUser) throw new AppError("Username is already in use", 409);
 
       const role = await tx.role.findUnique({ where: { id: body.role_id } });
-      if (!role) throw new AppError("Selected role not found", 404);
+      if (!role || (role.hospital_id && role.hospital_id !== user.hospitalId)) {
+        throw new AppError("Selected role not found", 404);
+      }
+      const allowedRoleCodes = getAllowedRoleCodesForScopedActor(user);
+      if (allowedRoleCodes && !allowedRoleCodes.has(role.code)) {
+        throw new AppError(`Access denied: you cannot assign the ${role.name} role`, 403);
+      }
       if (role.code === "SUPER_ADMIN" && user.hierarchy.tier !== "SUPER_ADMIN") {
         throw new AppError("Only Super Admin can assign the Super Admin role", 403);
       }
@@ -779,6 +997,7 @@ router.post(
 
       const account = await tx.userAccount.create({
         data: {
+          hospital_id: user.hospitalId,
           employee_id: emp.id,
           role_id: role.id,
           username: usernameNorm,
@@ -819,11 +1038,15 @@ router.put(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.userAccount.findUnique({
-        where: { id },
-        include: { role: true, employee: true }
-      });
-      if (!existing) throw new AppError("User account not found", 404);
+      const existing = assertSameHospital(
+        await tx.userAccount.findUnique({
+          where: { id },
+          include: { role: true, employee: true }
+        }),
+        user.hospitalId,
+        "User account"
+      );
+      assertScopedStaffAccess(user, existing.employee.employee_type, existing.employee.department_id);
 
       const changingPerms =
         JSON.stringify(body.extra_permissions ?? {}) !== JSON.stringify(existing.extra_permissions ?? {}) ||
@@ -839,6 +1062,10 @@ router.put(
       if (body.role_id && body.role_id !== existing.role_id) {
         const targetRole = await tx.role.findUnique({ where: { id: body.role_id } });
         if (!targetRole) throw new AppError("Role not found", 404);
+        const allowedRoleCodes = getAllowedRoleCodesForScopedActor(user);
+        if (allowedRoleCodes && !allowedRoleCodes.has(targetRole.code)) {
+          throw new AppError(`Access denied: you cannot assign the ${targetRole.name} role`, 403);
+        }
         if (targetRole.code === "SUPER_ADMIN" && user.hierarchy.tier !== "SUPER_ADMIN") {
           throw new AppError("Only Super Admin can assign the Super Admin role", 403);
         }
@@ -908,8 +1135,12 @@ router.post(
     const { password } = req.body as z.infer<typeof resetPasswordSchema>;
     const user = req.user!;
 
-    const existing = await prisma.userAccount.findUnique({ where: { id } });
-    if (!existing) throw new AppError("User account not found", 404);
+    const existing = assertSameHospital(
+      await prisma.userAccount.findUnique({ where: { id }, include: { employee: true } }),
+      user.hospitalId,
+      "User account"
+    );
+    assertScopedStaffAccess(user, existing.employee.employee_type, existing.employee.department_id);
 
     const hash = await bcrypt.hash(password, 10);
     await prisma.$transaction(async (tx) => {
@@ -936,16 +1167,28 @@ router.get(
   requirePermission("hr", "view"),
   asyncHandler(async (req, res) => {
     const scopedType = getScopedEmployeeType(req.user!);
+    const hospitalId = req.user!.hospitalId;
     const [leaves, shifts] = await Promise.all([
       prisma.leaveRequest.findMany({
         relationLoadStrategy: "join",
-        ...(scopedType ? { where: { employee: { employee_type: scopedType } } } : {}),
-        include: { employee: true, leave_type: true, approver: true },
+        where: {
+          hospital_id: hospitalId,
+          ...(scopedType ? { employee: { employee_type: scopedType } } : {})
+        },
+        include: {
+          employee: true,
+          leave_type: true,
+          approver: true,
+          next_approver: { select: { id: true, first_name: true, last_name: true, designation: true } }
+        },
         orderBy: { created_at: "desc" }
       }),
       prisma.shiftSchedule.findMany({
         relationLoadStrategy: "join",
-        ...(scopedType ? { where: { employee: { employee_type: scopedType } } } : {}),
+        where: {
+          hospital_id: hospitalId,
+          ...(scopedType ? { employee: { employee_type: scopedType } } : {})
+        },
         include: { employee: true, shift: true, department: true },
         orderBy: { shift_date: "desc" }
       })
@@ -961,6 +1204,17 @@ router.post(
   validateBody(createLeaveSchema),
   asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof createLeaveSchema>;
+    const hospitalId = req.user!.hospitalId;
+    assertSameHospital(
+      await prisma.employee.findUnique({ where: { id: body.employee_id } }),
+      hospitalId,
+      "Employee"
+    );
+    assertSameHospital(
+      await prisma.leaveType.findUnique({ where: { id: body.leave_type_id } }),
+      hospitalId,
+      "Leave type"
+    );
     const start = new Date(body.start_date.slice(0, 10));
     const end = new Date(body.end_date.slice(0, 10));
     if (end < start) throw new AppError("End date must be on or after start date", 400);
@@ -968,6 +1222,7 @@ router.post(
 
     const created = await prisma.leaveRequest.create({
       data: {
+        hospital_id: hospitalId,
         employee_id: body.employee_id,
         leave_type_id: body.leave_type_id,
         start_date: start,
@@ -986,6 +1241,22 @@ router.post(
   validateBody(createShiftSchema),
   asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof createShiftSchema>;
+    const hospitalId = req.user!.hospitalId;
+    assertSameHospital(
+      await prisma.employee.findUnique({ where: { id: body.employee_id } }),
+      hospitalId,
+      "Employee"
+    );
+    assertSameHospital(
+      await prisma.shift.findUnique({ where: { id: body.shift_id } }),
+      hospitalId,
+      "Shift"
+    );
+    assertSameHospital(
+      await prisma.department.findUnique({ where: { id: body.department_id } }),
+      hospitalId,
+      "Department"
+    );
     const shiftDate = new Date(body.shift_date.slice(0, 10));
     const created = await prisma.shiftSchedule.upsert({
       where: {
@@ -997,6 +1268,7 @@ router.post(
       },
       update: { department_id: body.department_id, status: "Scheduled" },
       create: {
+        hospital_id: hospitalId,
         employee_id: body.employee_id,
         shift_id: body.shift_id,
         department_id: body.department_id,
@@ -1013,10 +1285,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const user = req.user!;
     const [leaveTypes, items] = await Promise.all([
-      prisma.leaveType.findMany({ orderBy: { name: "asc" } }),
+      prisma.leaveType.findMany({ where: { hospital_id: user.hospitalId }, orderBy: { name: "asc" } }),
       prisma.leaveRequest.findMany({
         relationLoadStrategy: "join",
-        where: { employee_id: user.employeeId },
+        where: { hospital_id: user.hospitalId, employee_id: user.employeeId },
         include: { leave_type: true, approver: true },
         orderBy: { created_at: "desc" },
         take: 30
@@ -1050,16 +1322,55 @@ router.post(
     const totalDays = Math.floor((end.getTime() - start.getTime()) / (24 * 60 * 60 * 1000)) + 1;
 
     const created = await prisma.$transaction(async (tx) => {
+      assertSameHospital(
+        await tx.leaveType.findUnique({ where: { id: body.leave_type_id } }),
+        user.hospitalId,
+        "Leave type"
+      );
+
+      const chain = await resolveDynamicApprovalChain({
+        hospitalId: user.hospitalId,
+        requesterEmployeeId: user.employeeId,
+        requestType: "LEAVE_REQUEST"
+      });
+      const firstStep = chain[0];
+      const approvalRequestId = crypto.randomUUID();
+
+      if (mongoose.connection.readyState === 1) {
+        await ApprovalRequestModel.create({
+          hospital_id: user.hospitalId,
+          request_id: approvalRequestId,
+          request_type: "LEAVE_REQUEST",
+          requester_employee_id: user.employeeId,
+          requester_name: user.fullName,
+          requester_tier: user.hierarchy.tier,
+          requester_designation: user.designation,
+          department_id: user.departmentId,
+          department_name: user.departmentName,
+          target_entity_type: "leave_requests",
+          target_label: `${body.start_date.slice(0, 10)} to ${body.end_date.slice(0, 10)} (${totalDays}d)`,
+          reason: body.reason?.trim() || "Personal leave",
+          approval_chain: chain,
+          current_step: 1,
+          next_approver_id: firstStep?.expected_approver_id ?? null,
+          next_approver_name: firstStep?.expected_approver_name ?? null,
+          status: "Pending"
+        });
+      }
+
       const saved = await tx.leaveRequest.create({
         data: {
+          hospital_id: user.hospitalId,
           employee_id: user.employeeId,
           leave_type_id: body.leave_type_id,
           start_date: start,
           end_date: end,
           total_days: totalDays,
+          next_approver_id: firstStep?.expected_approver_id ?? null,
+          approval_request_id: approvalRequestId,
           status: "Pending"
         },
-        include: { leave_type: true }
+        include: { leave_type: true, next_approver: { select: { id: true, first_name: true, last_name: true, designation: true } } }
       });
 
       await queueOutboxEvent(tx, {
@@ -1094,61 +1405,136 @@ router.patch(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.leaveRequest.findUnique({
-        where: { id },
-        include: {
-          employee: { include: { department: true, user_account: { include: { role: true } } } }
-        }
-      });
-      if (!existing) throw new AppError("Leave request not found", 404);
+      const existing = assertSameHospital(
+        await tx.leaveRequest.findUnique({
+          where: { id },
+          include: {
+            employee: { include: { department: true, user_account: { include: { role: true } } } }
+          }
+        }),
+        user.hospitalId,
+        "Leave request"
+      );
 
       if (existing.employee_id === user.employeeId && status !== "Cancelled") {
         throw new AppError("Employees cannot approve or reject their own leave request", 403);
       }
 
       if (status !== "Cancelled") {
-        const reqProfile = buildHierarchyProfile({
-          roleCode: existing.employee.user_account?.role.code ?? existing.employee.employee_type.toUpperCase(),
-          employeeType: existing.employee.employee_type,
-          designation: existing.employee.designation,
-          departmentCode: existing.employee.department.code
-        });
-        const expectedTier: HierarchyTier | "BOARD_EXTERNAL" =
-          reqProfile.track === "Doctor" && reqProfile.tier !== "MEDICAL_OPS_MANAGER"
-            ? "MEDICAL_OPS_MANAGER"
-            : reqProfile.tier === "EMPLOYEE"
-              ? "MANAGER"
-              : reqProfile.tier === "TEAM_LEADER" || reqProfile.tier === "SUPERVISOR"
-                ? "DEPT_HEAD"
-                : reqProfile.tier === "MANAGER" || reqProfile.tier === "MEDICAL_OPS_MANAGER"
-                  ? "HOSPITAL_OPS_MANAGER"
-                  : reqProfile.tier === "DEPT_HEAD" || reqProfile.tier === "HOSPITAL_OPS_MANAGER"
-                    ? "HOSPITAL_ADMIN"
-                    : "SUPER_ADMIN";
+        let allowed = false;
+        let isAltApprover = false;
 
-        const permCheck = canActOnApprovalStep({
-          actorTier: user.hierarchy.tier,
-          actorEmployeeId: user.employeeId,
-          actorDepartmentId: user.departmentId,
-          requesterEmployeeId: existing.employee_id,
-          requesterDepartmentId: existing.employee.department_id,
-          expectedStepTier: expectedTier
-        });
-        const hasHrManage = hasEffectivePagePermission(
-          user.permissions,
-          user.revokedPermissions,
-          user.hierarchy.tier,
-          "hr",
-          "manage"
-        );
-        if (!permCheck.allowed && !hasHrManage) {
-          throw new AppError(permCheck.reason ?? "Insufficient hierarchy level to approve leave", 403);
+        if (existing.approval_request_id && mongoose.connection.readyState === 1) {
+          const approvalDoc = await ApprovalRequestModel.findOne({
+            request_id: existing.approval_request_id,
+            hospital_id: user.hospitalId
+          });
+          if (approvalDoc && approvalDoc.approval_chain.length > 0) {
+            const activeStep =
+              approvalDoc.approval_chain.find((s) => s.step === approvalDoc.current_step) ??
+              approvalDoc.approval_chain[0];
+            const stepCheck = verifyActorForDynamicStep({
+              actorTier: user.hierarchy.tier,
+              actorEmployeeId: user.employeeId,
+              actorDepartmentId: user.departmentId,
+              requesterEmployeeId: existing.employee_id,
+              requesterDepartmentId: existing.employee.department_id,
+              step: activeStep
+            });
+            allowed = stepCheck.allowed;
+            isAltApprover = stepCheck.isAlternativeApprover;
+
+            if (allowed) {
+              const now = new Date();
+              const updatedChain = approvalDoc.approval_chain.map((s) =>
+                s.step === activeStep.step
+                  ? {
+                      ...s,
+                      status:
+                        status === "Rejected"
+                          ? ("Rejected" as const)
+                          : activeStep.action_label === "Recommend"
+                            ? ("Recommended" as const)
+                            : ("Approved" as const),
+                      acted_by_id: user.employeeId,
+                      acted_by_name: isAltApprover ? `${user.fullName} (Alt. Approver)` : user.fullName,
+                      acted_at: now
+                    }
+                  : s
+              );
+              const hasMoreSteps =
+                status === "Approved" && approvalDoc.current_step < updatedChain.length;
+              approvalDoc.approval_chain = updatedChain;
+              if (hasMoreSteps) {
+                approvalDoc.current_step += 1;
+                approvalDoc.status = "Recommended";
+                const nextStepObj = updatedChain.find((s) => s.step === approvalDoc.current_step);
+                approvalDoc.next_approver_id = nextStepObj?.expected_approver_id ?? null;
+                approvalDoc.next_approver_name = nextStepObj?.expected_approver_name ?? null;
+              } else {
+                approvalDoc.status = status === "Rejected" ? "Rejected" : "Approved";
+                approvalDoc.next_approver_id = null;
+                approvalDoc.next_approver_name = null;
+              }
+              await approvalDoc.save();
+
+              if (hasMoreSteps) {
+                const intermediate = await tx.leaveRequest.update({
+                  where: { id },
+                  data: {
+                    status: "Pending",
+                    next_approver_id: approvalDoc.next_approver_id ?? null
+                  }
+                });
+                await queueOutboxEvent(tx, {
+                  actor: user,
+                  entityType: "leave_requests",
+                  entityId: id,
+                  action: "RECOMMEND",
+                  changedFields: ["next_approver_id"],
+                  newValues: { recommended_by: user.fullName, next_approver: approvalDoc.next_approver_name },
+                  requestId: req.requestId
+                });
+                return intermediate;
+              }
+            }
+          }
+        }
+
+        if (!allowed) {
+          const dynamicChain = await resolveDynamicApprovalChain({
+            hospitalId: user.hospitalId,
+            requesterEmployeeId: existing.employee_id,
+            requestType: "LEAVE_REQUEST"
+          });
+          const firstStep = dynamicChain[0];
+          const stepCheck = firstStep
+            ? verifyActorForDynamicStep({
+                actorTier: user.hierarchy.tier,
+                actorEmployeeId: user.employeeId,
+                actorDepartmentId: user.departmentId,
+                requesterEmployeeId: existing.employee_id,
+                requesterDepartmentId: existing.employee.department_id,
+                step: firstStep
+              })
+            : { allowed: false, isAlternativeApprover: false, reason: "No authorized approver available" };
+
+          const hasHrManage = hasEffectivePagePermission(
+            user.permissions,
+            user.revokedPermissions,
+            user.hierarchy.tier,
+            "hr",
+            "manage"
+          );
+          if (!stepCheck.allowed && !hasHrManage) {
+            throw new AppError(stepCheck.reason ?? "Insufficient hierarchy level to approve leave", 403);
+          }
         }
       }
 
       const saved = await tx.leaveRequest.update({
         where: { id },
-        data: { status, approved_by: user.employeeId, approved_at: new Date() }
+        data: { status, approved_by: user.employeeId, next_approver_id: null, approved_at: new Date() }
       });
 
       await queueOutboxEvent(tx, {
@@ -1171,11 +1557,40 @@ router.patch(
 );
 
 router.get(
+  "/my-salary-slips",
+  asyncHandler(async (req, res) => {
+    const user = req.user!;
+    const items = await prisma.payrollItem.findMany({
+      relationLoadStrategy: "join",
+      where: {
+        hospital_id: user.hospitalId,
+        employee_id: user.employeeId
+      },
+      include: {
+        payroll_run: true,
+        employee: {
+          include: {
+            department: true,
+            hospital: { select: { name: true, code: true } }
+          }
+        }
+      },
+      orderBy: [
+        { payroll_run: { payroll_year: "desc" } },
+        { payroll_run: { payroll_month: "desc" } }
+      ]
+    });
+    res.json({ items });
+  })
+);
+
+router.get(
   "/payroll",
   requirePermission("hr", "view"),
   asyncHandler(async (req, res) => {
     const scopedType = getScopedEmployeeType(req.user!);
     const runs = await prisma.payrollRun.findMany({
+      where: { hospital_id: req.user!.hospitalId },
       include: {
         processor: true,
         payroll_items: {
@@ -1200,13 +1615,61 @@ router.post(
 
     const run = await prisma.$transaction(async (tx) => {
       const existing = await tx.payrollRun.findUnique({
-        where: { payroll_month_payroll_year: { payroll_month, payroll_year } }
+        where: {
+          hospital_id_payroll_month_payroll_year: {
+            hospital_id: user.hospitalId,
+            payroll_month,
+            payroll_year
+          }
+        },
+        include: { payroll_items: { select: { employee_id: true } } }
       });
-      if (existing) throw new AppError("Payroll run already exists for this month/year", 409);
 
-      const activeStaff = await tx.employee.findMany({ where: { status: "Active" } });
+      const activeStaff = await tx.employee.findMany({
+        where: { hospital_id: user.hospitalId, status: "Active" }
+      });
+
+      if (existing) {
+        const existingEmpIds = new Set(existing.payroll_items.map((i) => i.employee_id));
+        const missingStaff = activeStaff.filter((emp) => !existingEmpIds.has(emp.id));
+        if (missingStaff.length === 0) {
+          throw new AppError("Payroll run already exists for this month/year", 409);
+        }
+        await tx.payrollItem.createMany({
+          data: missingStaff.map((emp) => {
+            const basic = Number(emp.basic_salary);
+            const allowances = Number((basic * 0.05).toFixed(2));
+            const tax = basic > 30000 ? Number((basic * 0.05).toFixed(2)) : 0;
+            const net = Number((basic + allowances - tax).toFixed(2));
+            return {
+              hospital_id: user.hospitalId,
+              payroll_run_id: existing.id,
+              employee_id: emp.id,
+              basic_salary: basic,
+              allowances,
+              overtime_pay: 0,
+              deductions: 0,
+              tax_deduction: tax,
+              net_salary: net,
+              payment_status: "Pending"
+            };
+          })
+        });
+        await queueOutboxEvent(tx, {
+          actor: user,
+          entityType: "payroll_runs",
+          entityId: existing.id,
+          action: "UPDATE",
+          changedFields: ["payroll_items"],
+          newValues: { payroll_month, payroll_year, added_staff_count: missingStaff.length },
+          requestId: req.requestId
+        });
+        return existing;
+      }
+
       const createdRun = await tx.payrollRun.create({
         data: {
+          hospital_id: user.hospitalId,
           payroll_month,
           payroll_year,
           status: "Processed",
@@ -1223,6 +1686,7 @@ router.post(
             const tax = basic > 30000 ? Number((basic * 0.05).toFixed(2)) : 0;
             const net = Number((basic + allowances - tax).toFixed(2));
             return {
+              hospital_id: user.hospitalId,
               payroll_run_id: createdRun.id,
               employee_id: emp.id,
               basic_salary: basic,
@@ -1260,8 +1724,11 @@ router.patch(
   requirePermission("hr", "payroll"),
   asyncHandler(async (req, res) => {
     const id = req.params.id;
-    const item = await prisma.payrollItem.findUnique({ where: { id } });
-    if (!item) throw new AppError("Payroll item not found", 404);
+    const item = assertSameHospital(
+      await prisma.payrollItem.findUnique({ where: { id } }),
+      req.user!.hospitalId,
+      "Payroll item"
+    );
     const updated = await prisma.payrollItem.update({
       where: { id },
       data: { payment_status: "Paid", paid_at: new Date() }
@@ -1277,8 +1744,12 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.employee.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Staff member not found", 404);
+      const existing = assertSameHospital(
+        await tx.employee.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Staff member"
+      );
+      assertScopedStaffAccess(user, existing.employee_type, existing.department_id);
       const saved = await tx.employee.update({
         where: { id },
         data: { status: "Resigned", updated_by: user.employeeId }
@@ -1308,8 +1779,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     await prisma.$transaction(async (tx) => {
-      const existing = await tx.leaveRequest.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Leave request not found", 404);
+      const existing = assertSameHospital(
+        await tx.leaveRequest.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Leave request"
+      );
       await tx.leaveRequest.delete({ where: { id } });
       await queueOutboxEvent(tx, {
         actor: user,
@@ -1330,6 +1804,11 @@ router.delete(
   "/shifts/:id",
   requirePermission("hr", "manage"),
   asyncHandler(async (req, res) => {
+    assertSameHospital(
+      await prisma.shiftSchedule.findUnique({ where: { id: req.params.id } }),
+      req.user!.hospitalId,
+      "Shift schedule"
+    );
     await prisma.shiftSchedule.delete({ where: { id: req.params.id } });
     res.json({ ok: true });
   })

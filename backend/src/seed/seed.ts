@@ -23,6 +23,13 @@ async function seed() {
 
   console.log("Seeding Hospital ERP PostgreSQL & MongoDB...");
 
+  const hospital =
+    (await prisma.hospital.findUnique({ where: { code: "HOSP-001" } })) ??
+    (await prisma.hospital.create({
+      data: { code: "HOSP-001", name: "PhysioCare Hospital", is_active: true }
+    }));
+  const hospitalId = hospital.id;
+
   // 1. Departments
   const deptDefs = [
     { code: "PHYSIO", name: "Physiotherapy & Rehab", is_clinical: true },
@@ -36,10 +43,14 @@ async function seed() {
     { code: "SEC", name: "Security & Facility", is_clinical: false }
   ];
   for (const d of deptDefs) {
-    await prisma.department.upsert({ where: { code: d.code }, update: {}, create: d });
+    await prisma.department.upsert({
+      where: { hospital_id_code: { hospital_id: hospitalId, code: d.code } },
+      update: {},
+      create: { ...d, hospital_id: hospitalId }
+    });
   }
   const depts = Object.fromEntries(
-    (await prisma.department.findMany()).map((d) => [d.code, d])
+    (await prisma.department.findMany({ where: { hospital_id: hospitalId } })).map((d) => [d.code, d])
   );
 
   // 2. Merged Roles (including organizational hierarchy roles)
@@ -121,13 +132,18 @@ async function seed() {
     }
   ];
   for (const r of roleDefs) {
-    await prisma.role.upsert({
-      where: { code: r.code },
-      update: {},
-      create: { ...r, is_system_role: true }
+    const existingRole = await prisma.role.findFirst({
+      where: { hospital_id: null, code: r.code }
     });
+    if (!existingRole) {
+      await prisma.role.create({
+        data: { ...r, hospital_id: null, is_system_role: true }
+      });
+    }
   }
-  const roles = Object.fromEntries((await prisma.role.findMany()).map((r) => [r.code, r]));
+  const roles = Object.fromEntries(
+    (await prisma.role.findMany({ where: { hospital_id: null } })).map((r) => [r.code, r])
+  );
 
   // 3. Shifts, Leave Types, Chart of Accounts
   const shiftDefs = [
@@ -138,9 +154,10 @@ async function seed() {
   ];
   for (const s of shiftDefs) {
     await prisma.shift.upsert({
-      where: { code: s.code },
+      where: { hospital_id_code: { hospital_id: hospitalId, code: s.code } },
       update: {},
       create: {
+        hospital_id: hospitalId,
         code: s.code,
         name: s.name,
         start_time: new Date(`1970-01-01T${s.start}:00.000Z`),
@@ -149,7 +166,9 @@ async function seed() {
       }
     });
   }
-  const shifts = Object.fromEntries((await prisma.shift.findMany()).map((s) => [s.code, s]));
+  const shifts = Object.fromEntries(
+    (await prisma.shift.findMany({ where: { hospital_id: hospitalId } })).map((s) => [s.code, s])
+  );
 
   const leaveTypeDefs = [
     { code: "CL", name: "Casual Leave", max_days_per_year: 12, is_paid: true },
@@ -158,9 +177,15 @@ async function seed() {
     { code: "LWP", name: "Leave Without Pay", max_days_per_year: 30, is_paid: false }
   ];
   for (const lt of leaveTypeDefs) {
-    await prisma.leaveType.upsert({ where: { code: lt.code }, update: {}, create: lt });
+    await prisma.leaveType.upsert({
+      where: { hospital_id_code: { hospital_id: hospitalId, code: lt.code } },
+      update: {},
+      create: { ...lt, hospital_id: hospitalId }
+    });
   }
-  const leaveTypes = Object.fromEntries((await prisma.leaveType.findMany()).map((l) => [l.code, l]));
+  const leaveTypes = Object.fromEntries(
+    (await prisma.leaveType.findMany({ where: { hospital_id: hospitalId } })).map((l) => [l.code, l])
+  );
 
   const accountDefs = [
     { account_code: "1000", account_name: "Cash in Hand", account_type: "Asset" },
@@ -174,13 +199,13 @@ async function seed() {
   ];
   for (const a of accountDefs) {
     await prisma.financialAccount.upsert({
-      where: { account_code: a.account_code },
+      where: { hospital_id_account_code: { hospital_id: hospitalId, account_code: a.account_code } },
       update: {},
-      create: a
+      create: { ...a, hospital_id: hospitalId }
     });
   }
   const accounts = Object.fromEntries(
-    (await prisma.financialAccount.findMany()).map((a) => [a.account_code, a])
+    (await prisma.financialAccount.findMany({ where: { hospital_id: hospitalId } })).map((a) => [a.account_code, a])
   );
 
   // 4. Unified Employees + User Accounts (default demo password: Clinic@2026)
@@ -203,9 +228,10 @@ async function seed() {
 
   for (const s of staffDefs) {
     const emp = await prisma.employee.upsert({
-      where: { employee_code: s.code },
+      where: { hospital_id_employee_code: { hospital_id: hospitalId, employee_code: s.code } },
       update: {},
       create: {
+        hospital_id: hospitalId,
         employee_code: s.code,
         department_id: depts[s.dept].id,
         employee_type: s.type,
@@ -225,6 +251,7 @@ async function seed() {
       where: { username: s.username },
       update: {},
       create: {
+        hospital_id: hospitalId,
         employee_id: emp.id,
         role_id: roles[s.role].id,
         username: s.username,
@@ -240,9 +267,10 @@ async function seed() {
 
   // 5. Doctors & Schedules
   const docArun = await prisma.doctor.upsert({
-    where: { registration_number: "IAP-PT-44210" },
+    where: { hospital_id_registration_number: { hospital_id: hospitalId, registration_number: "IAP-PT-44210" } },
     update: {},
     create: {
+      hospital_id: hospitalId,
       employee_id: empMap["EMP-01002"].id,
       department_id: depts.PHYSIO.id,
       registration_number: "IAP-PT-44210",
@@ -256,9 +284,10 @@ async function seed() {
     }
   });
   const docMeera = await prisma.doctor.upsert({
-    where: { registration_number: "MCI-OR-88921" },
+    where: { hospital_id_registration_number: { hospital_id: hospitalId, registration_number: "MCI-OR-88921" } },
     update: {},
     create: {
+      hospital_id: hospitalId,
       employee_id: empMap["EMP-01003"].id,
       department_id: depts.ORTHO.id,
       registration_number: "MCI-OR-88921",
@@ -275,17 +304,18 @@ async function seed() {
   if ((await prisma.doctorSchedule.count()) === 0) {
     await prisma.doctorSchedule.createMany({
       data: [
-        { doctor_id: docArun.id, day_of_week: 1, start_time: new Date("1970-01-01T09:00:00Z"), end_time: new Date("1970-01-01T14:00:00Z"), slot_duration_minutes: 30, consultation_room: "PT-01" },
-        { doctor_id: docMeera.id, day_of_week: 1, start_time: new Date("1970-01-01T10:00:00Z"), end_time: new Date("1970-01-01T14:00:00Z"), slot_duration_minutes: 20, consultation_room: "OPD-02" }
+        { hospital_id: hospitalId, doctor_id: docArun.id, day_of_week: 1, start_time: new Date("1970-01-01T09:00:00Z"), end_time: new Date("1970-01-01T14:00:00Z"), slot_duration_minutes: 30, consultation_room: "PT-01" },
+        { hospital_id: hospitalId, doctor_id: docMeera.id, day_of_week: 1, start_time: new Date("1970-01-01T10:00:00Z"), end_time: new Date("1970-01-01T14:00:00Z"), slot_duration_minutes: 20, consultation_room: "OPD-02" }
       ]
     });
   }
 
   // 6. Patients
   const patRamesh = await prisma.patient.upsert({
-    where: { uhid: "UHID-2026-100001" },
+    where: { hospital_id_uhid: { hospital_id: hospitalId, uhid: "UHID-2026-100001" } },
     update: {},
     create: {
+      hospital_id: hospitalId,
       uhid: "UHID-2026-100001",
       first_name: "Ramesh",
       last_name: "Sharma",
@@ -299,9 +329,10 @@ async function seed() {
     }
   });
   const patLakshmi = await prisma.patient.upsert({
-    where: { uhid: "UHID-2026-100002" },
+    where: { hospital_id_uhid: { hospital_id: hospitalId, uhid: "UHID-2026-100002" } },
     update: {},
     create: {
+      hospital_id: hospitalId,
       uhid: "UHID-2026-100002",
       first_name: "Lakshmi",
       last_name: "Devi",
@@ -315,9 +346,10 @@ async function seed() {
     }
   });
   const patKarthik = await prisma.patient.upsert({
-    where: { uhid: "UHID-2026-100003" },
+    where: { hospital_id_uhid: { hospital_id: hospitalId, uhid: "UHID-2026-100003" } },
     update: {},
     create: {
+      hospital_id: hospitalId,
       uhid: "UHID-2026-100003",
       first_name: "Karthik",
       last_name: "Raj",
@@ -332,41 +364,41 @@ async function seed() {
 
   // 7. Wards, Rooms, Beds
   const wardGen = await prisma.ward.upsert({
-    where: { code: "REHAB-G" },
+    where: { hospital_id_code: { hospital_id: hospitalId, code: "REHAB-G" } },
     update: {},
-    create: { code: "REHAB-G", name: "Rehab General Ward", department_id: depts.NURS.id, ward_type: "General", floor_number: "1st Floor" }
+    create: { hospital_id: hospitalId, code: "REHAB-G", name: "Rehab General Ward", department_id: depts.NURS.id, ward_type: "General", floor_number: "1st Floor" }
   });
   const wardPvt = await prisma.ward.upsert({
-    where: { code: "PVT-1" },
+    where: { hospital_id_code: { hospital_id: hospitalId, code: "PVT-1" } },
     update: {},
-    create: { code: "PVT-1", name: "Private Recovery Wing", department_id: depts.ORTHO.id, ward_type: "Private", floor_number: "2nd Floor" }
+    create: { hospital_id: hospitalId, code: "PVT-1", name: "Private Recovery Wing", department_id: depts.ORTHO.id, ward_type: "Private", floor_number: "2nd Floor" }
   });
 
   const room101 = await prisma.room.upsert({
     where: { ward_id_room_number: { ward_id: wardGen.id, room_number: "101" } },
     update: {},
-    create: { ward_id: wardGen.id, room_number: "101", room_type: "Shared", daily_charge: 1200 }
+    create: { hospital_id: hospitalId, ward_id: wardGen.id, room_number: "101", room_type: "Shared", daily_charge: 1200 }
   });
   const room201 = await prisma.room.upsert({
     where: { ward_id_room_number: { ward_id: wardPvt.id, room_number: "201" } },
     update: {},
-    create: { ward_id: wardPvt.id, room_number: "201", room_type: "Single", daily_charge: 2800 }
+    create: { hospital_id: hospitalId, ward_id: wardPvt.id, room_number: "201", room_type: "Single", daily_charge: 2800 }
   });
 
   const bed1 = await prisma.bed.upsert({
     where: { room_id_bed_number: { room_id: room101.id, bed_number: "101-A" } },
     update: {},
-    create: { room_id: room101.id, bed_number: "101-A", status: "Occupied" }
+    create: { hospital_id: hospitalId, room_id: room101.id, bed_number: "101-A", status: "Occupied" }
   });
   await prisma.bed.upsert({
     where: { room_id_bed_number: { room_id: room101.id, bed_number: "101-B" } },
     update: {},
-    create: { room_id: room101.id, bed_number: "101-B", status: "Available" }
+    create: { hospital_id: hospitalId, room_id: room101.id, bed_number: "101-B", status: "Available" }
   });
   await prisma.bed.upsert({
     where: { room_id_bed_number: { room_id: room201.id, bed_number: "201-A" } },
     update: {},
-    create: { room_id: room201.id, bed_number: "201-A", status: "Available" }
+    create: { hospital_id: hospitalId, room_id: room201.id, bed_number: "201-A", status: "Available" }
   });
 
   // 7b. Physiotherapy Treatments Catalog
@@ -377,13 +409,18 @@ async function seed() {
     { code: "TRT-004", name: "Frozen Shoulder Mobilization", category: "Joint Rehab", default_sessions: 8, session_gap_days: 3, skip_sundays: true, default_package_fee: 4000, per_session_fee: 550 }
   ];
   for (const t of treatmentDefs) {
-    await prisma.physioTreatment.upsert({ where: { code: t.code }, update: {}, create: t });
+    await prisma.physioTreatment.upsert({
+      where: { hospital_id_code: { hospital_id: hospitalId, code: t.code } },
+      update: {},
+      create: { ...t, hospital_id: hospitalId }
+    });
   }
 
   // 8. Sample Operational Records (if empty)
   if ((await prisma.physioTreatmentPlan.count()) === 0) {
     const inv1 = await prisma.invoice.create({
       data: {
+        hospital_id: hospitalId,
         invoice_number: "INV-100001",
         patient_id: patRamesh.id,
         billing_type: "Physiotherapy-Package",
@@ -399,6 +436,7 @@ async function seed() {
 
     const plan1 = await prisma.physioTreatmentPlan.create({
       data: {
+        hospital_id: hospitalId,
         plan_number: "PHY-100001",
         patient_id: patRamesh.id,
         doctor_id: docArun.id,
@@ -418,6 +456,7 @@ async function seed() {
     for (let i = 1; i <= 10; i++) {
       await prisma.physioSession.create({
         data: {
+          hospital_id: hospitalId,
           treatment_id: plan1.id,
           patient_id: patRamesh.id,
           doctor_id: docArun.id,
@@ -434,6 +473,7 @@ async function seed() {
 
     await prisma.payment.create({
       data: {
+        hospital_id: hospitalId,
         payment_number: "PAY-100001",
         invoice_id: inv1.id,
         patient_id: patRamesh.id,
@@ -447,6 +487,7 @@ async function seed() {
 
     await prisma.financialTransaction.create({
       data: {
+        hospital_id: hospitalId,
         transaction_number: "TX-2026-0001",
         transaction_type: "Income",
         account_id: accounts["4040"].id,
@@ -476,6 +517,7 @@ async function seed() {
   if ((await prisma.appointment.count()) === 0) {
     const apt1 = await prisma.appointment.create({
       data: {
+        hospital_id: hospitalId,
         appointment_number: "APT-100001",
         patient_id: patKarthik.id,
         doctor_id: docMeera.id,
@@ -492,6 +534,7 @@ async function seed() {
 
     const opd1 = await prisma.opdVisit.create({
       data: {
+        hospital_id: hospitalId,
         opd_number: "OPD-100001",
         patient_id: patKarthik.id,
         appointment_id: apt1.id,
@@ -504,6 +547,7 @@ async function seed() {
 
     await prisma.patientVitals.create({
       data: {
+        hospital_id: hospitalId,
         patient_id: patKarthik.id,
         opd_visit_id: opd1.id,
         temperature_c: 36.8,
@@ -519,6 +563,7 @@ async function seed() {
   if ((await prisma.ipdAdmission.count()) === 0) {
     const adm1 = await prisma.ipdAdmission.create({
       data: {
+        hospital_id: hospitalId,
         ipd_number: "IPD-100001",
         patient_id: patLakshmi.id,
         admitting_doctor_id: docMeera.id,
@@ -533,6 +578,7 @@ async function seed() {
 
     await prisma.bedAllocation.create({
       data: {
+        hospital_id: hospitalId,
         ipd_admission_id: adm1.id,
         bed_id: bed1.id,
         daily_rate: 1200,
@@ -579,6 +625,7 @@ async function seed() {
   if ((await prisma.leaveRequest.count()) === 0) {
     await prisma.leaveRequest.create({
       data: {
+        hospital_id: hospitalId,
         employee_id: empMap["EMP-01005"].id,
         leave_type_id: leaveTypes.CL.id,
         start_date: new Date("2026-12-18"),
@@ -589,6 +636,7 @@ async function seed() {
     });
     await prisma.shiftSchedule.create({
       data: {
+        hospital_id: hospitalId,
         employee_id: empMap["EMP-01004"].id,
         shift_id: shifts.MORN.id,
         department_id: depts.NURS.id,

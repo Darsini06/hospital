@@ -6,6 +6,7 @@ import { validateBody } from "../middleware/validate.middleware";
 import { attachLastActivity, flushOutboxBatch, queueOutboxEvent } from "../services/audit.service";
 import { generateNextCode } from "../utils/codes";
 import { AppError, asyncHandler } from "../utils/errors";
+import { assertSameHospital } from "../utils/tenant";
 
 const router = Router();
 
@@ -68,6 +69,7 @@ router.get(
     const now = new Date();
     const doctors = await prisma.doctor.findMany({
       relationLoadStrategy: "join",
+      where: { hospital_id: req.user!.hospitalId },
       include: {
         employee: true,
         department: true,
@@ -106,11 +108,12 @@ router.get(
 router.get(
   "/meta",
   requirePermission("doctors", "view"),
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const hospitalId = req.user!.hospitalId;
     const [departments, candidates] = await Promise.all([
-      prisma.department.findMany({ where: { is_active: true }, orderBy: { name: "asc" } }),
+      prisma.department.findMany({ where: { hospital_id: hospitalId, is_active: true }, orderBy: { name: "asc" } }),
       prisma.employee.findMany({
-        where: { status: "Active", doctor_profile: null },
+        where: { hospital_id: hospitalId, status: "Active", doctor_profile: null },
         orderBy: { first_name: "asc" }
       })
     ]);
@@ -126,11 +129,24 @@ router.post(
     const body = req.body as z.infer<typeof createDoctorSchema>;
     const user = req.user!;
     const doctor = await prisma.$transaction(async (tx) => {
+      assertSameHospital(
+        await tx.department.findUnique({ where: { id: body.department_id } }),
+        user.hospitalId,
+        "Department"
+      );
+
       let employeeId = body.employee_id;
-      if (!employeeId) {
-        const empCode = await generateNextCode(tx, "employees", "employee_code", "EMP", 5, 1001);
+      if (employeeId) {
+        assertSameHospital(
+          await tx.employee.findUnique({ where: { id: employeeId } }),
+          user.hospitalId,
+          "Employee"
+        );
+      } else {
+        const empCode = await generateNextCode(tx, "employees", "employee_code", "EMP", 5, 1001, user.hospitalId);
         const emp = await tx.employee.create({
           data: {
+            hospital_id: user.hospitalId,
             employee_code: empCode,
             department_id: body.department_id,
             employee_type: "Doctor",
@@ -151,6 +167,7 @@ router.post(
 
       const created = await tx.doctor.create({
         data: {
+          hospital_id: user.hospitalId,
           employee_id: employeeId,
           department_id: body.department_id,
           registration_number: body.registration_number,
@@ -187,8 +204,11 @@ router.patch(
   asyncHandler(async (req, res) => {
     const id = req.params.id;
     const updated = await prisma.$transaction(async (tx) => {
-      const doc = await tx.doctor.findUnique({ where: { id } });
-      if (!doc) throw new AppError("Doctor not found", 404);
+      const doc = assertSameHospital(
+        await tx.doctor.findUnique({ where: { id } }),
+        req.user!.hospitalId,
+        "Doctor"
+      );
       const next = !doc.is_available_for_booking;
       const saved = await tx.doctor.update({
         where: { id },
@@ -219,8 +239,18 @@ router.put(
     const id = req.params.id;
     const body = req.body as z.infer<typeof updateDoctorSchema>;
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.doctor.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Doctor not found", 404);
+      const existing = assertSameHospital(
+        await tx.doctor.findUnique({ where: { id } }),
+        req.user!.hospitalId,
+        "Doctor"
+      );
+      if (body.department_id) {
+        assertSameHospital(
+          await tx.department.findUnique({ where: { id: body.department_id } }),
+          req.user!.hospitalId,
+          "Department"
+        );
+      }
       const saved = await tx.doctor.update({
         where: { id },
         data: {
@@ -255,13 +285,16 @@ router.put(
 router.get(
   "/schedules",
   requirePermission("doctors", "view"),
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const hospitalId = req.user!.hospitalId;
     const [schedules, leaves] = await Promise.all([
       prisma.doctorSchedule.findMany({
+        where: { hospital_id: hospitalId },
         include: { doctor: { include: { employee: true, department: true } } },
         orderBy: [{ doctor_id: "asc" }, { day_of_week: "asc" }]
       }),
       prisma.doctorLeave.findMany({
+        where: { hospital_id: hospitalId },
         include: { doctor: { include: { employee: true } } },
         orderBy: { unavailable_from: "desc" }
       })
@@ -276,12 +309,19 @@ router.post(
   validateBody(scheduleSchema),
   asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof scheduleSchema>;
+    const hospitalId = req.user!.hospitalId;
+    assertSameHospital(
+      await prisma.doctor.findUnique({ where: { id: body.doctor_id } }),
+      hospitalId,
+      "Doctor"
+    );
     const start = timeStringToDate(body.start_time);
     const end = timeStringToDate(body.end_time);
     if (end <= start) throw new AppError("End time must be after start time", 400);
 
     const schedule = await prisma.doctorSchedule.create({
       data: {
+        hospital_id: hospitalId,
         doctor_id: body.doctor_id,
         day_of_week: body.day_of_week,
         start_time: start,
@@ -300,12 +340,19 @@ router.post(
   validateBody(leaveSchema),
   asyncHandler(async (req, res) => {
     const body = req.body as z.infer<typeof leaveSchema>;
+    const hospitalId = req.user!.hospitalId;
+    assertSameHospital(
+      await prisma.doctor.findUnique({ where: { id: body.doctor_id } }),
+      hospitalId,
+      "Doctor"
+    );
     const from = new Date(body.unavailable_from);
     const to = new Date(body.unavailable_to);
     if (to <= from) throw new AppError("unavailable_to must be after unavailable_from", 400);
 
     const leave = await prisma.doctorLeave.create({
       data: {
+        hospital_id: hospitalId,
         doctor_id: body.doctor_id,
         unavailable_from: from,
         unavailable_to: to
@@ -319,6 +366,11 @@ router.delete(
   "/schedules/:id",
   requirePermission("doctors", "manage"),
   asyncHandler(async (req, res) => {
+    assertSameHospital(
+      await prisma.doctorSchedule.findUnique({ where: { id: req.params.id } }),
+      req.user!.hospitalId,
+      "Doctor schedule"
+    );
     await prisma.doctorSchedule.delete({ where: { id: req.params.id } });
     res.json({ ok: true });
   })
@@ -328,6 +380,11 @@ router.delete(
   "/leaves/:id",
   requirePermission("doctors", "manage"),
   asyncHandler(async (req, res) => {
+    assertSameHospital(
+      await prisma.doctorLeave.findUnique({ where: { id: req.params.id } }),
+      req.user!.hospitalId,
+      "Doctor leave"
+    );
     await prisma.doctorLeave.delete({ where: { id: req.params.id } });
     res.json({ ok: true });
   })
@@ -340,8 +397,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const doc = await tx.doctor.findUnique({ where: { id } });
-      if (!doc) throw new AppError("Doctor not found", 404);
+      const doc = assertSameHospital(
+        await tx.doctor.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Doctor"
+      );
       const saved = await tx.doctor.update({
         where: { id },
         data: { is_available_for_booking: false }

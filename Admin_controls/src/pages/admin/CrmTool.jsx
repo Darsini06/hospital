@@ -359,7 +359,40 @@ export default function CrmTool() {
       timeSlot: CONSULTATION_SLOT_OPTIONS[0],
       condition: lead.condition || '',
       notes: lead.notes || '',
+      treatmentHistoryPhotos: [],
     });
+  };
+
+  const handleConsultationPhotosChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    try {
+      const added = await Promise.all(
+        files.map(
+          (file, idx) =>
+            new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                resolve({
+                  id: `lead-photo-${Date.now()}-${idx}`,
+                  photo: String(reader.result || ''),
+                  name: file.name,
+                  uploadedAt: new Date().toISOString(),
+                });
+              reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+              reader.readAsDataURL(file);
+            })
+        )
+      );
+      setConsultationForm((p) => ({
+        ...p,
+        treatmentHistoryPhotos: [...(p.treatmentHistoryPhotos || []), ...added],
+      }));
+    } catch {
+      // ignore read failure
+    } finally {
+      e.target.value = '';
+    }
   };
 
   // Instant RNR status update: no reason prompt, auto-schedules follow-up in 2 hours
@@ -2751,6 +2784,79 @@ export default function CrmTool() {
                           setConsultationForm((p) => ({ ...p, notes: e.target.value }))
                         }
                       />
+                    </div>
+
+                    <div className="admin-field-group admin-form-grid-full">
+                      <label className="admin-field-label">
+                        Treatment History Photos (Optional — Multiple Allowed)
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="admin-field-input"
+                        onChange={handleConsultationPhotosChange}
+                      />
+                      {(consultationForm.treatmentHistoryPhotos?.length || 0) > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
+                          {consultationForm.treatmentHistoryPhotos.map((img, idx) => (
+                            <div
+                              key={img.id || idx}
+                              style={{
+                                position: 'relative',
+                                border: '1px solid #cbd5e1',
+                                borderRadius: '6px',
+                                padding: '4px',
+                                width: '92px',
+                                background: '#fff',
+                              }}
+                            >
+                              <img
+                                src={img.photo}
+                                alt={img.name || 'Treatment Photo'}
+                                style={{ width: '100%', height: '58px', objectFit: 'cover', borderRadius: '4px' }}
+                              />
+                              <div
+                                style={{
+                                  fontSize: '0.68rem',
+                                  marginTop: '2px',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {img.name || 'Photo'}
+                              </div>
+                              <button
+                                type="button"
+                                title="Remove photo"
+                                onClick={() =>
+                                  setConsultationForm((p) => ({
+                                    ...p,
+                                    treatmentHistoryPhotos: (p.treatmentHistoryPhotos || []).filter((_, i) => i !== idx),
+                                  }))
+                                }
+                                style={{
+                                  position: 'absolute',
+                                  top: '2px',
+                                  right: '2px',
+                                  width: '18px',
+                                  height: '18px',
+                                  borderRadius: '50%',
+                                  border: 'none',
+                                  background: 'rgba(0,0,0,0.65)',
+                                  color: '#fff',
+                                  cursor: 'pointer',
+                                  fontSize: '11px',
+                                  lineHeight: '18px',
+                                }}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

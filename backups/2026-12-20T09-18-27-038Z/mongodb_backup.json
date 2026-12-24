@@ -1,0 +1,3298 @@
+{
+  "system_event_logs": [
+    {
+      "_id": "6b1f7f78c65727bbe17587f1",
+      "event_id": "7851554a-87fd-4575-a349-6a7952a51a08",
+      "entity_type": "seed",
+      "entity_id": null,
+      "action": "INITIAL_SEED_COMPLETED",
+      "timestamp": "2026-12-14T05:32:40.954Z",
+      "request_id": null,
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b200db529131d28f7437445",
+      "event_id": "67f41403-e65b-418c-85cf-c67d49443588",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-14T15:39:33.746Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b200e5029131d28f743744a",
+      "event_id": "e4883ea3-bb8c-4eda-8bcd-e8255dd0fb44",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-14T15:42:08.385Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b200edf29131d28f743744f",
+      "event_id": "bae87590-e39a-4308-8a2d-95d238469955",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-14T15:44:31.427Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b200f9029131d28f7437458",
+      "event_id": "13aba927-ccf7-487b-ab00-09b4546342ec",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-14T15:47:28.265Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20103a29131d28f743745b",
+      "event_id": "85419cbd-0880-43a2-8c07-19b480b34973",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-14T15:50:18.946Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20105c29131d28f743746a",
+      "event_id": "58a2a951-e1cf-45cb-813e-3e104c8e81b3",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-14T15:50:52.407Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b201c612cad66d48bdbe7e9",
+      "event_id": "b9af6781-4bcf-4957-83a1-c91a2eb55f8a",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-14T16:42:09.944Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b201c642cad66d48bdbe7ec",
+      "event_id": "ebc83d9f-0969-4594-8b9b-ed20da7a8a84",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-14T16:42:12.964Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20d857a07d969770e589f6",
+      "event_id": "46847cd7-31a4-4fc5-9d4f-5c9a4e9a3f26",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:04:07.685Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20d925a07d969770e58a09",
+      "event_id": "0aecf064-e073-44a3-9aff-6229e543f4e1",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:07:33.566Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20d927a07d969770e58a11",
+      "event_id": "f37f8a7f-bbe8-4950-9429-4c2d48d1f4e9",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:07:35.967Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 2
+      }
+    },
+    {
+      "_id": "6b20d928a07d969770e58a14",
+      "event_id": "462c3722-b49a-4621-92b7-21d6e63bb6e4",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:07:36.617Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20d935a07d969770e58a20",
+      "event_id": "bcbba923-92d0-421a-aff0-9f11411bfa81",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:07:49.210Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20d935a07d969770e58a23",
+      "event_id": "2972aa64-195f-4e0a-990d-180e4d9e0a43",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:07:49.995Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20e11c33b08d27a0a33571",
+      "event_id": "9dfa1031-797b-4473-82ea-e870e3a4e493",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:41:32.278Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20e11e33b08d27a0a33575",
+      "event_id": "a30bac3a-78ae-48ba-9bac-d32abe529151",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:41:34.878Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20e1aa33b08d27a0a3357f",
+      "event_id": "c0ce5a77-b23b-49bb-93b2-82f8bd6bf3f6",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:43:54.662Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20e1ac33b08d27a0a33583",
+      "event_id": "7151888c-8e46-4816-a481-6daffb36879e",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:43:56.690Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20e1ad33b08d27a0a33587",
+      "event_id": "a90f8715-7cc2-48cc-864d-54a4976d42e3",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:43:57.963Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20e33433b08d27a0a3359d",
+      "event_id": "46ae638d-be69-49bf-a95a-b9c56f52da53",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T06:50:28.420Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20e7267811e1cb7c92e3a4",
+      "event_id": "35521fd0-6680-495c-9226-75194c2c0d44",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T07:07:18.071Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20f0cf328664d36e16457d",
+      "event_id": "72ef627f-031c-4f18-9689-f1dedb184f3c",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T07:48:31.098Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20f0d4328664d36e164580",
+      "event_id": "c7dc3589-1948-4403-8da0-4ea8566ff989",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T07:48:36.107Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b20f39e27fbdd9cdf9326d8",
+      "event_id": "4a01df53-e81d-4a44-97d2-9f83c96ca0aa",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-15T08:00:30.446Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b22b087e387bd204d7d32cd",
+      "event_id": "a917aac1-db52-47f0-8772-9722ce7b18bd",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-16T15:38:47.897Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b22b092e387bd204d7d32d0",
+      "event_id": "354b4d9a-6f5a-4075-ae2a-04d556cd1fe1",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-16T15:38:58.360Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b22b0ffe387bd204d7d32d7",
+      "event_id": "c5b9e515-43d9-4d23-bfa7-1e43b84837a8",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-16T15:40:47.377Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b22b421d2613806cc656c0f",
+      "event_id": "512841da-03e8-4faa-8b8b-0be54fb04f09",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-16T15:54:09.365Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b22b42bd2613806cc656c12",
+      "event_id": "f9173dd2-4d99-4e46-952a-00d5177716cb",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-16T15:54:19.711Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b22b736580308b0766d90a4",
+      "event_id": "c963c601-5d32-4a5f-8cdb-0eb1bec684a5",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-16T16:07:18.584Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b22bb191aeb15b0a9eb4c86",
+      "event_id": "640e79f9-ca84-470a-9a07-f56a9435350b",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-16T16:23:53.022Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b237369757c5554ded54593",
+      "event_id": "c870ab04-72a0-43e2-bf0d-6ca86dd8d80f",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-17T05:30:17.686Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b237908757c5554ded545c7",
+      "event_id": "1262c99a-41f5-4898-9e45-f26f319759dd",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-17T05:54:16.010Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b237951757c5554ded545d9",
+      "event_id": "0795ff2b-c7d8-4aef-8ec4-45a65fdba8f3",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-17T05:55:29.261Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b237998757c5554ded545e6",
+      "event_id": "c8af70e8-3b6c-4cc3-9ff0-676ed1cbdbcc",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-17T05:56:40.844Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b265e8781c48f6844abb627",
+      "event_id": "6a045cf2-a062-4711-a488-e69ddc9e9046",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-19T10:37:59.141Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b26601f81c48f6844abb65a",
+      "event_id": "c12b0e28-9b95-4d50-9d5b-a76a866fb227",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-19T10:44:47.027Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b26605e81c48f6844abb666",
+      "event_id": "b06c3b77-bbdc-42bc-8f65-71632eb5417b",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-19T10:45:50.028Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b266513248a83074dcbf177",
+      "event_id": "1392e08e-e125-4bfd-9087-ed29f4ccdd51",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-19T11:05:55.865Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    },
+    {
+      "_id": "6b27758ba8b6d316216bb2f4",
+      "event_id": "95e1ac2a-b49a-4652-9bf7-0c370dae3f65",
+      "entity_type": "audit_sync",
+      "entity_id": null,
+      "action": "AUDIT_BATCH_SYNCED",
+      "timestamp": "2026-12-20T06:28:27.445Z",
+      "request_id": null,
+      "additional_metadata": {
+        "synced_count": 1
+      }
+    }
+  ],
+  "user_activity_logs": [
+    {
+      "_id": "6b1f7f78c65727bbe17587ef",
+      "event_id": "9ff40de7-6d52-4bfc-b4de-eb77aab09d1a",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "SYSTEM_INITIALIZED",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T05:32:40.952Z",
+      "request_id": null,
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b1f7f9f369779f2d022d9df",
+      "event_id": "06dcbf40-2f69-46cc-88af-2756507e7aa8",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T05:33:19.023Z",
+      "request_id": "c94a3795-52f8-4755-9167-87c36634bf5e",
+      "additional_metadata": {
+        "ip": "127.0.0.1"
+      }
+    },
+    {
+      "_id": "6b1f80364199d6524fdd0d97",
+      "event_id": "517c252c-f330-4523-9712-2aec83d949f0",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T05:35:50.066Z",
+      "request_id": "9d745dd1-eee9-43f5-ad64-47663e3dbce5",
+      "additional_metadata": {
+        "ip": "127.0.0.1"
+      }
+    },
+    {
+      "_id": "6b1f809bf7dfe78dd96a2c75",
+      "event_id": "14bd2f82-7c83-4129-ad3d-66981e5c9644",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T05:37:31.488Z",
+      "request_id": "3952900a-2fa2-4d46-b7d2-853d3f80c46d",
+      "additional_metadata": {
+        "ip": "127.0.0.1"
+      }
+    },
+    {
+      "_id": "6b1f8210b1e527522524d270",
+      "event_id": "e2d513e5-23a9-436d-98fb-27f5ba9830b8",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T05:43:44.665Z",
+      "request_id": "ce5a74ac-587a-4f78-8569-d0193fdd911f",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b1fb3af495a406a33d89936",
+      "event_id": "2d639445-6e12-4d9f-90a1-6afd36716812",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T09:15:27.046Z",
+      "request_id": "5db5c999-5c7c-4be1-ad6f-bdf91a232606",
+      "additional_metadata": {
+        "ip": "127.0.0.1"
+      }
+    },
+    {
+      "_id": "6b1fb44413f963553ab24865",
+      "event_id": "52aa52b4-bdcd-437a-8d68-cab6cd227163",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T09:17:56.817Z",
+      "request_id": "0fa5862d-048d-44dc-9277-68027f2d7194",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b2013c6b93893893d516b99",
+      "event_id": "669623fe-5768-45f8-a97f-b90a71441f3a",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T16:05:26.354Z",
+      "request_id": "8ce0433c-e3ad-497b-aa0e-633940b2abaf",
+      "additional_metadata": {
+        "ip": "127.0.0.1"
+      }
+    },
+    {
+      "_id": "6b20176fc52c173f868fef25",
+      "event_id": "dd5f2d74-df5d-48a8-9f56-8577c865ac30",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T16:21:03.624Z",
+      "request_id": "7bf87a03-5275-4c2a-b712-f5b6d607b598",
+      "additional_metadata": {
+        "ip": "127.0.0.1"
+      }
+    },
+    {
+      "_id": "6b2017d6b7242677c23558a9",
+      "event_id": "d01a8b39-cdcb-4ec8-8851-e6d2fe472af2",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-14T16:22:46.207Z",
+      "request_id": "187c020a-e804-4206-847d-23bd4b608e6e",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b20cd6512c0bd55607eab12",
+      "event_id": "3469e15d-c7da-463d-893a-c7ce77ccab0b",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-15T05:17:25.758Z",
+      "request_id": "0d0f8f9f-7053-4f89-9961-2c9cd0f5bf82",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b228f3c5d90bea9fea6af09",
+      "event_id": "338e21f7-259e-4c5d-a46a-7523c4a9aa7d",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-16T13:16:44.900Z",
+      "request_id": "98627541-5eeb-4b88-afcd-b6e5671c7711",
+      "additional_metadata": {
+        "ip": "::ffff:127.0.0.1"
+      }
+    },
+    {
+      "_id": "6b22adfda77f4c9edc6a6270",
+      "event_id": "f7bfa799-e480-4a5f-bd73-f0156ecf2746",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-16T15:27:57.826Z",
+      "request_id": "a2a823b3-c97e-47ed-8fa5-c1c5ad1f059f",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b22b2cad2613806cc656bec",
+      "event_id": "4cb916ba-3a36-48eb-bf19-a7f32af46853",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGOUT",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-16T15:48:26.703Z",
+      "request_id": "1b4e9689-77f0-4e0a-bdf7-cdd681e5e1ce",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b22b301d2613806cc656bee",
+      "event_id": "5422a2f0-d734-4227-acbe-7ca3ed3243db",
+      "user_id": "548844a5-fe46-411c-acc2-04f59cc8d41c",
+      "user_name": "Kavya S",
+      "actor_role": "Nurse",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-16T15:49:21.402Z",
+      "request_id": "e402d7d9-c529-4e94-8b12-5ced0386f97b",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b22b483d2613806cc656c1e",
+      "event_id": "19229801-7def-4949-a04f-e8289c223c48",
+      "user_id": "548844a5-fe46-411c-acc2-04f59cc8d41c",
+      "user_name": "Kavya S",
+      "actor_role": "Nurse",
+      "action": "LOGOUT",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-16T15:55:47.197Z",
+      "request_id": "e507142b-77fe-4aa0-86ff-554cfbc1b4ef",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b22b499d2613806cc656c20",
+      "event_id": "16e83037-2852-4a39-b997-e20f19598f38",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-16T15:56:09.500Z",
+      "request_id": "c89faf43-6f54-46a4-9b2d-f1303acd89c5",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b22ba64b9bbce60510a3da2",
+      "event_id": "a3f179b3-8535-4fa4-a418-e36c8efed193",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-16T16:20:52.398Z",
+      "request_id": "83154e73-9ab6-435e-84f4-360f0c651e86",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b22babd1aeb15b0a9eb4c77",
+      "event_id": "1bab2b7d-4764-453b-93b6-71f616c1c27a",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-16T16:22:21.130Z",
+      "request_id": "9520f289-bf03-454d-868b-a8d4524b96cc",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b236ec3b9a4868b1f2ecf63",
+      "event_id": "4dff7ace-4418-4890-9f74-3d64fd15d04e",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-17T05:10:27.474Z",
+      "request_id": "974aaa1c-0685-4726-bc92-ba85206bd233",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b237cdc44ff9e842374c200",
+      "event_id": "cb652a5d-4d83-46e7-828c-2f81d3aa603a",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGOUT",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-17T06:10:36.954Z",
+      "request_id": "7bbd958c-3794-4345-ade5-feff90f3a21e",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b237cfa44ff9e842374c202",
+      "event_id": "035246c0-e74f-4afd-976e-cc1c1e1204b3",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-17T06:11:06.984Z",
+      "request_id": "e1cc2b60-0260-4531-941e-465df0accc28",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b23867ca127626f6be79ad6",
+      "event_id": "88b8739f-c987-41ef-9a9c-5484378d5f77",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-17T06:51:40.799Z",
+      "request_id": "ba5c268d-129a-44c4-be07-23a4f61f3514",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b239669a45d239cffba74b3",
+      "event_id": "ff6444fd-159e-4a47-ae80-7005d77838b5",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-17T07:59:37.568Z",
+      "request_id": "ac3807b0-ef13-4b1c-b5a3-f4a4dbc6995d",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b24e44b56afa6ba6b6b9983",
+      "event_id": "e8550213-e959-4353-a9e4-0f752f993b66",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-18T07:44:11.458Z",
+      "request_id": "25a080a7-e8ad-4ac6-b95a-59b23eac6212",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b25664e7cc0396767274c9a",
+      "event_id": "7a1efa2e-cf00-4e21-bcab-601c9b68a150",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-18T16:58:54.755Z",
+      "request_id": "292f28bc-fa44-4bd7-95fe-9910b972d4a6",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b265d2781c48f6844abb60e",
+      "event_id": "76a0e180-658e-4fbe-98c0-64617548fb65",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-19T10:32:07.019Z",
+      "request_id": "298b3412-bde1-437c-a963-aed2a11b730a",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b265e9f81c48f6844abb62a",
+      "event_id": "aba85eef-1ef1-43ec-ae21-cfecedbe72f8",
+      "user_id": "0f6a72ef-4fc8-4c58-b363-0dbc9096b93e",
+      "user_name": "Nurse1 N",
+      "actor_role": "Nurse",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-19T10:38:23.620Z",
+      "request_id": "8568c179-8966-4a19-9555-3d3ae8fd8921",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b266469248a83074dcbf169",
+      "event_id": "0e9a407c-1dd3-4ab4-8840-a89391106179",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-19T11:03:05.393Z",
+      "request_id": "e1f0a469-93b3-43bc-8168-4e0f60c47e9d",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b266555248a83074dcbf181",
+      "event_id": "1041a9b8-f9d6-4b1d-8dcb-d0cbe754b1d6",
+      "user_id": "b9234105-2586-40eb-802a-3240b5ac2c67",
+      "user_name": "Nurse1TL T",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-19T11:07:01.358Z",
+      "request_id": "25705faa-98e6-4ad9-8be5-bc057758ba30",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b276b27b715131ab0a9763e",
+      "event_id": "6206619f-3c29-4377-9968-ed80fa578be4",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "user_name": "Darsini CS",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-20T05:44:07.748Z",
+      "request_id": "202d3ceb-b08b-45ca-819e-1513586f506b",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b276f76b715131ab0a97679",
+      "event_id": "78bdbd4f-09fc-47c0-bc76-e15c2b840844",
+      "user_id": "0f6a72ef-4fc8-4c58-b363-0dbc9096b93e",
+      "user_name": "Nurse1 N",
+      "actor_role": "Nurse",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-20T06:02:30.766Z",
+      "request_id": "ac46c3d9-25ae-4587-9126-17ad954af405",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b27728d14841dba57313a5c",
+      "event_id": "472ce0a4-e9e0-4bb1-aadb-588ee49c4e90",
+      "user_id": null,
+      "user_name": null,
+      "actor_role": "System",
+      "action": "LOGIN_FAILED",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-20T06:15:41.270Z",
+      "request_id": "4061c119-cc0a-4ccc-9704-75023c92d062",
+      "additional_metadata": {
+        "identifier": "nursetl1",
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b2772b014841dba57313a68",
+      "event_id": "88a109bf-0d5c-41bf-a835-282fa811a0d4",
+      "user_id": "b9234105-2586-40eb-802a-3240b5ac2c67",
+      "user_name": "Nurse1TL T",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-20T06:16:16.382Z",
+      "request_id": "3db1d48f-c7a4-4cf1-81d6-4f72b82f74ef",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    },
+    {
+      "_id": "6b27759ca8b6d316216bb2f6",
+      "event_id": "6a3ed094-2d86-4fa5-9b6b-36a65db6f263",
+      "user_id": "1670a44f-aee5-4eba-a39b-1b01de4b6bdd",
+      "user_name": "nurse1manager Y",
+      "actor_role": "Admin",
+      "action": "LOGIN_SUCCESS",
+      "module": "auth",
+      "entity_id": null,
+      "timestamp": "2026-12-20T06:28:44.200Z",
+      "request_id": "9de9d929-bc45-4c3c-a89b-3e87a3146c0c",
+      "additional_metadata": {
+        "ip": "::1"
+      }
+    }
+  ],
+  "approval_requests": [],
+  "error_logs": [
+    {
+      "_id": "6b1f7fdc369779f2d022d9e1",
+      "event_id": "8e5e648b-c90f-4394-b20e-05cd327d23d2",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-14T05:34:20.307Z",
+      "request_id": "79057245-7e66-44dd-ae84-14c9b7545fd1",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/dashboard/overview",
+        "statusCode": 500,
+        "errorMessage": "\nInvalid `prisma.patient.count()` invocation in\nd:\\Hospital_ERP\\backend\\src\\routes\\dashboard.routes.ts:28:22\n\n  25   departments,\n  26   doctors\n  27 ] = await Promise.all([\n→ 28   prisma.patient.count(\nTimed out fetching a new connection from the connection pool. More info: http://pris.ly/d/connection-pool (Current connection pool timeout: 60, connection limit: 5)"
+      }
+    },
+    {
+      "_id": "6b1f80784199d6524fdd0d9b",
+      "event_id": "f1717342-0216-496a-9037-e43777a726c3",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-14T05:36:56.658Z",
+      "request_id": "5db153a6-229f-4dca-b1ee-d3cdee7262a9",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/patients",
+        "statusCode": 500,
+        "errorMessage": "\nInvalid `prisma.patient.count()` invocation in\nd:\\Hospital_ERP\\backend\\src\\routes\\patients.routes.ts:79:22\n\n  76   skip: pg.skip,\n  77   take: pg.pageSize\n  78 }),\n→ 79 prisma.patient.count(\nCan't reach database server at `aws-0-ap-southeast-2.pooler.supabase.com:5432`\n\nPlease make sure your database server is running at `aws-0-ap-southeast-2.pooler.supabase.com:5432`."
+      }
+    },
+    {
+      "_id": "6b200ed229131d28f743744c",
+      "event_id": "31b0508d-80d9-4500-9785-8cda4a51af26",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-14T15:44:18.343Z",
+      "request_id": "92233f9c-855f-453b-a595-74bbf419c7ad",
+      "additional_metadata": {
+        "method": "POST",
+        "path": "/api/physio/plans",
+        "statusCode": 500,
+        "errorMessage": "Transaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting."
+      }
+    },
+    {
+      "_id": "6b200f7e29131d28f7437455",
+      "event_id": "d27565ec-f1dc-41ef-b7f7-19611350b489",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-14T15:47:10.731Z",
+      "request_id": "6132ce37-b32e-4470-8d7a-a18172ba9be8",
+      "additional_metadata": {
+        "method": "POST",
+        "path": "/api/billing/invoices/de3e4a31-b8be-4d8f-a702-230fe3ad41aa/payments",
+        "statusCode": 500,
+        "errorMessage": "\nInvalid `tx.financialTransaction.create()` invocation in\nD:\\Hospital_ERP\\backend\\src\\services\\finance.service.ts:54:34\n\n  51     ? input.paymentMode\n  52     : \"Bank\";\n  53 \n→ 54 return tx.financialTransaction.create(\nTransaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 5272 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction."
+      }
+    },
+    {
+      "_id": "6b20105c29131d28f743746c",
+      "event_id": "6ca4a99e-9577-453b-8f7b-0fe0a93ec47a",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-14T15:50:52.702Z",
+      "request_id": "2c05505c-9823-498c-882c-bfe3e34b3e9a",
+      "additional_metadata": {
+        "method": "PUT",
+        "path": "/api/physio/sessions/4f21ca44-41d2-4f6f-bca5-ae37f0a6429c",
+        "statusCode": 500,
+        "errorMessage": "\nInvalid `tx.auditOutbox.create()` invocation in\nD:\\Hospital_ERP\\backend\\src\\services\\audit.service.ts:35:36\n\n  32   tx: Prisma.TransactionClient,\n  33   input: AuditInput\n  34 ): Promise<string> {\n→ 35   const row = await tx.auditOutbox.create(\nTransaction API error: Transaction not found. Transaction ID is invalid, refers to an old closed transaction Prisma doesn't have information about anymore, or was obtained before disconnecting."
+      }
+    },
+    {
+      "_id": "6b20106029131d28f743746e",
+      "event_id": "f26437ef-c150-46c1-8012-5214f3d5c10d",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-14T15:50:56.114Z",
+      "request_id": "37f1d845-154b-4496-a111-22976f082c70",
+      "additional_metadata": {
+        "method": "PUT",
+        "path": "/api/physio/sessions/4f21ca44-41d2-4f6f-bca5-ae37f0a6429c",
+        "statusCode": 500,
+        "errorMessage": "\nInvalid `tx.physioTreatmentPlan.update()` invocation in\nD:\\Hospital_ERP\\backend\\src\\routes\\physio.routes.ts:376:36\n\n  373   where: { treatment_id: session.treatment_id, attendance_status: \"Attended\" }\n  374 });\n  375 \n→ 376 await tx.physioTreatmentPlan.update(\nTransaction API error: Transaction already closed: A query cannot be executed on an expired transaction. The timeout for this transaction was 5000 ms, however 6432 ms passed since the start of the transaction. Consider increasing the interactive transaction timeout or doing less work in the transaction."
+      }
+    },
+    {
+      "_id": "6b20cdc112c0bd55607eab1a",
+      "event_id": "7fde1823-9b2b-4f75-b054-82227a632be5",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:18:57.482Z",
+      "request_id": "e0de96ab-3fbd-4e67-9286-87f6dad8dd5a",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?search=",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20cdc112c0bd55607eab1c",
+      "event_id": "b8a6aafd-d36f-49c0-884f-b409ceaec187",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:18:57.503Z",
+      "request_id": "faa345e0-c123-4326-99f7-bf3250fcbc08",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?search=",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20cdc812c0bd55607eab1e",
+      "event_id": "ab8e4269-1fae-432e-b453-0b3199cee284",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:19:04.618Z",
+      "request_id": "1845dfd5-3d73-4926-99ff-3efda807e876",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?search=",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20cdc812c0bd55607eab20",
+      "event_id": "ade5f091-3b18-4816-ad89-f2eedc223636",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:19:04.629Z",
+      "request_id": "8cbed064-6758-45aa-bdfd-cdb457367863",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?search=",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20cdeb12c0bd55607eab22",
+      "event_id": "2948e8f3-957d-446f-9724-d739fc54f0c8",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:19:39.646Z",
+      "request_id": "0ec68aad-55a6-4361-a9cf-8bb1abc88abe",
+      "additional_metadata": {
+        "method": "POST",
+        "path": "/api/physio/treatments",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findFirst')"
+      }
+    },
+    {
+      "_id": "6b20cdee12c0bd55607eab24",
+      "event_id": "ef6d2511-a4f8-409f-9ecb-a6f95b43bc2b",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:19:42.747Z",
+      "request_id": "326b47ea-8616-440b-8b7d-93ffc899d269",
+      "additional_metadata": {
+        "method": "POST",
+        "path": "/api/physio/treatments",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findFirst')"
+      }
+    },
+    {
+      "_id": "6b20cdf012c0bd55607eab26",
+      "event_id": "6450dbf1-02da-4972-81c0-4701ccf55e3e",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:19:44.260Z",
+      "request_id": "1bf99d88-42ce-4897-bebd-52b28f304338",
+      "additional_metadata": {
+        "method": "POST",
+        "path": "/api/physio/treatments",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findFirst')"
+      }
+    },
+    {
+      "_id": "6b20cdf712c0bd55607eab28",
+      "event_id": "260070f9-3cbe-4d4c-9f0a-1f3e6be3bfa3",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:19:51.290Z",
+      "request_id": "bedcae13-8032-449a-aeb0-97d6782a8408",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?activeOnly=true",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20cdf812c0bd55607eab2a",
+      "event_id": "2f471fdc-41ae-4f14-928b-18ad937fe136",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:19:52.801Z",
+      "request_id": "ab2d68a6-dbcf-400f-89d9-1b18f7b23c8e",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?activeOnly=true",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20cdfa12c0bd55607eab2c",
+      "event_id": "871b304f-0117-4d4b-a368-76cf4e2f69d0",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:19:54.001Z",
+      "request_id": "440cdcb4-7a9a-4463-98df-ba284437857f",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?activeOnly=true",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20cdfb12c0bd55607eab2e",
+      "event_id": "163fed61-cad5-47d6-a747-84a3d62fbd5a",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:19:55.404Z",
+      "request_id": "ba9376e3-00fc-4b2b-98b3-f7b7d8638b83",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?activeOnly=true",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20ceaf12c0bd55607eab32",
+      "event_id": "d5f978dc-fef9-49eb-9430-d5d3d5c0ead1",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:22:55.920Z",
+      "request_id": "a3c40706-77d6-453c-a1b2-42f42bd6d38a",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?search=",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20ceaf12c0bd55607eab34",
+      "event_id": "838a34a8-63fb-47b5-aed4-9e63f7bb6238",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:22:55.934Z",
+      "request_id": "709d2fc7-ad21-4544-bff3-ff4507333b8b",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?search=",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b20ceb812c0bd55607eab38",
+      "event_id": "4069ef90-049e-4440-89a2-6ad1fe3ea99b",
+      "user_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-15T05:23:04.250Z",
+      "request_id": "2b45a249-eebe-43e6-9dee-9c208cd95e5f",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/physio/treatments?activeOnly=true",
+        "statusCode": 500,
+        "errorMessage": "Cannot read properties of undefined (reading 'findMany')"
+      }
+    },
+    {
+      "_id": "6b22baba1aeb15b0a9eb4c75",
+      "event_id": "113573e2-8267-40c2-8737-bcdc74ff0eae",
+      "user_id": null,
+      "actor_role": "System",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-16T16:22:18.483Z",
+      "request_id": "e10676d2-475f-419d-99a0-0923683a694a",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "statusCode": 500,
+        "errorMessage": "\nInvalid `prisma.userAccount.findUnique()` invocation in\nD:\\Hospital_ERP\\backend\\src\\middleware\\auth.middleware.ts:82:44\n\n  79   return cached.user;\n  80 }\n  81 \n→ 82 const account = await prisma.userAccount.findUnique(\nTimed out fetching a new connection from the connection pool. More info: http://pris.ly/d/connection-pool (Current connection pool timeout: 30, connection limit: 5)"
+      }
+    },
+    {
+      "_id": "6b24f58156afa6ba6b6b999e",
+      "event_id": "9894d2f8-b4b5-47cb-b869-3cf2ef125b00",
+      "user_id": null,
+      "actor_role": "System",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-18T08:57:37.435Z",
+      "request_id": "ce770202-a156-4690-88b4-b84170bb69a7",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "statusCode": 500,
+        "errorMessage": "\nInvalid `prisma.userAccount.findUnique()` invocation in\nD:\\Hospital_ERP\\backend\\src\\middleware\\auth.middleware.ts:121:44\n\n  118   return cached.user;\n  119 }\n  120 \n→ 121 const account = await prisma.userAccount.findUnique(\nCan't reach database server at `db.rdpfsqhkiqfpjjjxaytj.supabase.co:5432`\n\nPlease make sure your database server is running at `db.rdpfsqhkiqfpjjjxaytj.supabase.co:5432`."
+      }
+    },
+    {
+      "_id": "6b24f58156afa6ba6b6b99a0",
+      "event_id": "986a6bf1-18c4-4dc4-a381-9c2d16d06dde",
+      "user_id": null,
+      "actor_role": "System",
+      "entity_type": "http_api",
+      "entity_id": null,
+      "action": "OPERATION_FAILED",
+      "timestamp": "2026-12-18T08:57:37.695Z",
+      "request_id": "2501db88-1ab7-4a43-851e-e5b7a369b914",
+      "additional_metadata": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "statusCode": 500,
+        "errorMessage": "\nInvalid `prisma.userAccount.findUnique()` invocation in\nD:\\Hospital_ERP\\backend\\src\\middleware\\auth.middleware.ts:121:44\n\n  118   return cached.user;\n  119 }\n  120 \n→ 121 const account = await prisma.userAccount.findUnique(\nCan't reach database server at `db.rdpfsqhkiqfpjjjxaytj.supabase.co:5432`\n\nPlease make sure your database server is running at `db.rdpfsqhkiqfpjjjxaytj.supabase.co:5432`."
+      }
+    }
+  ],
+  "ipd_daily_care_logs": [
+    {
+      "_id": "6b1f7f77c65727bbe17587e5",
+      "log_id": "ada96a78-b888-4771-bd61-d40cd7096612",
+      "ipd_admission_id": "691018dc-a486-4483-a042-2b36b93ec57e",
+      "bed_id": "5aae7b18-aa2e-421a-8162-239ca52e7dcf",
+      "patient_id": "25f20979-9c59-4fb9-8156-26e67505dc14",
+      "day_number": 1,
+      "log_date": "2026-12-10T00:00:00.000Z",
+      "shift_name": "Morning",
+      "nurse_id": "123e997e-f434-40de-b4a4-c44f034f4118",
+      "nurse_name": "Priya Menon",
+      "doctor_id": null,
+      "observations": "Admitted comfortably post-TKR. Ice pack applied, limb elevated.",
+      "treatments_given": [
+        "Ankle pumps",
+        "Cryotherapy"
+      ],
+      "intake_ml": 1400,
+      "output_ml": 1100,
+      "pain_score": 6,
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:39.179Z",
+      "updated_at": "2026-12-14T05:32:39.179Z"
+    },
+    {
+      "_id": "6b1f7f77c65727bbe17587e6",
+      "log_id": "dfd5785c-6912-4de6-937a-6e02245b3776",
+      "ipd_admission_id": "691018dc-a486-4483-a042-2b36b93ec57e",
+      "bed_id": "5aae7b18-aa2e-421a-8162-239ca52e7dcf",
+      "patient_id": "25f20979-9c59-4fb9-8156-26e67505dc14",
+      "day_number": 2,
+      "log_date": "2026-12-11T00:00:00.000Z",
+      "shift_name": "Morning",
+      "nurse_id": "cecb2398-c6dc-427d-971e-b2511d10b7b0",
+      "nurse_name": "Kavya S",
+      "doctor_id": null,
+      "observations": "Assisted standing by bedside with walker. Wound dressing dry & intact.",
+      "treatments_given": [
+        "Walker mobilization",
+        "Quad sets"
+      ],
+      "intake_ml": 1650,
+      "output_ml": 1350,
+      "pain_score": 5,
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:39.180Z",
+      "updated_at": "2026-12-14T05:32:39.180Z"
+    },
+    {
+      "_id": "6b27703ab715131ab0a976ac",
+      "log_id": "9f0012ea-37fb-437d-993a-86909bed6326",
+      "ipd_admission_id": "8df7467e-6ae3-4bdf-aded-7669ada910b0",
+      "bed_id": "bb0a718b-cd8f-4f65-9f80-f8117b5c6ad8",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "day_number": 1,
+      "log_date": "2026-12-20T00:00:00.000Z",
+      "shift_name": "Morning",
+      "nurse_id": "50fa85ac-e2a6-4e42-ba02-4ccd38462416",
+      "nurse_name": "Nurse1 N",
+      "doctor_id": null,
+      "observations": "Patient comfortable, vitals stable.lmlllll",
+      "treatments_given": [
+        "CPM Exercise",
+        "Ice Pack"
+      ],
+      "intake_ml": 1500,
+      "output_ml": 1200,
+      "pain_score": 3,
+      "created_by": "50fa85ac-e2a6-4e42-ba02-4ccd38462416",
+      "updated_by": "50fa85ac-e2a6-4e42-ba02-4ccd38462416",
+      "created_at": "2026-12-20T06:05:47.037Z",
+      "updated_at": "2026-12-20T06:05:47.037Z"
+    }
+  ],
+  "consultation_bookings": [
+    {
+      "_id": "6b276b2cb715131ab0a97644",
+      "consultation_id": "consult-sample-1",
+      "consultation_code": "CON-2001",
+      "lead_id": "crm-sample-7",
+      "lead_code": "CRM-1007",
+      "patient_id": null,
+      "name": "Muthu Selvam",
+      "date_of_birth": "1963-09-05",
+      "gender": "Male",
+      "native_place": "Ambasamudram",
+      "phone": "9944123987",
+      "alternate_phone": "9486223311",
+      "email": "",
+      "source_channel": "Call",
+      "doctor": "Dr. Abdul Cader",
+      "consultation_type": "In-Clinic Consultation",
+      "consultation_date": "2026-12-21",
+      "time_slot": "Morning (9:30 AM - 12:30 PM)",
+      "condition": "Post-Surgery Rehabilitation",
+      "treatments_planned": "Post-op Knee Mobility & Electrophysiotherapy",
+      "consultation_fee": "₹7,500",
+      "notes": "Total knee replacement 4 weeks post-op; daughter called for initial enquiry.",
+      "status": "SCHEDULED",
+      "is_deleted": false,
+      "created_by": null,
+      "created_by_name": "Karthik (Reception)",
+      "updated_by": null,
+      "updated_by_name": "Karthik (Reception)",
+      "created_at": "2026-12-20T05:44:12.197Z",
+      "updated_at": "2026-12-20T05:44:12.197Z"
+    }
+  ],
+  "patient_medical_histories": [
+    {
+      "_id": "6b1f7f78c65727bbe17587e9",
+      "history_id": "cd4bf335-f03f-473d-a970-0e82e51a5416",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "uhid": "UHID-2026-100001",
+      "allergies": [
+        "Penicillin (Mild rash)"
+      ],
+      "chronic_conditions": [
+        "Right ACL Reconstruction"
+      ],
+      "past_surgeries": [
+        "Right Knee Arthroscopy"
+      ],
+      "current_medications": [
+        "Calcium + Vit D3"
+      ],
+      "family_history": [],
+      "immunizations": [],
+      "extended_profile": {
+        "address": "42 Anna Nagar, Chennai",
+        "emergency_contact": "Sunita Sharma - 9876543211"
+      },
+      "summary_notes": "Active runner recovering post-ACL surgery.",
+      "recorded_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:40.942Z",
+      "updated_at": "2026-12-14T05:32:40.942Z"
+    },
+    {
+      "_id": "6b1f7f78c65727bbe17587ea",
+      "history_id": "5a256aef-3e2b-4c02-8d23-856534c0e7fd",
+      "patient_id": "25f20979-9c59-4fb9-8156-26e67505dc14",
+      "uhid": "UHID-2026-100002",
+      "allergies": [
+        "None known"
+      ],
+      "chronic_conditions": [
+        "Hypertension",
+        "Osteoarthritis"
+      ],
+      "past_surgeries": [
+        "Right Total Knee Replacement"
+      ],
+      "current_medications": [
+        "Amlodipine 5mg"
+      ],
+      "family_history": [],
+      "immunizations": [],
+      "extended_profile": {
+        "address": "18 Gandhi Road, Chennai",
+        "emergency_contact": "Mohan - 9876501199"
+      },
+      "summary_notes": "Admitted for 10-day post-TKR inpatient rehabilitation.",
+      "recorded_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:40.942Z",
+      "updated_at": "2026-12-14T05:32:40.942Z"
+    },
+    {
+      "_id": "6b200db329131d28f7437442",
+      "history_id": "a1970f02-78b1-4089-922a-3f9fd12ce9e3",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "uhid": "UHID-2026-100004",
+      "allergies": [],
+      "chronic_conditions": [],
+      "past_surgeries": [],
+      "current_medications": [],
+      "family_history": [],
+      "immunizations": [],
+      "extended_profile": {
+        "address": "Dharmapuri",
+        "emergency_contact": ""
+      },
+      "summary_notes": "Initial registration",
+      "recorded_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:39:31.371Z",
+      "updated_at": "2026-12-14T15:39:31.371Z"
+    }
+  ],
+  "audit_events": [
+    {
+      "_id": "6b1f7f78c65727bbe17587ed",
+      "event_id": "3015f248-49f1-4912-861f-644cfd1e41f9",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "system_seed",
+      "entity_id": null,
+      "patient_id": null,
+      "treatment_id": null,
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "initial_clinic_setup"
+      ],
+      "old_values": null,
+      "new_values": {
+        "seeded_staff": 10
+      },
+      "timestamp": "2026-12-14T05:32:40.949Z",
+      "request_id": null,
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b200db4cb631a8a2b068ce2",
+      "event_id": "bad4e3a1-b1d1-4279-a9ae-7ec2e5ef9aeb",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "uhid",
+        "first_name",
+        "last_name",
+        "phone"
+      ],
+      "entity_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "entity_type": "patients",
+      "new_values": {
+        "uhid": "UHID-2026-100004",
+        "phone": "9025712644",
+        "first_name": "Darsini"
+      },
+      "old_values": null,
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "request_id": "fafaddde-3b06-45a6-a73a-7901fef6cc45",
+      "timestamp": "2026-12-14T15:39:30.367Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b200e4fcb631a8a2b068ce3",
+      "event_id": "4e22ef48-af0b-4c0e-8884-3c593abef9c0",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "payroll_month",
+        "payroll_year",
+        "status"
+      ],
+      "entity_id": "443b72b5-b7d3-49c6-a6f5-ee779b2aa1f1",
+      "entity_type": "payroll_runs",
+      "new_values": {
+        "staff_count": 10,
+        "payroll_year": 2026,
+        "payroll_month": 12
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "8fb3ed2a-5602-47ef-bce9-5256ebdd4469",
+      "timestamp": "2026-12-14T15:42:06.208Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b200edecb631a8a2b068ce4",
+      "event_id": "71fac8b8-e3e7-4b84-a315-72b276436502",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "changed_fields": [
+        "treatment_name",
+        "total_sessions",
+        "package_fee",
+        "discount_amount"
+      ],
+      "entity_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc",
+      "entity_type": "physio_treatment_plans",
+      "new_values": {
+        "net_amount": 5000,
+        "plan_number": "PHY-100002",
+        "total_sessions": 10
+      },
+      "old_values": null,
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "request_id": "b36c514b-7af3-4cc4-8067-9dea8e71776f",
+      "timestamp": "2026-12-14T15:44:29.690Z",
+      "treatment_id": "be1b40d6-4d2f-4251-8d87-c7c9e35300dc"
+    },
+    {
+      "_id": "6b200f8fcb631a8a2b068ce5",
+      "event_id": "8cce56bf-45e0-41e1-ab12-9224a3efe93a",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "changed_fields": [
+        "amount",
+        "payment_method"
+      ],
+      "entity_id": "b79fdcbf-08ed-4ea1-8589-c443f83b30ba",
+      "entity_type": "payments",
+      "new_values": {
+        "amount": 5000,
+        "payment_number": "PAY-100002"
+      },
+      "old_values": null,
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "request_id": "29c08136-66f6-4f0b-bb10-d789a669a3f7",
+      "timestamp": "2026-12-14T15:47:26.292Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20103acb631a8a2b068ce6",
+      "event_id": "d62d1ccd-db07-4510-8fa2-1ed04c3aba16",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "changed_fields": [
+        "treatment_name",
+        "total_sessions",
+        "package_fee",
+        "discount_amount"
+      ],
+      "entity_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "entity_type": "physio_treatment_plans",
+      "new_values": {
+        "net_amount": 5000,
+        "plan_number": "PHY-100003",
+        "total_sessions": 10
+      },
+      "old_values": null,
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "request_id": "5462c780-8d7a-46a4-97de-fdd02ab76695",
+      "timestamp": "2026-12-14T15:50:16.807Z",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958"
+    },
+    {
+      "_id": "6b20105729131d28f7437461",
+      "event_id": "6d318930-eb7c-4f71-aa4c-b2bc74adf6a6",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "a7bc7db5-cc14-4a40-a0e5-5613c8597257",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "session_number": 1
+      },
+      "timestamp": "2026-12-14T15:50:47.510Z",
+      "request_id": "57e403e0-00c0-4275-9a77-0f9134d90c1d",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b20105729131d28f7437463",
+      "event_id": "6ae6eb20-8a21-4fd3-8a04-dfa10f705bd8",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "fe5371dc-dff3-4782-b826-fdcdbfc2ad80",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "session_number": 1
+      },
+      "timestamp": "2026-12-14T15:50:47.540Z",
+      "request_id": "2c05505c-9823-498c-882c-bfe3e34b3e9a",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b20105929131d28f7437467",
+      "event_id": "95e302a6-2e77-4dcb-b434-306787802397",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "89cd4ce5-9bfb-4365-9167-78b017e3939c",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "session_number": 1
+      },
+      "timestamp": "2026-12-14T15:50:49.314Z",
+      "request_id": "37f1d845-154b-4496-a111-22976f082c70",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b20105bcb631a8a2b068ce7",
+      "event_id": "12ba4870-8684-482b-af88-7b0063356114",
+      "action": "UPDATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "changed_fields": [
+        "attendance_status",
+        "scheduled_date"
+      ],
+      "entity_id": "4f21ca44-41d2-4f6f-bca5-ae37f0a6429c",
+      "entity_type": "physio_sessions",
+      "new_values": {
+        "session_number": 1,
+        "attendance_status": "Scheduled"
+      },
+      "old_values": {
+        "attendance_status": "Scheduled"
+      },
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "request_id": "57e403e0-00c0-4275-9a77-0f9134d90c1d",
+      "timestamp": "2026-12-14T15:50:50.019Z",
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958"
+    },
+    {
+      "_id": "6b201c5d2cad66d48bdbe7e3",
+      "event_id": "2c806945-e7f1-412b-971d-b13299b6ac0f",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "fc90be20-d585-4134-b72f-5473291b16fa",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "session_number": 5
+      },
+      "timestamp": "2026-12-14T16:42:05.649Z",
+      "request_id": "ff6e42d9-9045-46d1-8663-5f9644968d6e",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b201c612cad66d48bdbe7e6",
+      "event_id": "4f461217-e1b5-4914-88f4-32875d768267",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "fc90be20-d585-4134-b72f-5473291b16fa",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "billing_id": null,
+      "action": "UPDATE",
+      "changed_fields": [
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "session_number": 5
+      },
+      "timestamp": "2026-12-14T16:42:09.227Z",
+      "request_id": "bceef337-d045-4d2d-94cb-67acc70d31da",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b201c61cb631a8a2b068ce8",
+      "event_id": "cc8b4c0b-6369-471d-b935-d215762affe0",
+      "action": "UPDATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "changed_fields": [
+        "attendance_status",
+        "scheduled_date"
+      ],
+      "entity_id": "4c9f3883-1644-4ef7-a63a-f0f70d5250e6",
+      "entity_type": "physio_sessions",
+      "new_values": {
+        "session_number": 5,
+        "attendance_status": "Scheduled"
+      },
+      "old_values": {
+        "attendance_status": "Scheduled"
+      },
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "request_id": "ff6e42d9-9045-46d1-8663-5f9644968d6e",
+      "timestamp": "2026-12-14T16:42:08.136Z",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7"
+    },
+    {
+      "_id": "6b201c64cb631a8a2b068ce9",
+      "event_id": "be7988c0-8495-45dc-ba10-3a83f5b9cb97",
+      "action": "UPDATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "changed_fields": [
+        "attendance_status",
+        "scheduled_date"
+      ],
+      "entity_id": "4c9f3883-1644-4ef7-a63a-f0f70d5250e6",
+      "entity_type": "physio_sessions",
+      "new_values": {
+        "session_number": 5,
+        "attendance_status": "Scheduled"
+      },
+      "old_values": {
+        "attendance_status": "Scheduled"
+      },
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "request_id": "bceef337-d045-4d2d-94cb-67acc70d31da",
+      "timestamp": "2026-12-14T16:42:11.246Z",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7"
+    },
+    {
+      "_id": "6b20d856cb631a8a2b068cea",
+      "event_id": "ee5990ac-acc8-4723-97c1-4e7a01755d71",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "code",
+        "name",
+        "default_package_fee"
+      ],
+      "entity_id": "f5b59830-01ae-4c7c-b2b7-98048467694e",
+      "entity_type": "physio_treatments",
+      "new_values": {
+        "code": "TRT-005",
+        "name": "hii"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "3b143b36-d66d-4776-9e7d-06e239ee75e1",
+      "timestamp": "2026-12-15T06:04:05.733Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20d921a07d969770e589fa",
+      "event_id": "debfc25d-59bd-42a7-96e8-4493b36355c8",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "2f57e01f-01c9-4a7e-8ef9-cf5e049938db",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "treatment_id": null,
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "note_type",
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "opd_number": "OPD-100001"
+      },
+      "timestamp": "2026-12-15T06:07:29.710Z",
+      "request_id": "b54d91eb-9706-44ff-bc75-3b9ac5c8ce4a",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b20d922a07d969770e589fe",
+      "event_id": "7c9f5f8e-c15b-4cd3-9c6f-b0987f4c1f94",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "7b64c0b5-359c-4cde-af9c-9d8c3692100e",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "treatment_id": null,
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "note_type",
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "opd_number": "OPD-100001"
+      },
+      "timestamp": "2026-12-15T06:07:30.289Z",
+      "request_id": "66738c1b-3a56-4690-bedb-372d2a3d90a3",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b20d923a07d969770e58a02",
+      "event_id": "2febc60a-5884-4e1d-89c6-993e3bd65a9a",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "c5e01bb5-02a9-454f-a53d-9518fb3fe196",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "treatment_id": null,
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "note_type",
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "opd_number": "OPD-100001"
+      },
+      "timestamp": "2026-12-15T06:07:31.211Z",
+      "request_id": "4dbfd846-476c-4f58-a1a3-110fe902da21",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b20d923a07d969770e58a06",
+      "event_id": "a5a9e9ee-5f35-4800-baaf-7c3b339f8411",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "d7307d6e-93c9-4e7a-862b-3ba1507a2118",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "treatment_id": null,
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "note_type",
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "opd_number": "OPD-100001"
+      },
+      "timestamp": "2026-12-15T06:07:31.948Z",
+      "request_id": "c964a80c-18e1-49b0-ac0b-475ca3c1bcad",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b20d925cb631a8a2b068ceb",
+      "event_id": "a513ee1a-01d6-456c-9a27-cc6e87555fd0",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "diagnosis_code",
+        "diagnosis_summary"
+      ],
+      "entity_id": "ffdd9537-ab78-4b3d-8444-6dddedfa2950",
+      "entity_type": "consultations",
+      "new_values": {
+        "diagnosis_code": "M54.5",
+        "diagnosis_summary": "Lumbar mechanical strain"
+      },
+      "old_values": null,
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "request_id": "b54d91eb-9706-44ff-bc75-3b9ac5c8ce4a",
+      "timestamp": "2026-12-15T06:07:31.689Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20d926cb631a8a2b068cec",
+      "event_id": "3ab27ce0-647d-4865-8351-f9d77da22539",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "diagnosis_code",
+        "diagnosis_summary"
+      ],
+      "entity_id": "ce05d4f2-ec86-4168-a373-73f6c1e1edbd",
+      "entity_type": "consultations",
+      "new_values": {
+        "diagnosis_code": "M54.5",
+        "diagnosis_summary": "Lumbar mechanical strain"
+      },
+      "old_values": null,
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "request_id": "66738c1b-3a56-4690-bedb-372d2a3d90a3",
+      "timestamp": "2026-12-15T06:07:32.710Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20d927cb631a8a2b068ced",
+      "event_id": "6e2cfd34-e662-4a4f-9072-190af0f25fb6",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "diagnosis_code",
+        "diagnosis_summary"
+      ],
+      "entity_id": "32cdb455-3bc1-4918-8770-574979b52ff7",
+      "entity_type": "consultations",
+      "new_values": {
+        "diagnosis_code": "M54.5",
+        "diagnosis_summary": "Lumbar mechanical strain"
+      },
+      "old_values": null,
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "request_id": "4dbfd846-476c-4f58-a1a3-110fe902da21",
+      "timestamp": "2026-12-15T06:07:33.512Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20d928cb631a8a2b068cee",
+      "event_id": "f3b6348e-fc71-4e1b-b98e-8963f3fb43bb",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "diagnosis_code",
+        "diagnosis_summary"
+      ],
+      "entity_id": "ffd75b8a-861b-4b57-bdcd-39eec7a700a9",
+      "entity_type": "consultations",
+      "new_values": {
+        "diagnosis_code": "M54.5",
+        "diagnosis_summary": "Lumbar mechanical strain"
+      },
+      "old_values": null,
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "request_id": "c964a80c-18e1-49b0-ac0b-475ca3c1bcad",
+      "timestamp": "2026-12-15T06:07:34.402Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20d931a07d969770e58a18",
+      "event_id": "541b5dbb-558e-4679-93de-d6c243fabb0b",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "bfdafb0e-0e4e-4cb0-8f6b-6519d06a7155",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "treatment_id": null,
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "note_type",
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "opd_number": "OPD-100001"
+      },
+      "timestamp": "2026-12-15T06:07:45.829Z",
+      "request_id": "d6a5763c-7264-419b-ade9-dbc7759bb48e",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b20d933a07d969770e58a1c",
+      "event_id": "aad01de7-f028-4ee6-8ed7-bd94edab9138",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Vignesh Rao",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "2277deff-6fc0-448b-87d4-0347324c10d3",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "treatment_id": null,
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "note_type",
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "opd_number": "OPD-100001"
+      },
+      "timestamp": "2026-12-15T06:07:47.950Z",
+      "request_id": "46845fb0-f32c-4699-8930-a0fcb6497890",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b20d934cb631a8a2b068cef",
+      "event_id": "ab8efda4-b3cb-4f39-9fe0-13b7971a9eec",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "diagnosis_code",
+        "diagnosis_summary"
+      ],
+      "entity_id": "a388558e-263b-4262-96b7-3fe526cfe74b",
+      "entity_type": "consultations",
+      "new_values": {
+        "diagnosis_code": "M54.5",
+        "diagnosis_summary": "Lumbar mechanical strain"
+      },
+      "old_values": null,
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "request_id": "d6a5763c-7264-419b-ade9-dbc7759bb48e",
+      "timestamp": "2026-12-15T06:07:47.327Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20d935cb631a8a2b068cf0",
+      "event_id": "40668cc2-c7f0-4119-80a1-b987801622b0",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "diagnosis_code",
+        "diagnosis_summary"
+      ],
+      "entity_id": "8c4934d9-7c03-4399-bcda-11a4bff864aa",
+      "entity_type": "consultations",
+      "new_values": {
+        "diagnosis_code": "M54.5",
+        "diagnosis_summary": "Lumbar mechanical strain"
+      },
+      "old_values": null,
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "request_id": "46845fb0-f32c-4699-8930-a0fcb6497890",
+      "timestamp": "2026-12-15T06:07:48.875Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20e11acb631a8a2b068cf1",
+      "event_id": "b9418fbb-ec97-4f29-9578-6f73e472820a",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "temperature_c",
+        "blood_pressure_systolic",
+        "spo2_percent"
+      ],
+      "entity_id": "004048a8-0251-4a00-8f6e-6de1bbe4c50a",
+      "entity_type": "patient_vitals",
+      "new_values": {
+        "bp": "120/80",
+        "spo2": 98
+      },
+      "old_values": null,
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "request_id": "0ef8249f-6640-40a3-9527-f6a14a4900fc",
+      "timestamp": "2026-12-15T06:41:29.081Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20e11ecb631a8a2b068cf2",
+      "event_id": "6a2d2138-005c-4dee-8c19-65741e95a298",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "temperature_c",
+        "blood_pressure_systolic",
+        "spo2_percent"
+      ],
+      "entity_id": "ae161791-b284-4dc0-8163-c3b691f17ca0",
+      "entity_type": "patient_vitals",
+      "new_values": {
+        "bp": "120/80",
+        "spo2": 98
+      },
+      "old_values": null,
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "request_id": "d146e1d1-2469-4eee-ad17-e2c9c156955f",
+      "timestamp": "2026-12-15T06:41:30.756Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20e1a9cb631a8a2b068cf3",
+      "event_id": "15894aa2-8900-4819-84fc-a7853a6b7b24",
+      "action": "UPDATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "actual_discharge_date"
+      ],
+      "entity_id": "691018dc-a486-4483-a042-2b36b93ec57e",
+      "entity_type": "ipd_admissions",
+      "new_values": {
+        "status": "Discharged"
+      },
+      "old_values": {
+        "status": "Admitted"
+      },
+      "patient_id": "25f20979-9c59-4fb9-8156-26e67505dc14",
+      "request_id": "acd3d39d-7241-48fc-a936-80e59bde8b2c",
+      "timestamp": "2026-12-15T06:43:52.201Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20e1accb631a8a2b068cf4",
+      "event_id": "5b10d013-4a33-4cc5-8980-a377b509f201",
+      "action": "UPDATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "actual_discharge_date"
+      ],
+      "entity_id": "691018dc-a486-4483-a042-2b36b93ec57e",
+      "entity_type": "ipd_admissions",
+      "new_values": {
+        "status": "Discharged"
+      },
+      "old_values": {
+        "status": "Admitted"
+      },
+      "patient_id": "25f20979-9c59-4fb9-8156-26e67505dc14",
+      "request_id": "12cc5c2f-8bf9-45f0-86ad-5caff5d4f592",
+      "timestamp": "2026-12-15T06:43:54.668Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20e1adcb631a8a2b068cf5",
+      "event_id": "bb3e57cb-6b41-4542-b1ed-c99b892d58f6",
+      "action": "UPDATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "actual_discharge_date"
+      ],
+      "entity_id": "691018dc-a486-4483-a042-2b36b93ec57e",
+      "entity_type": "ipd_admissions",
+      "new_values": {
+        "status": "Discharged"
+      },
+      "old_values": {
+        "status": "Admitted"
+      },
+      "patient_id": "25f20979-9c59-4fb9-8156-26e67505dc14",
+      "request_id": "0a5598b7-d164-43c4-9e9d-4b3f7de91cc8",
+      "timestamp": "2026-12-15T06:43:56.970Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20e332cb631a8a2b068cf6",
+      "event_id": "3adfae4f-1924-4e4f-8ace-5d40032417e0",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "ipd_number",
+        "current_bed_id",
+        "status"
+      ],
+      "entity_id": "8df7467e-6ae3-4bdf-aded-7669ada910b0",
+      "entity_type": "ipd_admissions",
+      "new_values": {
+        "bed_number": "101-B",
+        "ipd_number": "IPD-100002"
+      },
+      "old_values": null,
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "request_id": "834e8f4d-b3c4-4973-8e2c-5ee359935ead",
+      "timestamp": "2026-12-15T06:50:25.246Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20e725cb631a8a2b068cf7",
+      "event_id": "09d45628-0d20-4c9d-bd2a-bfa848252663",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "opd_number",
+        "visit_status"
+      ],
+      "entity_id": "5a4f8da8-89e9-4d70-816d-73991d8910f3",
+      "entity_type": "opd_visits",
+      "new_values": {
+        "opd_number": "OPD-100002"
+      },
+      "old_values": null,
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "request_id": "7d62640b-79a8-466e-b292-a87fc456be69",
+      "timestamp": "2026-12-15T07:07:15.369Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20f0cecb631a8a2b068cf8",
+      "event_id": "a2cf3930-9cb1-4d5e-b3b2-79422198707d",
+      "action": "ATTENDANCE_MARKED",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "attendance_date"
+      ],
+      "entity_id": "9b8c1e71-d982-4c24-a180-92662cada8d5",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "status": "Present",
+        "attendance_date": "2026-12-15"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "3b9254fe-f50f-46fd-870f-5fe1c9f09397",
+      "timestamp": "2026-12-15T07:48:27.875Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20f0d3cb631a8a2b068cf9",
+      "event_id": "a7b7dd96-3039-4ed2-b5c1-bd96dd3a7cae",
+      "action": "ATTENDANCE_MARKED",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "attendance_date"
+      ],
+      "entity_id": "9b8c1e71-d982-4c24-a180-92662cada8d5",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "status": "Absent",
+        "attendance_date": "2026-12-15"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "51ba42ec-cd84-42ab-888f-d9819f7d1c23",
+      "timestamp": "2026-12-15T07:48:33.344Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b20f39dcb631a8a2b068cfa",
+      "event_id": "c9ae6f6c-3be0-436f-8e9f-1a9ae6a66e08",
+      "action": "ATTENDANCE_MARKED",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Vignesh Rao",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "attendance_date"
+      ],
+      "entity_id": "3be808fd-81ee-47e0-b96d-c1223eee2e4c",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "status": "Present",
+        "employee_id": "d6aa2048-123a-4290-96e3-33d070fddd13",
+        "attendance_date": "2026-12-15"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "070931a7-f683-40e5-baa9-bae370ee96d5",
+      "timestamp": "2026-12-15T08:00:26.901Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b22b086cb631a8a2b068cfb",
+      "event_id": "50e51c7b-fd09-46bd-8d1c-502cfff2dcc6",
+      "action": "ATTENDANCE_MARKED",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "attendance_date"
+      ],
+      "entity_id": "99e46685-d834-453b-9c1d-641138c3b279",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "status": "Present",
+        "attendance_date": "2026-12-16"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "e1a09758-4915-4b27-9a96-864ca1fd7944",
+      "timestamp": "2026-12-16T15:38:45.322Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b22b091cb631a8a2b068cfc",
+      "event_id": "c57114cd-72ed-4f9a-9808-efcace4056c5",
+      "action": "ATTENDANCE_CHECKOUT",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "check_out_time"
+      ],
+      "entity_id": "99e46685-d834-453b-9c1d-641138c3b279",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "check_out_time": "2026-12-16T15:38:54.237Z",
+        "attendance_date": "2026-12-16"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "95d85893-e627-4471-8469-eddfd0f5a839",
+      "timestamp": "2026-12-16T15:38:55.370Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b22b0fecb631a8a2b068cfd",
+      "event_id": "6d6b50b4-db51-4db5-bfae-39747607be00",
+      "action": "ATTENDANCE_MARKED",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "attendance_date"
+      ],
+      "entity_id": "fc1a19e1-17bd-4693-bb62-0765b1f6a5fd",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "status": "Present",
+        "employee_id": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+        "attendance_date": "2026-12-16"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "681fae8d-589e-488c-a859-9935fefb6260",
+      "timestamp": "2026-12-16T15:40:44.511Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b22b420cb631a8a2b068cfe",
+      "event_id": "61569ae8-5292-42cb-99f8-8e61cab5674a",
+      "action": "ATTENDANCE_MARKED",
+      "actor_id": "548844a5-fe46-411c-acc2-04f59cc8d41c",
+      "actor_name": "Kavya S",
+      "actor_role": "Nurse",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "attendance_date"
+      ],
+      "entity_id": "e67f4319-abf6-4638-9362-f990539d0c9d",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "status": "Present",
+        "attendance_date": "2026-12-16"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "c328309a-24ae-41b3-b055-140655bbf485",
+      "timestamp": "2026-12-16T15:54:05.882Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b22b42acb631a8a2b068cff",
+      "event_id": "5092fc14-8d88-4af8-927b-1a0e3d94096c",
+      "action": "ATTENDANCE_CHECKOUT",
+      "actor_id": "548844a5-fe46-411c-acc2-04f59cc8d41c",
+      "actor_name": "Kavya S",
+      "actor_role": "Nurse",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "check_out_time"
+      ],
+      "entity_id": "e67f4319-abf6-4638-9362-f990539d0c9d",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "check_out_time": "2026-12-16T15:54:16.458Z",
+        "attendance_date": "2026-12-16"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "4274e26e-ef5e-40cb-86d9-4548f0a5d0e5",
+      "timestamp": "2026-12-16T15:54:17.087Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b22b730580308b0766d90a1",
+      "event_id": "d154143d-07c9-4cf4-8595-016db4376314",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Darsini CS",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "f3b2f6b8-cbce-4bd7-a032-0540976971dd",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "treatment_id": null,
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "note_type",
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "opd_number": "OPD-100001"
+      },
+      "timestamp": "2026-12-16T16:07:12.490Z",
+      "request_id": "d743afa0-1370-4209-afdd-aaa99e629e9c",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b22b734cb631a8a2b068d00",
+      "event_id": "ec6fd683-d677-4f3f-8e6c-e51946735897",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "diagnosis_code",
+        "diagnosis_summary"
+      ],
+      "entity_id": "fced3177-58b8-489d-a03f-e8cc8baef2dd",
+      "entity_type": "consultations",
+      "new_values": {
+        "diagnosis_code": "M54.5",
+        "diagnosis_summary": "Lumbar mechanical strain"
+      },
+      "old_values": null,
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "request_id": "d743afa0-1370-4209-afdd-aaa99e629e9c",
+      "timestamp": "2026-12-16T16:07:14.614Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b22bb16cb631a8a2b068d01",
+      "event_id": "95f202b1-7ca4-4f5d-ae35-033c5128193c",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "room_id",
+        "bed_number",
+        "daily_charge"
+      ],
+      "entity_id": "3a37ed53-fe60-47fc-b518-764952fc660d",
+      "entity_type": "beds",
+      "new_values": {
+        "bed_number": "202-a",
+        "room_number": "207"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "a0ae090a-8b1a-4c3d-9a3f-b0c248da5c98",
+      "timestamp": "2026-12-16T16:23:47.775Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b237365757c5554ded54590",
+      "event_id": "b9b7771e-2d38-4a54-b642-2a2646cefc36",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_role": "Admin",
+      "actor_name": "Darsini CS",
+      "entity_type": "clinical_and_general_notes",
+      "entity_id": "fc90be20-d585-4134-b72f-5473291b16fa",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "billing_id": null,
+      "action": "UPDATE",
+      "changed_fields": [
+        "content"
+      ],
+      "old_values": null,
+      "new_values": {
+        "session_number": 5
+      },
+      "timestamp": "2026-12-17T05:30:13.430Z",
+      "request_id": "e3456561-2055-4757-ab71-822d68290d41",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b237369cb631a8a2b068d02",
+      "event_id": "cedd2eaa-3390-435b-aa26-3b48b0f12303",
+      "action": "UPDATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "changed_fields": [
+        "attendance_status",
+        "scheduled_date"
+      ],
+      "entity_id": "4c9f3883-1644-4ef7-a63a-f0f70d5250e6",
+      "entity_type": "physio_sessions",
+      "new_values": {
+        "session_number": 5,
+        "attendance_status": "Missed"
+      },
+      "old_values": {
+        "attendance_status": "Scheduled"
+      },
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "request_id": "e3456561-2055-4757-ab71-822d68290d41",
+      "timestamp": "2026-12-17T05:30:15.919Z",
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7"
+    },
+    {
+      "_id": "6b237907cb631a8a2b068d03",
+      "event_id": "a751ec99-b368-4ddf-a740-cf79b208dac2",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "changed_fields": [
+        "treatment_name",
+        "total_sessions",
+        "package_fee",
+        "discount_amount"
+      ],
+      "entity_id": "73dc5511-b840-485e-b868-d57e3f6eae24",
+      "entity_type": "physio_treatment_plans",
+      "new_values": {
+        "net_amount": 6000,
+        "plan_number": "PHY-100004",
+        "total_sessions": 10
+      },
+      "old_values": null,
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "request_id": "0e231d6e-b1b2-440a-84a2-53d83aac6e5a",
+      "timestamp": "2026-12-17T05:54:13.980Z",
+      "treatment_id": "73dc5511-b840-485e-b868-d57e3f6eae24"
+    },
+    {
+      "_id": "6b237950cb631a8a2b068d04",
+      "event_id": "5643aa5d-6105-42a9-a2dc-af304927de75",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "f4ca961b-bcf7-4bc3-87c1-dddd45929674",
+      "changed_fields": [
+        "amount",
+        "payment_method"
+      ],
+      "entity_id": "721c28d9-66ae-4616-8cf1-13a46f39a166",
+      "entity_type": "payments",
+      "new_values": {
+        "amount": 5000,
+        "payment_number": "PAY-100003"
+      },
+      "old_values": null,
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "request_id": "b16bdb72-dd3e-45b2-881e-8246931f55a3",
+      "timestamp": "2026-12-17T05:55:27.881Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b237998cb631a8a2b068d05",
+      "event_id": "a75b3f3a-c14e-4671-9467-7fd5825b0f56",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": "de3e4a31-b8be-4d8f-a702-230fe3ad41aa",
+      "changed_fields": [
+        "refund_amount",
+        "status"
+      ],
+      "entity_id": "4d1b51cf-0c42-4597-a4ba-9d996c9135a8",
+      "entity_type": "refunds",
+      "new_values": {
+        "refund_amount": 5000,
+        "refund_number": "REF-100001"
+      },
+      "old_values": null,
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "request_id": "28a2405a-3b4d-4f54-8eca-08c8005bbebe",
+      "timestamp": "2026-12-17T05:56:38.836Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b265e8683955953c55c9f58",
+      "event_id": "faaf22c6-00bb-4bb7-8adf-4fe714ec83ec",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "employee_code",
+        "employee_type",
+        "designation"
+      ],
+      "entity_id": "50fa85ac-e2a6-4e42-ba02-4ccd38462416",
+      "entity_type": "employees",
+      "new_values": {
+        "employee_code": "EMP-01011",
+        "employee_type": "Nurse"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "c9ea714a-04c3-48ff-a603-b829294f0a78",
+      "timestamp": "2026-12-19T10:37:56.916Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b26601e83955953c55c9f59",
+      "event_id": "a99047fa-9a8b-447b-bca6-780a533f9831",
+      "action": "ATTENDANCE_MARKED",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "status",
+        "attendance_date"
+      ],
+      "entity_id": "182e6ef9-0791-4cc1-b6a4-e097f1d6d987",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "status": "Present",
+        "attendance_date": "2026-12-19"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "d1dfc31d-2116-41b8-b379-14c445564a53",
+      "timestamp": "2026-12-19T10:44:44.711Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b26605d83955953c55c9f5a",
+      "event_id": "6b3c66b2-877f-43e9-a083-389840b1a26b",
+      "action": "ATTENDANCE_CHECKOUT",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "check_out_time"
+      ],
+      "entity_id": "182e6ef9-0791-4cc1-b6a4-e097f1d6d987",
+      "entity_type": "employee_attendance",
+      "new_values": {
+        "check_out_time": "2026-12-19T10:45:48.262Z",
+        "attendance_date": "2026-12-19"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "f2277070-0e1d-4950-81ad-f7ce69f165b5",
+      "timestamp": "2026-12-19T10:45:48.872Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b26651383955953c55c9f5b",
+      "event_id": "edb9fa1a-52c6-4001-8f45-034bf257bee3",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "employee_code",
+        "employee_type",
+        "designation"
+      ],
+      "entity_id": "46ab2520-e63e-4757-bb53-dcd41ec9413c",
+      "entity_type": "employees",
+      "new_values": {
+        "employee_code": "EMP-01012",
+        "employee_type": "Nurse"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "fc4f325c-d7b5-476e-ab0a-5b59d2d0fe21",
+      "timestamp": "2026-12-19T11:05:53.392Z",
+      "treatment_id": null
+    },
+    {
+      "_id": "6b27703bb715131ab0a976ae",
+      "event_id": "6b60c552-2a88-417d-8483-02cf571e1197",
+      "actor_id": "0f6a72ef-4fc8-4c58-b363-0dbc9096b93e",
+      "actor_role": "Nurse",
+      "actor_name": "Nurse1 N",
+      "entity_type": "ipd_daily_care_logs",
+      "entity_id": "9f0012ea-37fb-437d-993a-86909bed6326",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "treatment_id": null,
+      "billing_id": null,
+      "action": "CREATE",
+      "changed_fields": [
+        "day_number",
+        "observations",
+        "pain_score"
+      ],
+      "old_values": null,
+      "new_values": {
+        "day_number": 1,
+        "pain_score": 3
+      },
+      "timestamp": "2026-12-20T06:05:47.812Z",
+      "request_id": "3c0e34bf-65d0-425f-816d-ba21d4225832",
+      "additional_metadata": null
+    },
+    {
+      "_id": "6b27758adb178d7bf4fdfda5",
+      "event_id": "01d5c98c-e5d9-4df6-85ef-123bb4d79420",
+      "action": "CREATE",
+      "actor_id": "a749c7c0-4f14-4391-95be-b8a95e0948ed",
+      "actor_name": "Darsini CS",
+      "actor_role": "Admin",
+      "additional_metadata": null,
+      "billing_id": null,
+      "changed_fields": [
+        "employee_code",
+        "employee_type",
+        "designation"
+      ],
+      "entity_id": "fc82dbc8-9941-478e-b152-3ecf9aad8ebe",
+      "entity_type": "employees",
+      "new_values": {
+        "employee_code": "EMP-01013",
+        "employee_type": "Nurse"
+      },
+      "old_values": null,
+      "patient_id": null,
+      "request_id": "f065c3f9-63ac-4dda-89fd-3be130d11216",
+      "timestamp": "2026-12-20T06:28:25.650Z",
+      "treatment_id": null
+    }
+  ],
+  "clinical_and_general_notes": [
+    {
+      "_id": "6b1f7f73c65727bbe17587e3",
+      "note_id": "f12fdb23-e069-4684-ba27-625d73c23758",
+      "note_type": "physio_session",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "nurse_id": null,
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "session_id": null,
+      "billing_id": null,
+      "opd_visit_id": null,
+      "ipd_admission_id": null,
+      "author_id": "89d7b6ec-1ba8-42b8-b227-6756c98fe3b7",
+      "author_name": "Arun Kumar",
+      "author_role": "Doctor",
+      "title": "Session #4 Progress",
+      "content": "Knee flexion improved to 110 deg. Completed straight leg raises and stationary cycling.",
+      "attachments": [],
+      "created_by": null,
+      "updated_by": null,
+      "created_at": "2026-12-14T05:32:35.118Z",
+      "updated_at": "2026-12-14T05:32:35.118Z"
+    },
+    {
+      "_id": "6b20105629131d28f743745d",
+      "note_id": "a7bc7db5-cc14-4a40-a0e5-5613c8597257",
+      "note_type": "physio_session",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "nurse_id": null,
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "session_id": "4f21ca44-41d2-4f6f-bca5-ae37f0a6429c",
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "opd_visit_id": null,
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Session #1 Note",
+      "content": "mmm",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:47.009Z",
+      "updated_at": "2026-12-14T15:50:47.009Z"
+    },
+    {
+      "_id": "6b20105729131d28f743745f",
+      "note_id": "fe5371dc-dff3-4782-b826-fdcdbfc2ad80",
+      "note_type": "physio_session",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "nurse_id": null,
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "session_id": "4f21ca44-41d2-4f6f-bca5-ae37f0a6429c",
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "opd_visit_id": null,
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Session #1 Note",
+      "content": "mmm",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:47.490Z",
+      "updated_at": "2026-12-14T15:50:47.490Z"
+    },
+    {
+      "_id": "6b20105929131d28f7437465",
+      "note_id": "89cd4ce5-9bfb-4365-9167-78b017e3939c",
+      "note_type": "physio_session",
+      "patient_id": "b5b0680e-2fda-4cdd-9089-0e61a7c4ebff",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "nurse_id": null,
+      "treatment_id": "2f2057a5-270c-4766-87f9-cb7ba9a84958",
+      "session_id": "4f21ca44-41d2-4f6f-bca5-ae37f0a6429c",
+      "billing_id": "0b3e500a-ebd6-4818-8448-25f24c2bba88",
+      "opd_visit_id": null,
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Session #1 Note",
+      "content": "mmm",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T15:50:49.303Z",
+      "updated_at": "2026-12-14T15:50:49.303Z"
+    },
+    {
+      "_id": "6b201c5d2cad66d48bdbe7e1",
+      "note_id": "fc90be20-d585-4134-b72f-5473291b16fa",
+      "note_type": "physio_session",
+      "patient_id": "a83d35fd-bf2f-47a9-adfb-6f8b96c325f7",
+      "doctor_id": "2a25819d-61c1-4e7c-939d-a5704aad285d",
+      "nurse_id": null,
+      "treatment_id": "2ecafdef-301d-4352-8f6c-7e023008e8f7",
+      "session_id": "4c9f3883-1644-4ef7-a63a-f0f70d5250e6",
+      "billing_id": "95b6925e-fa07-4352-a968-a0108e161a61",
+      "opd_visit_id": null,
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Session #5 Note",
+      "content": "ooo",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-14T16:42:05.638Z",
+      "updated_at": "2026-12-17T05:30:13.409Z"
+    },
+    {
+      "_id": "6b20d921a07d969770e589f8",
+      "note_id": "2f57e01f-01c9-4a7e-8ef9-cf5e049938db",
+      "note_type": "consultation",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "nurse_id": null,
+      "treatment_id": null,
+      "session_id": null,
+      "billing_id": null,
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Consultation Clinical Note",
+      "content": "Hot pack, core stability exercises, follow-up in 1 week.ppppppppppppp",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:29.702Z",
+      "updated_at": "2026-12-15T06:07:29.702Z"
+    },
+    {
+      "_id": "6b20d922a07d969770e589fc",
+      "note_id": "7b64c0b5-359c-4cde-af9c-9d8c3692100e",
+      "note_type": "consultation",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "nurse_id": null,
+      "treatment_id": null,
+      "session_id": null,
+      "billing_id": null,
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Consultation Clinical Note",
+      "content": "Hot pack, core stability exercises, follow-up in 1 week.ppppppppppppp",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:30.286Z",
+      "updated_at": "2026-12-15T06:07:30.286Z"
+    },
+    {
+      "_id": "6b20d923a07d969770e58a00",
+      "note_id": "c5e01bb5-02a9-454f-a53d-9518fb3fe196",
+      "note_type": "consultation",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "nurse_id": null,
+      "treatment_id": null,
+      "session_id": null,
+      "billing_id": null,
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Consultation Clinical Note",
+      "content": "Hot pack, core stability exercises, follow-up in 1 week.ppppppppppppp",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:31.207Z",
+      "updated_at": "2026-12-15T06:07:31.207Z"
+    },
+    {
+      "_id": "6b20d923a07d969770e58a04",
+      "note_id": "d7307d6e-93c9-4e7a-862b-3ba1507a2118",
+      "note_type": "consultation",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "nurse_id": null,
+      "treatment_id": null,
+      "session_id": null,
+      "billing_id": null,
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Consultation Clinical Note",
+      "content": "Hot pack, core stability exercises, follow-up in 1 week.ppppppppppppp",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:31.944Z",
+      "updated_at": "2026-12-15T06:07:31.944Z"
+    },
+    {
+      "_id": "6b20d931a07d969770e58a16",
+      "note_id": "bfdafb0e-0e4e-4cb0-8f6b-6519d06a7155",
+      "note_type": "consultation",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "nurse_id": null,
+      "treatment_id": null,
+      "session_id": null,
+      "billing_id": null,
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Consultation Clinical Note",
+      "content": "Hot pack, core stability exercises, follow-up in 1 week.llllllllllll",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:45.823Z",
+      "updated_at": "2026-12-15T06:07:45.823Z"
+    },
+    {
+      "_id": "6b20d933a07d969770e58a1a",
+      "note_id": "2277deff-6fc0-448b-87d4-0347324c10d3",
+      "note_type": "consultation",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "nurse_id": null,
+      "treatment_id": null,
+      "session_id": null,
+      "billing_id": null,
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Vignesh Rao",
+      "author_role": "Admin",
+      "title": "Consultation Clinical Note",
+      "content": "Hot pack, core stability exercises, follow-up in 1 week.llllllllllll",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-15T06:07:47.947Z",
+      "updated_at": "2026-12-15T06:07:47.947Z"
+    },
+    {
+      "_id": "6b22b730580308b0766d909f",
+      "note_id": "f3b2f6b8-cbce-4bd7-a032-0540976971dd",
+      "note_type": "consultation",
+      "patient_id": "17dd9ba1-795e-4a44-ba5e-2cf8b716111c",
+      "doctor_id": "5be1eb7d-3ae8-4d01-abbb-2e57df87c1d0",
+      "nurse_id": null,
+      "treatment_id": null,
+      "session_id": null,
+      "billing_id": null,
+      "opd_visit_id": "da4b39c4-b079-4a19-b03b-8c29b3efcc86",
+      "ipd_admission_id": null,
+      "author_id": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "author_name": "Darsini CS",
+      "author_role": "Admin",
+      "title": "Consultation Clinical Note",
+      "content": "Hot pack, core stability exercises, follow-up in 1 week.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "attachments": [],
+      "created_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "updated_by": "647c84ba-d8c2-4a3b-88b3-3bfa60954cd1",
+      "created_at": "2026-12-16T16:07:12.473Z",
+      "updated_at": "2026-12-16T16:07:12.473Z"
+    }
+  ]
+}

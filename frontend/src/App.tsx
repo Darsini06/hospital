@@ -10,6 +10,7 @@ import { ConsultationsPage } from "./pages/ConsultationsPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { DoctorsPage } from "./pages/DoctorsPage";
 import { FinancePage } from "./pages/FinancePage";
+import { HospitalConfigPage } from "./pages/HospitalConfigPage";
 import { HrPage } from "./pages/HrPage";
 import { IpdPage } from "./pages/IpdPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -42,7 +43,7 @@ function ErpRouter() {
 
   const renderPage = () => {
     const navItem = ALL_NAV_ITEMS.find((i) => i.id === activePage);
-    if (navItem && !canAccessNavPage(navItem.id, navItem.perm, can)) {
+    if (navItem && !canAccessNavPage(navItem.id, navItem.perm, can, user.hierarchy?.tier)) {
       return (
         <div className="card">
           <h3 className="card-title">Access Restricted</h3>
@@ -62,7 +63,7 @@ function ErpRouter() {
       case "patients":
         return <PatientsPage />;
       case "patients-consultations":
-        return <ConsultationsPage />;
+        return <ConsultationsPage onNavigate={setActivePage} />;
       case "doctors":
         return <DoctorsPage mode="doctors" />;
       case "doctors-schedules":
@@ -88,13 +89,16 @@ function ErpRouter() {
       case "finance-accounts":
         return <FinancePage mode="accounts" />;
       case "hr":
-        return <HrPage mode="staff" />;
       case "hr-permissions":
         return <HrPage mode="permissions" />;
       case "hr-leaves":
         return <HrPage mode="leaves" />;
       case "hr-payroll":
         return <HrPage mode="payroll" />;
+      case "my-salary-slips":
+        return <HrPage mode="my-slips" />;
+      case "hospital-config":
+        return <HospitalConfigPage />;
       case "audit-events":
         return <AuditPage mode="events" />;
       case "audit-notes":

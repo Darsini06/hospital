@@ -20,12 +20,19 @@ export async function generateNextCode(
   column: string,
   prefix: string,
   padWidth = 6,
-  startNum = 100001
+  startNum = 100001,
+  hospitalId?: string
 ): Promise<string> {
-  const rows = await tx.$queryRawUnsafe<Array<{ max_code: string | null }>>(
-    `SELECT MAX(${column}) AS max_code FROM ${table} WHERE ${column} LIKE $1`,
-    `${prefix}-%`
-  );
+  const rows = hospitalId
+    ? await tx.$queryRawUnsafe<Array<{ max_code: string | null }>>(
+        `SELECT MAX(${column}) AS max_code FROM physio_erp.${table} WHERE hospital_id = $1::uuid AND ${column} LIKE $2`,
+        hospitalId,
+        `${prefix}-%`
+      )
+    : await tx.$queryRawUnsafe<Array<{ max_code: string | null }>>(
+        `SELECT MAX(${column}) AS max_code FROM physio_erp.${table} WHERE ${column} LIKE $1`,
+        `${prefix}-%`
+      );
   const maxCode = rows[0]?.max_code;
   let nextNumber = startNum;
   if (maxCode) {

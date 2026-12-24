@@ -110,22 +110,33 @@ let rolesSynced = false;
 export async function ensureHierarchyRoles(): Promise<void> {
   if (rolesSynced) return;
   for (const r of HIERARCHY_ROLE_DEFS) {
-    await prisma.role.upsert({
-      where: { code: r.code },
-      update: { permissions: r.permissions },
-      create: { ...r, is_system_role: true }
+    const existing = await prisma.role.findFirst({
+      where: { hospital_id: null, code: r.code }
     });
+    if (existing) {
+      await prisma.role.update({
+        where: { id: existing.id },
+        data: { permissions: r.permissions }
+      });
+    } else {
+      await prisma.role.create({
+        data: { ...r, hospital_id: null, is_system_role: true }
+      });
+    }
   }
   rolesSynced = true;
 }
 
-export async function buildOrgHierarchySnapshot() {
+export async function buildOrgHierarchySnapshot(hospitalId?: string) {
   await ensureHierarchyRoles();
   const [departments, employees] = await Promise.all([
-    prisma.department.findMany({ where: { is_active: true }, orderBy: { name: "asc" } }),
+    prisma.department.findMany({
+      where: { is_active: true, ...(hospitalId ? { hospital_id: hospitalId } : {}) },
+      orderBy: { name: "asc" }
+    }),
     prisma.employee.findMany({
       relationLoadStrategy: "join",
-      where: { status: { not: "Resigned" } },
+      where: { status: { not: "Resigned" }, ...(hospitalId ? { hospital_id: hospitalId } : {}) },
       include: {
         department: true,
         user_account: { include: { role: true } }

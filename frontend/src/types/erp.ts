@@ -52,6 +52,10 @@ export interface PermissionModuleDef {
 
 export interface AuthUser {
   userId: string;
+  hospitalId?: string;
+  hospitalCode?: string;
+  hospitalName?: string;
+  hospitalSize?: string;
   employeeId: string;
   employeeCode: string;
   employeeType?: string;
@@ -104,6 +108,16 @@ export interface PatientRecord {
   last_activity?: LastActivitySummary | null;
 }
 
+export interface TreatmentReportItem {
+  report_id: string;
+  title: string;
+  photo_data: string;
+  file_name?: string | null;
+  source?: string | null;
+  uploaded_at?: string;
+  uploaded_by?: string | null;
+}
+
 export interface PatientHistoryRecord {
   history_id: string;
   patient_id: string;
@@ -113,6 +127,7 @@ export interface PatientHistoryRecord {
   chronic_conditions: string[];
   past_surgeries: string[];
   current_medications: string[];
+  treatment_reports?: TreatmentReportItem[];
   summary_notes?: string | null;
   extended_profile?: Record<string, unknown> | null;
   updated_at?: string;
@@ -160,11 +175,13 @@ export interface PhysioSessionRecord {
   treatment_id: string;
   patient_id: string;
   doctor_id: string;
+  billing_id?: string | null;
   session_number: number;
   scheduled_date: string;
   attended_at?: string | null;
   attendance_status: string;
   mongo_note_id?: string | null;
+  invoice?: InvoiceRecord | null;
   patient?: PatientRecord;
   doctor?: DoctorRecord;
   treatment_plan?: { id: string; plan_number: string; treatment_name: string };

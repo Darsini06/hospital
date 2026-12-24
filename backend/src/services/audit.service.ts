@@ -11,6 +11,7 @@ import {
 import type { AuthenticatedUser } from "../types/auth.types";
 
 export interface AuditInput {
+  hospitalId?: string | null;
   actor?: AuthenticatedUser | null;
   entityType: string;
   entityId?: string | null;
@@ -34,6 +35,7 @@ export async function queueOutboxEvent(
 ): Promise<string> {
   const row = await tx.auditOutbox.create({
     data: {
+      hospital_id: input.hospitalId ?? input.actor?.hospitalId ?? null,
       actor_id: input.actor?.userId ?? null,
       actor_role: input.actor?.actorRole ?? "System",
       actor_name: input.actor?.fullName ?? "System",
@@ -62,6 +64,7 @@ export async function queueOutboxEvent(
 export async function recordMongoAudit(input: AuditInput): Promise<void> {
   if (mongoose.connection.readyState !== 1) return;
   await AuditEventModel.create({
+    hospital_id: input.hospitalId ?? input.actor?.hospitalId ?? null,
     event_id: crypto.randomUUID(),
     actor_id: input.actor?.userId ?? null,
     actor_role: input.actor?.actorRole ?? "System",
@@ -82,6 +85,7 @@ export async function recordMongoAudit(input: AuditInput): Promise<void> {
 }
 
 export async function logUserActivity(params: {
+  hospitalId?: string | null;
   userId?: string | null;
   userName?: string | null;
   actorRole: string;
@@ -93,6 +97,7 @@ export async function logUserActivity(params: {
 }): Promise<void> {
   if (mongoose.connection.readyState !== 1) return;
   await UserActivityLogModel.create({
+    hospital_id: params.hospitalId ?? null,
     event_id: crypto.randomUUID(),
     user_id: params.userId ?? null,
     user_name: params.userName ?? null,
@@ -133,6 +138,7 @@ export async function flushOutboxBatch(): Promise<number> {
           { event_id: evt.event_id },
           {
             $setOnInsert: {
+              hospital_id: evt.hospital_id ?? null,
               event_id: evt.event_id,
               actor_id: evt.actor_id,
               actor_role: evt.actor_role,

@@ -56,6 +56,7 @@ router.get(
         }),
         mongoose.connection.readyState === 1
           ? ApprovalRequestModel.countDocuments({
+              hospital_id: user.hospitalId,
               status: { $in: ["Pending", "Recommended"] },
               ...(user.hierarchy.rank >= 5
                 ? {}
@@ -66,6 +67,7 @@ router.get(
           : Promise.resolve(0),
         prisma.leaveRequest.count({
           where: {
+            hospital_id: user.hospitalId,
             status: "Pending",
             ...(user.hierarchy.rank >= 5
               ? {}
@@ -94,6 +96,7 @@ router.get(
     if (kind === "billing") {
       const [invStats, pendingInvoices, recentPayments, recentRefunds] = await Promise.all([
         prisma.invoice.findMany({
+          where: { hospital_id: user.hospitalId },
           select: {
             id: true,
             total_amount: true,
@@ -105,19 +108,21 @@ router.get(
         }),
         prisma.invoice.findMany({
           relationLoadStrategy: "join",
-          where: { status: { in: ["Issued", "Partially-Paid"] } },
+          where: { hospital_id: user.hospitalId, status: { in: ["Issued", "Partially-Paid"] } },
           include: { patient: true },
           orderBy: { invoice_date: "desc" },
           take: 8
         }),
         prisma.payment.findMany({
           relationLoadStrategy: "join",
+          where: { hospital_id: user.hospitalId },
           include: { invoice: true, patient: true },
           orderBy: { payment_date: "desc" },
           take: 6
         }),
         prisma.refund.findMany({
           relationLoadStrategy: "join",
+          where: { hospital_id: user.hospitalId },
           include: { invoice: true, patient: true },
           orderBy: { created_at: "desc" },
           take: 5
@@ -167,13 +172,13 @@ router.get(
     }
 
     if (kind === "doctor" || kind === "medical_ops") {
-      const doctorRec = await prisma.doctor.findFirst({ where: { employee_id: user.employeeId } });
+      const doctorRec = await prisma.doctor.findFirst({ where: { hospital_id: user.hospitalId, employee_id: user.employeeId } });
       const apptWhere =
         kind === "doctor" && doctorRec
-          ? { doctor_id: doctorRec.id, status: { not: "Cancelled" } }
-          : { status: { not: "Cancelled" } };
+          ? { hospital_id: user.hospitalId, doctor_id: doctorRec.id, status: { not: "Cancelled" } }
+          : { hospital_id: user.hospitalId, status: { not: "Cancelled" } };
       const planWhere =
-        kind === "doctor" && doctorRec ? { doctor_id: doctorRec.id } : {};
+        kind === "doctor" && doctorRec ? { hospital_id: user.hospitalId, doctor_id: doctorRec.id } : { hospital_id: user.hospitalId };
 
       const [appointments, plans, doctors, opdCount] = await Promise.all([
         prisma.appointment.findMany({
@@ -192,11 +197,15 @@ router.get(
         }),
         prisma.doctor.findMany({
           relationLoadStrategy: "join",
+          where: { hospital_id: user.hospitalId },
           include: { employee: true, department: true, schedules: { where: { is_active: true }, take: 1 } }
         }),
-        prisma.opdVisit.count(
-          kind === "doctor" && doctorRec ? { where: { doctor_id: doctorRec.id } } : undefined
-        )
+        prisma.opdVisit.count({
+          where: {
+            hospital_id: user.hospitalId,
+            ...(kind === "doctor" && doctorRec ? { doctor_id: doctorRec.id } : {})
+          }
+        })
       ]);
 
       const todayAppts = appointments.filter(
@@ -239,7 +248,7 @@ router.get(
       const [admissions, beds, vitalsCount, careLogsCount] = await Promise.all([
         prisma.ipdAdmission.findMany({
           relationLoadStrategy: "join",
-          where: { status: "Admitted" },
+          where: { hospital_id: user.hospitalId, status: "Admitted" },
           include: {
             patient: true,
             department: true,
@@ -250,13 +259,13 @@ router.get(
         }),
         prisma.bed.findMany({
           relationLoadStrategy: "join",
-          where: { is_active: true },
+          where: { hospital_id: user.hospitalId, is_active: true },
           include: { room: { include: { ward: true } } },
           orderBy: { bed_number: "asc" }
         }),
-        prisma.patientVitals.count(),
+        prisma.patientVitals.count({ where: { hospital_id: user.hospitalId } }),
         mongoose.connection.readyState === 1
-          ? (await import("../models/mongo.models")).IpdDailyCareLogModel.countDocuments()
+          ? (await import("../models/mongo.models")).IpdDailyCareLogModel.countDocuments({ hospital_id: user.hospitalId })
           : Promise.resolve(0)
       ]);
 
@@ -284,19 +293,20 @@ router.get(
 
     if (kind === "receptionist") {
       const [activePatients, appointments, doctors, issuedInvoices] = await Promise.all([
-        prisma.patient.count({ where: { is_active: true } }),
+        prisma.patient.count({ where: { hospital_id: user.hospitalId, is_active: true } }),
         prisma.appointment.findMany({
           relationLoadStrategy: "join",
-          where: { status: { not: "Cancelled" } },
+          where: { hospital_id: user.hospitalId, status: { not: "Cancelled" } },
           include: { patient: true, doctor: { include: { employee: true } }, department: true },
           orderBy: [{ appointment_date: "desc" }, { token_number: "asc" }],
           take: 10
         }),
         prisma.doctor.findMany({
           relationLoadStrategy: "join",
+          where: { hospital_id: user.hospitalId },
           include: { employee: true, department: true, schedules: { where: { is_active: true }, take: 1 } }
         }),
-        prisma.invoice.count({ where: { status: { in: ["Issued", "Partially-Paid"] } } })
+        prisma.invoice.count({ where: { hospital_id: user.hospitalId, status: { in: ["Issued", "Partially-Paid"] } } })
       ]);
 
       res.json({
@@ -331,25 +341,27 @@ router.get(
       const [txList, accountsCount, deptRevRows, totalRefunds] = await Promise.all([
         prisma.financialTransaction.findMany({
           relationLoadStrategy: "join",
+          where: { hospital_id: user.hospitalId },
           include: { account: true, department: true },
           orderBy: { transaction_date: "desc" },
           take: 10
         }),
-        prisma.financialAccount.count({ where: { is_active: true } }),
+        prisma.financialAccount.count({ where: { hospital_id: user.hospitalId, is_active: true } }),
         prisma.$queryRaw<DeptRevRow[]>`
           SELECT d.id, d.name,
                  COALESCE(SUM(CASE WHEN ft.transaction_type = 'Income' THEN ft.amount ELSE 0 END), 0) AS amount
           FROM departments d
-          LEFT JOIN financial_transactions ft ON ft.department_id = d.id
-          WHERE d.is_active = TRUE
+          LEFT JOIN financial_transactions ft ON ft.department_id = d.id AND ft.hospital_id = ${user.hospitalId}::uuid
+          WHERE d.hospital_id = ${user.hospitalId}::uuid AND d.is_active = TRUE
           GROUP BY d.id, d.name
           ORDER BY d.name
         `,
-        prisma.refund.aggregate({ _sum: { refund_amount: true } })
+        prisma.refund.aggregate({ where: { hospital_id: user.hospitalId }, _sum: { refund_amount: true } })
       ]);
 
       const allTx = await prisma.financialTransaction.groupBy({
         by: ["transaction_type"],
+        where: { hospital_id: user.hospitalId },
         _sum: { amount: true }
       });
       const totalIncome = Number(allTx.find((t) => t.transaction_type === "Income")?._sum.amount ?? 0);
@@ -379,22 +391,25 @@ router.get(
     if (kind === "hr") {
       const [activeStaff, todayAttendanceRows, pendingLeaves, scheduledShifts, latestPayroll] =
         await Promise.all([
-          prisma.employee.count({ where: { status: "Active" } }),
+          prisma.employee.count({ where: { hospital_id: user.hospitalId, status: "Active" } }),
           prisma.employeeAttendance.findMany({
             relationLoadStrategy: "join",
-            where: { attendance_date: todayDate },
+            where: { hospital_id: user.hospitalId, attendance_date: todayDate },
             include: { employee: { include: { department: true } } },
             orderBy: { check_in_time: "desc" }
           }),
           prisma.leaveRequest.findMany({
             relationLoadStrategy: "join",
-            where: { status: "Pending" },
+            where: { hospital_id: user.hospitalId, status: "Pending" },
             include: { employee: true, leave_type: true },
             orderBy: { created_at: "desc" },
             take: 8
           }),
-          prisma.shiftSchedule.count({ where: { shift_date: todayDate } }),
-          prisma.payrollRun.findFirst({ orderBy: [{ payroll_year: "desc" }, { payroll_month: "desc" }] })
+          prisma.shiftSchedule.count({ where: { hospital_id: user.hospitalId, shift_date: todayDate } }),
+          prisma.payrollRun.findFirst({
+            where: { hospital_id: user.hospitalId },
+            orderBy: [{ payroll_year: "desc" }, { payroll_month: "desc" }]
+          })
         ]);
 
       res.json({
@@ -423,12 +438,12 @@ router.get(
       const [appointments, scheduledShifts] = await Promise.all([
         prisma.appointment.findMany({
           relationLoadStrategy: "join",
-          where: { status: { not: "Cancelled" } },
+          where: { hospital_id: user.hospitalId, status: { not: "Cancelled" } },
           include: { patient: true, doctor: { include: { employee: true } }, department: true },
           orderBy: [{ appointment_date: "desc" }, { token_number: "asc" }],
           take: 10
         }),
-        prisma.shiftSchedule.count({ where: { shift_date: todayDate } })
+        prisma.shiftSchedule.count({ where: { hospital_id: user.hospitalId, shift_date: todayDate } })
       ]);
 
       res.json({
@@ -454,29 +469,30 @@ router.get(
     const [countsRows, deptRevRows, doctors, mongoData] = await Promise.all([
       prisma.$queryRaw<DashboardCountRow[]>`
         SELECT
-          (SELECT COUNT(*) FROM patients) AS total_patients,
-          (SELECT COUNT(*) FROM patients WHERE is_active = TRUE) AS active_patients,
-          (SELECT COUNT(*) FROM appointments WHERE status <> 'Cancelled') AS active_appointments,
-          (SELECT COUNT(*) FROM physio_treatment_plans) AS total_plans,
-          (SELECT COUNT(*) FROM physio_sessions) AS total_sessions,
-          (SELECT COUNT(*) FROM physio_sessions WHERE attendance_status = 'Attended') AS attended_sessions,
-          (SELECT COUNT(*) FROM ipd_admissions WHERE status = 'Admitted') AS active_ipd,
-          (SELECT COUNT(*) FROM beds WHERE is_active = TRUE) AS total_beds,
-          (SELECT COUNT(*) FROM beds WHERE is_active = TRUE AND status = 'Available') AS available_beds,
-          COALESCE((SELECT SUM(amount) FROM financial_transactions WHERE transaction_type = 'Income'), 0) AS total_income,
-          COALESCE((SELECT SUM(amount) FROM financial_transactions WHERE transaction_type = 'Expense'), 0) AS total_expense
+          (SELECT COUNT(*) FROM patients WHERE hospital_id = ${user.hospitalId}::uuid) AS total_patients,
+          (SELECT COUNT(*) FROM patients WHERE hospital_id = ${user.hospitalId}::uuid AND is_active = TRUE) AS active_patients,
+          (SELECT COUNT(*) FROM appointments WHERE hospital_id = ${user.hospitalId}::uuid AND status <> 'Cancelled') AS active_appointments,
+          (SELECT COUNT(*) FROM physio_treatment_plans WHERE hospital_id = ${user.hospitalId}::uuid) AS total_plans,
+          (SELECT COUNT(*) FROM physio_sessions WHERE hospital_id = ${user.hospitalId}::uuid) AS total_sessions,
+          (SELECT COUNT(*) FROM physio_sessions WHERE hospital_id = ${user.hospitalId}::uuid AND attendance_status = 'Attended') AS attended_sessions,
+          (SELECT COUNT(*) FROM ipd_admissions WHERE hospital_id = ${user.hospitalId}::uuid AND status = 'Admitted') AS active_ipd,
+          (SELECT COUNT(*) FROM beds WHERE hospital_id = ${user.hospitalId}::uuid AND is_active = TRUE) AS total_beds,
+          (SELECT COUNT(*) FROM beds WHERE hospital_id = ${user.hospitalId}::uuid AND is_active = TRUE AND status = 'Available') AS available_beds,
+          COALESCE((SELECT SUM(amount) FROM financial_transactions WHERE hospital_id = ${user.hospitalId}::uuid AND transaction_type = 'Income'), 0) AS total_income,
+          COALESCE((SELECT SUM(amount) FROM financial_transactions WHERE hospital_id = ${user.hospitalId}::uuid AND transaction_type = 'Expense'), 0) AS total_expense
       `,
       prisma.$queryRaw<DeptRevRow[]>`
         SELECT d.id, d.name,
                COALESCE(SUM(CASE WHEN ft.transaction_type = 'Income' THEN ft.amount ELSE 0 END), 0) AS amount
         FROM departments d
-        LEFT JOIN financial_transactions ft ON ft.department_id = d.id
-        WHERE d.is_clinical = TRUE AND d.is_active = TRUE
+        LEFT JOIN financial_transactions ft ON ft.department_id = d.id AND ft.hospital_id = ${user.hospitalId}::uuid
+        WHERE d.hospital_id = ${user.hospitalId}::uuid AND d.is_clinical = TRUE AND d.is_active = TRUE
         GROUP BY d.id, d.name
         ORDER BY d.name
       `,
       prisma.doctor.findMany({
         relationLoadStrategy: "join",
+        where: { hospital_id: user.hospitalId },
         include: {
           employee: true,
           department: true,
@@ -486,8 +502,8 @@ router.get(
       }),
       canAudit && mongoose.connection.readyState === 1
         ? Promise.all([
-            AuditEventModel.find().sort({ timestamp: -1 }).limit(6).lean(),
-            AuditEventModel.countDocuments()
+            AuditEventModel.find({ hospital_id: user.hospitalId }).sort({ timestamp: -1 }).limit(6).lean(),
+            AuditEventModel.countDocuments({ hospital_id: user.hospitalId })
           ])
         : Promise.resolve([[], 0] as const)
     ]);

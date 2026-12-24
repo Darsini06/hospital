@@ -12,13 +12,20 @@ export function createApp() {
   const app = express();
 
   app.use(helmet());
+  const allowedOrigins = Array.from(
+    new Set([
+      ...env.CORS_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean),
+      "http://localhost:5174",
+      "http://127.0.0.1:5174"
+    ])
+  );
   app.use(
     cors({
-      origin: env.CORS_ORIGIN.split(",").map((s) => s.trim()),
+      origin: allowedOrigins,
       credentials: true
     })
   );
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: "10mb" }));
   app.use(attachRequestId);
 
   app.use(

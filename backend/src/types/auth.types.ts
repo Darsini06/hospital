@@ -16,6 +16,10 @@ export type ActorRole =
 
 export interface AuthenticatedUser {
   userId: string;
+  hospitalId: string;
+  hospitalCode: string;
+  hospitalName: string;
+  hospitalSize: string;
   employeeId: string;
   employeeCode: string;
   employeeType: string;

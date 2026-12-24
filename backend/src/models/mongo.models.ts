@@ -25,6 +25,7 @@ export const NOTE_TYPES = [
 
 // 1. audit_events — Role-Filterable Create, Update & Delete History
 export interface IAuditEvent extends Document {
+  hospital_id?: string | null;
   event_id: string;
   actor_id?: string | null;
   actor_role: (typeof ACTOR_ROLES)[number];
@@ -45,6 +46,7 @@ export interface IAuditEvent extends Document {
 
 const auditEventSchema = new Schema<IAuditEvent>(
   {
+    hospital_id: { type: String, default: null, index: true },
     event_id: { type: String, required: true, unique: true },
     actor_id: { type: String, default: null },
     actor_role: { type: String, enum: ACTOR_ROLES, required: true },
@@ -73,6 +75,7 @@ auditEventSchema.index({ billing_id: 1, timestamp: -1 });
 
 // 2. clinical_and_general_notes — All Clinical, Physio & General Notes
 export interface IClinicalNote extends Document {
+  hospital_id?: string | null;
   note_id: string;
   note_type: (typeof NOTE_TYPES)[number];
   patient_id?: string | null;
@@ -97,6 +100,7 @@ export interface IClinicalNote extends Document {
 
 const clinicalNoteSchema = new Schema<IClinicalNote>(
   {
+    hospital_id: { type: String, default: null, index: true },
     note_id: { type: String, required: true, unique: true },
     note_type: { type: String, enum: NOTE_TYPES, required: true },
     patient_id: { type: String, default: null },
@@ -127,7 +131,18 @@ clinicalNoteSchema.index({ treatment_id: 1, session_id: 1 });
 clinicalNoteSchema.index({ ipd_admission_id: 1, created_at: -1 });
 
 // 3. patient_medical_histories — Patient Medical History & Extended Details
+export interface ITreatmentReportItem {
+  report_id: string;
+  title: string;
+  photo_data: string;
+  file_name?: string | null;
+  source?: string | null;
+  uploaded_at: Date;
+  uploaded_by?: string | null;
+}
+
 export interface IPatientMedicalHistory extends Document {
+  hospital_id?: string | null;
   history_id: string;
   patient_id: string;
   uhid: string;
@@ -137,6 +152,7 @@ export interface IPatientMedicalHistory extends Document {
   current_medications: string[];
   family_history: string[];
   immunizations: string[];
+  treatment_reports: ITreatmentReportItem[];
   extended_profile?: Record<string, unknown> | null;
   summary_notes?: string | null;
   recorded_by?: string | null;
@@ -145,8 +161,22 @@ export interface IPatientMedicalHistory extends Document {
   updated_at: Date;
 }
 
+const treatmentReportSubSchema = new Schema<ITreatmentReportItem>(
+  {
+    report_id: { type: String, required: true },
+    title: { type: String, required: true },
+    photo_data: { type: String, required: true },
+    file_name: { type: String, default: null },
+    source: { type: String, default: null },
+    uploaded_at: { type: Date, required: true, default: Date.now },
+    uploaded_by: { type: String, default: null }
+  },
+  { _id: false }
+);
+
 const patientMedicalHistorySchema = new Schema<IPatientMedicalHistory>(
   {
+    hospital_id: { type: String, default: null, index: true },
     history_id: { type: String, required: true, unique: true },
     patient_id: { type: String, required: true, unique: true },
     uhid: { type: String, required: true, index: true },
@@ -156,6 +186,7 @@ const patientMedicalHistorySchema = new Schema<IPatientMedicalHistory>(
     current_medications: { type: [String], default: [] },
     family_history: { type: [String], default: [] },
     immunizations: { type: [String], default: [] },
+    treatment_reports: { type: [treatmentReportSubSchema], default: [] },
     extended_profile: { type: Schema.Types.Mixed, default: {} },
     summary_notes: { type: String, default: null },
     recorded_by: { type: String, default: null },
@@ -170,6 +201,7 @@ const patientMedicalHistorySchema = new Schema<IPatientMedicalHistory>(
 
 // 4. ipd_daily_care_logs — Multi-day Bed Stay Nursing & Treatment Logs
 export interface IIpdDailyCareLog extends Document {
+  hospital_id?: string | null;
   log_id: string;
   ipd_admission_id: string;
   bed_id?: string | null;
@@ -193,6 +225,7 @@ export interface IIpdDailyCareLog extends Document {
 
 const ipdDailyCareLogSchema = new Schema<IIpdDailyCareLog>(
   {
+    hospital_id: { type: String, default: null, index: true },
     log_id: { type: String, required: true, unique: true },
     ipd_admission_id: { type: String, required: true },
     bed_id: { type: String, default: null },
@@ -222,6 +255,7 @@ ipdDailyCareLogSchema.index({ patient_id: 1, log_date: -1 });
 
 // 5. user_activity_logs — Login, Logout & Module Access
 export interface IUserActivityLog extends Document {
+  hospital_id?: string | null;
   event_id: string;
   user_id?: string | null;
   user_name?: string | null;
@@ -236,6 +270,7 @@ export interface IUserActivityLog extends Document {
 
 const userActivityLogSchema = new Schema<IUserActivityLog>(
   {
+    hospital_id: { type: String, default: null, index: true },
     event_id: { type: String, required: true, unique: true },
     user_id: { type: String, default: null },
     user_name: { type: String, default: null },
@@ -254,6 +289,7 @@ userActivityLogSchema.index({ actor_role: 1, action: 1, timestamp: -1 });
 
 // 6. system_event_logs — Worker Syncs & Background Jobs (180-day TTL)
 export interface ISystemEventLog extends Document {
+  hospital_id?: string | null;
   event_id: string;
   entity_type: string;
   entity_id?: string | null;
@@ -265,6 +301,7 @@ export interface ISystemEventLog extends Document {
 
 const systemEventLogSchema = new Schema<ISystemEventLog>(
   {
+    hospital_id: { type: String, default: null, index: true },
     event_id: { type: String, required: true, unique: true },
     entity_type: { type: String, required: true },
     entity_id: { type: String, default: null },
@@ -278,6 +315,7 @@ const systemEventLogSchema = new Schema<ISystemEventLog>(
 
 // 7. error_logs — Failed Operations & Exceptions (180-day TTL)
 export interface IErrorLog extends Document {
+  hospital_id?: string | null;
   event_id: string;
   user_id?: string | null;
   actor_role?: string | null;
@@ -291,6 +329,7 @@ export interface IErrorLog extends Document {
 
 const errorLogSchema = new Schema<IErrorLog>(
   {
+    hospital_id: { type: String, default: null, index: true },
     event_id: { type: String, required: true, unique: true },
     user_id: { type: String, default: null },
     actor_role: { type: String, default: null },
@@ -305,10 +344,12 @@ const errorLogSchema = new Schema<IErrorLog>(
 );
 
 export const APPROVAL_REQUEST_TYPES = [
-  "DELETION",
+  "LEAVE_REQUEST",
   "ATTENDANCE_CORRECTION",
   "SHIFT_CHANGE",
+  "STAFF_ADDITION",
   "PROMOTION",
+  "DELETION",
   "ACCOUNT_CHANGE"
 ] as const;
 
@@ -317,6 +358,9 @@ export interface IApprovalStepRecord {
   tier: string;
   role_label: string;
   action_label: string;
+  expected_approver_id?: string | null;
+  expected_approver_name?: string | null;
+  escalated_from_id?: string | null;
   status: "Pending" | "Recommended" | "Approved" | "Rejected";
   acted_by_id?: string | null;
   acted_by_name?: string | null;
@@ -325,6 +369,7 @@ export interface IApprovalStepRecord {
 }
 
 export interface IApprovalRequest extends Document {
+  hospital_id?: string | null;
   request_id: string;
   request_type: (typeof APPROVAL_REQUEST_TYPES)[number];
   requester_employee_id: string;
@@ -340,6 +385,8 @@ export interface IApprovalRequest extends Document {
   payload?: Record<string, unknown> | null;
   approval_chain: IApprovalStepRecord[];
   current_step: number;
+  next_approver_id?: string | null;
+  next_approver_name?: string | null;
   status: "Pending" | "Recommended" | "Approved" | "Rejected";
   created_at: Date;
   updated_at: Date;
@@ -351,6 +398,9 @@ const approvalStepSchema = new Schema<IApprovalStepRecord>(
     tier: { type: String, required: true },
     role_label: { type: String, required: true },
     action_label: { type: String, required: true },
+    expected_approver_id: { type: String, default: null },
+    expected_approver_name: { type: String, default: null },
+    escalated_from_id: { type: String, default: null },
     status: {
       type: String,
       enum: ["Pending", "Recommended", "Approved", "Rejected"],
@@ -366,6 +416,7 @@ const approvalStepSchema = new Schema<IApprovalStepRecord>(
 
 const approvalRequestSchema = new Schema<IApprovalRequest>(
   {
+    hospital_id: { type: String, default: null, index: true },
     request_id: { type: String, required: true, unique: true },
     request_type: { type: String, enum: APPROVAL_REQUEST_TYPES, required: true },
     requester_employee_id: { type: String, required: true },
@@ -381,6 +432,8 @@ const approvalRequestSchema = new Schema<IApprovalRequest>(
     payload: { type: Schema.Types.Mixed, default: null },
     approval_chain: { type: [approvalStepSchema], default: [] },
     current_step: { type: Number, default: 1 },
+    next_approver_id: { type: String, default: null },
+    next_approver_name: { type: String, default: null },
     status: {
       type: String,
       enum: ["Pending", "Recommended", "Approved", "Rejected"],
@@ -406,6 +459,7 @@ export const CONSULTATION_STATUSES = [
 ] as const;
 
 export interface IConsultationBooking extends Document {
+  hospital_id?: string | null;
   consultation_id: string;
   consultation_code: string;
   lead_id?: string | null;
@@ -427,6 +481,15 @@ export interface IConsultationBooking extends Document {
   treatments_planned?: string | null;
   consultation_fee?: string | null;
   notes?: string | null;
+  treatment_history_photo?: string | null;
+  treatment_history_photo_name?: string | null;
+  treatment_history_photo_uploaded_at?: Date | null;
+  treatment_history_photos: Array<{
+    photo_id: string;
+    photo_data: string;
+    file_name?: string | null;
+    uploaded_at: Date;
+  }>;
   status: (typeof CONSULTATION_STATUSES)[number];
   is_deleted: boolean;
   created_by?: string | null;
@@ -439,6 +502,7 @@ export interface IConsultationBooking extends Document {
 
 const consultationBookingSchema = new Schema<IConsultationBooking>(
   {
+    hospital_id: { type: String, default: null, index: true },
     consultation_id: { type: String, required: true, unique: true },
     consultation_code: { type: String, required: true, unique: true },
     lead_id: { type: String, default: null },
@@ -460,6 +524,23 @@ const consultationBookingSchema = new Schema<IConsultationBooking>(
     treatments_planned: { type: String, default: null },
     consultation_fee: { type: String, default: null },
     notes: { type: String, default: null },
+    treatment_history_photo: { type: String, default: null },
+    treatment_history_photo_name: { type: String, default: null },
+    treatment_history_photo_uploaded_at: { type: Date, default: null },
+    treatment_history_photos: {
+      type: [
+        new Schema(
+          {
+            photo_id: { type: String, required: true },
+            photo_data: { type: String, required: true },
+            file_name: { type: String, default: null },
+            uploaded_at: { type: Date, required: true, default: Date.now }
+          },
+          { _id: false }
+        )
+      ],
+      default: []
+    },
     status: { type: String, enum: CONSULTATION_STATUSES, default: "SCHEDULED" },
     is_deleted: { type: Boolean, default: false },
     created_by: { type: String, default: null },

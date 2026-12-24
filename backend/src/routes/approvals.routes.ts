@@ -4,17 +4,10 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import { prisma } from "../config/databases";
 import { invalidateUserCache } from "../middleware/auth.middleware";
-import { APPROVAL_REQUEST_TYPES, ApprovalRequestModel, type IApprovalStepRecord } from "../models/mongo.models";
+import { APPROVAL_REQUEST_TYPES, ApprovalRequestModel } from "../models/mongo.models";
+import { resolveDynamicApprovalChain, verifyActorForDynamicStep } from "../services/approvalResolver.service";
 import { flushOutboxBatch, queueOutboxEvent } from "../services/audit.service";
 import { AppError, asyncHandler } from "../utils/errors";
-import {
-  buildHierarchyProfile,
-  canActOnApprovalStep,
-  resolveApprovalChain,
-  resolveDeletionApprovalChain,
-  resolvePromotionApprovalChain,
-  type HierarchyTier
-} from "../utils/hierarchy";
 import { validateBody } from "../middleware/validate.middleware";
 
 const router = Router();
@@ -43,7 +36,7 @@ router.get(
 
     const user = req.user!;
     const statusFilter = typeof req.query.status === "string" ? req.query.status : "ALL";
-    const filter: Record<string, unknown> = {};
+    const filter: Record<string, unknown> = { hospital_id: user.hospitalId };
     if (statusFilter !== "ALL") filter.status = statusFilter;
 
     // Employees & Doctors without management audit/approval rank see their own submitted requests
@@ -83,66 +76,15 @@ router.post(
     const user = req.user!;
     const body = req.body as z.infer<typeof createApprovalSchema>;
 
-    // Check which authority levels exist in requester's department for graceful escalation
-    const deptPeers = await prisma.employee.findMany({
-      where: { department_id: user.departmentId, status: "Active" },
-      include: { user_account: { include: { role: true } } }
+    const chainRecords = await resolveDynamicApprovalChain({
+      hospitalId: user.hospitalId,
+      requesterEmployeeId: user.employeeId,
+      requestType: body.request_type
     });
-    const peerTiers = deptPeers.map((p) =>
-      buildHierarchyProfile({
-        roleCode: p.user_account?.role.code ?? p.employee_type.toUpperCase(),
-        employeeType: p.employee_type,
-        designation: p.designation,
-        departmentCode: user.departmentCode
-      }).tier
-    );
-
-    const steps =
-      body.request_type === "DELETION"
-        ? resolveDeletionApprovalChain(
-            user.hierarchy.tier,
-            body.payload?.deletion_scope === "exceptional"
-              ? "exceptional"
-              : body.payload?.deletion_scope === "admin"
-                ? "admin"
-                : body.payload?.deletion_scope === "operational"
-                  ? "operational"
-                  : "department"
-          )
-        : body.request_type === "PROMOTION"
-          ? resolvePromotionApprovalChain(
-              body.payload?.target_promotion === "TO_SUPER_ADMIN"
-                ? "TO_SUPER_ADMIN"
-                : body.payload?.target_promotion === "TO_HOSPITAL_ADMIN"
-                  ? "TO_HOSPITAL_ADMIN"
-                  : body.payload?.target_promotion === "TO_HOSPITAL_OPS"
-                    ? "TO_HOSPITAL_OPS"
-                    : body.payload?.target_promotion === "TO_DEPT_HEAD"
-                      ? "TO_DEPT_HEAD"
-                      : body.payload?.target_promotion === "TO_MANAGER"
-                        ? "TO_MANAGER"
-                        : "TO_TL"
-            )
-          : resolveApprovalChain(user.hierarchy.tier, {
-              isWatchman: user.employeeType.toLowerCase() === "watchman",
-              hasTeamLeader: peerTiers.includes("TEAM_LEADER") || peerTiers.includes("SUPERVISOR"),
-              hasManager: peerTiers.includes("MANAGER"),
-              hasDeptHead: peerTiers.includes("DEPT_HEAD")
-            });
-
-    const chainRecords: IApprovalStepRecord[] = steps.map((s) => ({
-      step: s.step,
-      tier: s.tier,
-      role_label: s.roleLabel,
-      action_label: s.actionLabel,
-      status: "Pending",
-      acted_by_id: null,
-      acted_by_name: null,
-      comment: null,
-      acted_at: null
-    }));
+    const firstStep = chainRecords[0];
 
     const created = await ApprovalRequestModel.create({
+      hospital_id: user.hospitalId,
       request_id: crypto.randomUUID(),
       request_type: body.request_type,
       requester_employee_id: user.employeeId,
@@ -158,6 +100,8 @@ router.post(
       payload: body.payload ?? null,
       approval_chain: chainRecords,
       current_step: 1,
+      next_approver_id: firstStep?.expected_approver_id ?? null,
+      next_approver_name: firstStep?.expected_approver_name ?? null,
       status: "Pending"
     });
 
@@ -175,7 +119,10 @@ router.patch(
 
     const user = req.user!;
     const body = req.body as z.infer<typeof actionSchema>;
-    const doc = await ApprovalRequestModel.findOne({ request_id: req.params.requestId });
+    const doc = await ApprovalRequestModel.findOne({
+      request_id: req.params.requestId,
+      hospital_id: user.hospitalId
+    });
     if (!doc) throw new AppError("Approval request not found", 404);
     if (doc.status === "Approved" || doc.status === "Rejected") {
       throw new AppError(`Request is already ${doc.status}`, 409);
@@ -185,13 +132,13 @@ router.patch(
     const activeStep = idx >= 0 ? doc.approval_chain[idx] : doc.approval_chain[0];
     if (!activeStep) throw new AppError("Approval chain step not configured", 400);
 
-    const check = canActOnApprovalStep({
+    const check = verifyActorForDynamicStep({
       actorTier: user.hierarchy.tier,
       actorEmployeeId: user.employeeId,
       actorDepartmentId: user.departmentId,
       requesterEmployeeId: doc.requester_employee_id,
       requesterDepartmentId: doc.department_id,
-      expectedStepTier: activeStep.tier as HierarchyTier | "BOARD_EXTERNAL"
+      step: activeStep
     });
     if (!check.allowed) {
       throw new AppError(check.reason ?? "You are not authorized for this approval step", 403);
@@ -251,6 +198,7 @@ router.patch(
                 })
               : await tx.employeeAttendance.create({
                   data: {
+                    hospital_id: user.hospitalId,
                     employee_id: doc.requester_employee_id,
                     attendance_date: attDate,
                     status: newStatus
@@ -304,6 +252,14 @@ router.patch(
     doc.approval_chain = updatedChain;
     doc.current_step = nextStep;
     doc.status = nextStatus;
+    if (nextStatus === "Recommended") {
+      const upcoming = updatedChain.find((s) => s.step === nextStep);
+      doc.next_approver_id = upcoming?.expected_approver_id ?? null;
+      doc.next_approver_name = upcoming?.expected_approver_name ?? null;
+    } else {
+      doc.next_approver_id = null;
+      doc.next_approver_name = null;
+    }
     await doc.save();
 
     res.json(doc);

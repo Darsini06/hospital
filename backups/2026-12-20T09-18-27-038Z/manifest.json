@@ -1,0 +1,99 @@
+{
+  "timestamp": "2026-12-20T09-18-27-038Z",
+  "backupDir": "D:\\Hospital_ERP\\backups\\2026-12-20T09-18-27-038Z",
+  "pgCounts": {
+    "departments": 9,
+    "roles": 15,
+    "employees": 13,
+    "user_accounts": 13,
+    "shifts": 4,
+    "shift_schedules": 1,
+    "employee_attendance": 7,
+    "leave_types": 4,
+    "leave_requests": 1,
+    "payroll_runs": 1,
+    "payroll_items": 10,
+    "doctors": 2,
+    "doctor_schedules": 3,
+    "doctor_leaves": 1,
+    "patients": 4,
+    "appointments": 1,
+    "opd_visits": 2,
+    "wards": 2,
+    "rooms": 3,
+    "beds": 4,
+    "ipd_admissions": 2,
+    "bed_allocations": 2,
+    "patient_vitals": 3,
+    "consultations": 7,
+    "invoices": 4,
+    "physio_treatments": 5,
+    "physio_treatment_plans": 4,
+    "physio_sessions": 40,
+    "invoice_items": 3,
+    "payments": 3,
+    "refunds": 1,
+    "financial_accounts": 8,
+    "financial_transactions": 4,
+    "audit_outbox": 0
+  },
+  "mongoSummary": {
+    "system_event_logs": {
+      "total": 41,
+      "missingHospitalId": 41,
+      "withPatientOrEmployeeOrActor": 0
+    },
+    "user_activity_logs": {
+      "total": 35,
+      "missingHospitalId": 35,
+      "withPatientOrEmployeeOrActor": 0
+    },
+    "approval_requests": {
+      "total": 0,
+      "missingHospitalId": 0,
+      "withPatientOrEmployeeOrActor": 0
+    },
+    "error_logs": {
+      "total": 23,
+      "missingHospitalId": 23,
+      "withPatientOrEmployeeOrActor": 0
+    },
+    "ipd_daily_care_logs": {
+      "total": 3,
+      "missingHospitalId": 3,
+      "withPatientOrEmployeeOrActor": 3
+    },
+    "consultation_bookings": {
+      "total": 1,
+      "missingHospitalId": 1,
+      "withPatientOrEmployeeOrActor": 0
+    },
+    "patient_medical_histories": {
+      "total": 3,
+      "missingHospitalId": 3,
+      "withPatientOrEmployeeOrActor": 3
+    },
+    "audit_events": {
+      "total": 56,
+      "missingHospitalId": 56,
+      "withPatientOrEmployeeOrActor": 56
+    },
+    "clinical_and_general_notes": {
+      "total": 12,
+      "missingHospitalId": 12,
+      "withPatientOrEmployeeOrActor": 12
+    }
+  },
+  "duplicateChecks": {
+    "department_code": [],
+    "department_name": [],
+    "role_code": [],
+    "employee_code": [],
+    "patient_uhid": [],
+    "doctor_reg": [],
+    "payroll_period": [],
+    "invoice_number": [],
+    "payment_number": [],
+    "refund_number": []
+  }
+}

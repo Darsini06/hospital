@@ -37,7 +37,15 @@ router.post(
           { email: { equals: normalized, mode: "insensitive" } }
         ]
       },
-      include: { role: true, employee: { include: { department: true } } }
+      include: {
+        role: true,
+        employee: {
+          include: {
+            department: true,
+            hospital: { include: { configuration: true } }
+          }
+        }
+      }
     });
 
     if (!account || !account.password_hash) {
@@ -69,11 +77,15 @@ router.post(
       throw new AppError("Account is disabled or employee is inactive", 403);
     }
 
+    if (account.employee.hospital && !account.employee.hospital.is_active) {
+      throw new AppError("Hospital organization is currently inactive", 403);
+    }
+
     const user = buildAuthenticatedUser(account);
     setCachedUser(user);
 
     const token = jwt.sign(
-      { sub: user.userId, role: user.roleCode },
+      { sub: user.userId, role: user.roleCode, hospitalId: user.hospitalId },
       env.JWT_SECRET,
       { expiresIn: env.JWT_EXPIRES_IN } as SignOptions
     );
@@ -84,13 +96,14 @@ router.post(
         data: { last_login_at: new Date() }
       }),
       logUserActivity({
+        hospitalId: user.hospitalId,
         userId: user.userId,
         userName: user.fullName,
         actorRole: user.actorRole,
         action: "LOGIN_SUCCESS",
         module: "auth",
         requestId: req.requestId,
-        metadata: { ip: req.ip }
+        metadata: { ip: req.ip, hospitalCode: user.hospitalCode }
       })
     ]);
 

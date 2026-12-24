@@ -7,6 +7,7 @@ import { attachLastActivity, flushOutboxBatch, queueOutboxEvent } from "../servi
 import { postFinancialTransaction } from "../services/finance.service";
 import { AppError, asyncHandler } from "../utils/errors";
 import { buildPaginatedResponse, parsePagination, resolveTotalCount } from "../utils/pagination";
+import { assertSameHospital } from "../utils/tenant";
 
 const router = Router();
 
@@ -28,9 +29,9 @@ const createTxSchema = z.object({
 router.get(
   "/accounts",
   requirePermission("finance", "view"),
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
     const accounts = await prisma.financialAccount.findMany({
-      where: { is_active: true },
+      where: { hospital_id: req.user!.hospitalId, is_active: true },
       orderBy: { account_code: "asc" }
     });
     const enrichedAccounts = await attachLastActivity("financial_accounts", accounts);
@@ -48,6 +49,7 @@ router.post(
     const created = await prisma.$transaction(async (tx) => {
       const acc = await tx.financialAccount.create({
         data: {
+          hospital_id: user.hospitalId,
           account_code: body.account_code,
           account_name: body.account_name,
           account_type: body.account_type,
@@ -78,6 +80,7 @@ router.get(
     const typeFilter = typeof req.query.type === "string" ? req.query.type : "ALL";
 
     const where = {
+      hospital_id: req.user!.hospitalId,
       ...(typeFilter !== "ALL" ? { transaction_type: typeFilter } : {}),
       ...(pg.search
         ? {
@@ -101,6 +104,7 @@ router.get(
       }),
       prisma.financialTransaction.groupBy({
         by: ["transaction_type"],
+        where: { hospital_id: req.user!.hospitalId },
         _sum: { amount: true }
       })
     ]);
@@ -129,14 +133,22 @@ router.post(
     const user = req.user!;
 
     const created = await prisma.$transaction(async (tx) => {
-      const account = await tx.financialAccount.findUnique({ where: { id: body.account_id } });
-      if (!account) throw new Error("Account not found");
+      const account = assertSameHospital(
+        await tx.financialAccount.findUnique({ where: { id: body.account_id } }),
+        user.hospitalId,
+        "Account"
+      );
 
       const dept = body.department_id
-        ? await tx.department.findUnique({ where: { id: body.department_id } })
+        ? assertSameHospital(
+            await tx.department.findUnique({ where: { id: body.department_id } }),
+            user.hospitalId,
+            "Department"
+          )
         : null;
 
       const entry = await postFinancialTransaction(tx, {
+        hospitalId: user.hospitalId,
         transactionType: body.transaction_type,
         accountCode: account.account_code,
         departmentCode: dept?.code,
@@ -175,8 +187,11 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.financialAccount.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Account not found", 404);
+      const existing = assertSameHospital(
+        await tx.financialAccount.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Account"
+      );
       const txCount = await tx.financialTransaction.count({ where: { account_id: id } });
       const saved =
         txCount === 0

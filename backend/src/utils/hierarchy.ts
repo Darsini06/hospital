@@ -51,7 +51,7 @@ export interface ApprovalChainStep {
   actionLabel: "Recommend" | "Final Approve";
 }
 
-const TIER_DEFINITIONS: Record<
+export const TIER_DEFINITIONS: Record<
   HierarchyTier,
   Omit<HierarchyProfile, "dashboardKind" | "dashboardTitle">
 > = {

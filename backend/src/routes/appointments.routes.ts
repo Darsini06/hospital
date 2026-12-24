@@ -7,6 +7,7 @@ import { attachLastActivity, flushOutboxBatch, queueOutboxEvent } from "../servi
 import { generateNextCode } from "../utils/codes";
 import { AppError, asyncHandler } from "../utils/errors";
 import { buildPaginatedResponse, parsePagination, resolveTotalCount } from "../utils/pagination";
+import { assertSameHospital } from "../utils/tenant";
 
 const router = Router();
 
@@ -39,6 +40,7 @@ router.get(
     const statusFilter = typeof req.query.status === "string" ? req.query.status : "ALL";
 
     const where = {
+      hospital_id: req.user!.hospitalId,
       ...(statusFilter !== "ALL" ? { status: statusFilter } : {}),
       ...(pg.search
         ? {
@@ -83,14 +85,22 @@ router.post(
     const slotStart = new Date(`1970-01-01T${body.slot_start_time}:00.000Z`);
 
     const created = await prisma.$transaction(async (tx) => {
-      const doctor = await tx.doctor.findUnique({ where: { id: body.doctor_id } });
-      if (!doctor) throw new AppError("Doctor not found", 404);
+      assertSameHospital(
+        await tx.patient.findUnique({ where: { id: body.patient_id } }),
+        user.hospitalId,
+        "Patient"
+      );
+      const doctor = assertSameHospital(
+        await tx.doctor.findUnique({ where: { id: body.doctor_id } }),
+        user.hospitalId,
+        "Doctor"
+      );
       if (!doctor.is_available_for_booking) {
         throw new AppError("Selected doctor is currently unavailable for booking", 409);
       }
 
       const tokenAgg = await tx.appointment.aggregate({
-        where: { doctor_id: doctor.id, appointment_date: apptDate },
+        where: { hospital_id: user.hospitalId, doctor_id: doctor.id, appointment_date: apptDate },
         _max: { token_number: true }
       });
       const tokenNumber = (tokenAgg._max.token_number ?? 0) + 1;
@@ -100,11 +110,13 @@ router.post(
         "appointment_number",
         "APT",
         6,
-        100001
+        100001,
+        user.hospitalId
       );
 
       const appt = await tx.appointment.create({
         data: {
+          hospital_id: user.hospitalId,
           appointment_number: apptNumber,
           patient_id: body.patient_id,
           doctor_id: doctor.id,
@@ -154,8 +166,11 @@ router.patch(
     const user = req.user!;
 
     const updated = await prisma.$transaction(async (tx) => {
-      const existing = await tx.appointment.findUnique({ where: { id } });
-      if (!existing) throw new AppError("Appointment not found", 404);
+      const existing = assertSameHospital(
+        await tx.appointment.findUnique({ where: { id } }),
+        user.hospitalId,
+        "Appointment"
+      );
 
       const saved = await tx.appointment.update({
         where: { id },
@@ -194,16 +209,20 @@ router.post(
     const user = req.user!;
 
     const visit = await prisma.$transaction(async (tx) => {
-      const appt = await tx.appointment.findUnique({
-        where: { id },
-        include: { opd_visit: true }
-      });
-      if (!appt) throw new AppError("Appointment not found", 404);
+      const appt = assertSameHospital(
+        await tx.appointment.findUnique({
+          where: { id },
+          include: { opd_visit: true }
+        }),
+        user.hospitalId,
+        "Appointment"
+      );
       if (appt.opd_visit) throw new AppError("OPD visit already created for this appointment", 409);
 
-      const opdNumber = await generateNextCode(tx, "opd_visits", "opd_number", "OPD", 6, 100001);
+      const opdNumber = await generateNextCode(tx, "opd_visits", "opd_number", "OPD", 6, 100001, user.hospitalId);
       const opd = await tx.opdVisit.create({
         data: {
+          hospital_id: user.hospitalId,
           opd_number: opdNumber,
           patient_id: appt.patient_id,
           appointment_id: appt.id,
@@ -246,11 +265,14 @@ router.delete(
     const id = req.params.id;
     const user = req.user!;
     const result = await prisma.$transaction(async (tx) => {
-      const existing = await tx.appointment.findUnique({
-        where: { id },
-        include: { opd_visit: { select: { id: true } } }
-      });
-      if (!existing) throw new AppError("Appointment not found", 404);
+      const existing = assertSameHospital(
+        await tx.appointment.findUnique({
+          where: { id },
+          include: { opd_visit: { select: { id: true } } }
+        }),
+        user.hospitalId,
+        "Appointment"
+      );
       let saved;
       if (!existing.opd_visit) {
         saved = await tx.appointment.delete({ where: { id } });

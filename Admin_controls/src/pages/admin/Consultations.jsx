@@ -34,6 +34,7 @@ import {
   updateConsultationStatus,
   sendConsultationToLeadFollowUp,
   deleteConsultation,
+  updateConsultationPhoto,
   buildEffectiveConsultationAuditLog,
 } from '../../services/consultationService';
 import { formatActorDisplay } from '../../services/crmService';
@@ -110,6 +111,155 @@ export default function Consultations() {
   const [notification, setNotification] = useState(null);
   const [requestChangeOpen, setRequestChangeOpen] = useState(false);
   const [requestChangeTarget, setRequestChangeTarget] = useState(null);
+  const [photoTarget, setPhotoTarget] = useState(null);
+  const [photoSaving, setPhotoSaving] = useState(false);
+
+  const getItemPhotos = (item) => {
+    if (Array.isArray(item?.treatmentHistoryPhotos) && item.treatmentHistoryPhotos.length > 0) {
+      return item.treatmentHistoryPhotos;
+    }
+    if (item?.treatmentHistoryPhoto) {
+      return [
+        {
+          id: 'legacy-0',
+          photo: item.treatmentHistoryPhoto,
+          name: item.treatmentHistoryPhotoName || 'treatment-history.jpg',
+          uploadedAt: item.treatmentHistoryPhotoUploadedAt,
+        },
+      ];
+    }
+    return [];
+  };
+
+  const handlePhotoFileChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0 || !photoTarget) return;
+    setPhotoSaving(true);
+    try {
+      const added = await Promise.all(
+        files.map(
+          (file, idx) =>
+            new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                resolve({
+                  id: `photo-${Date.now()}-${idx}`,
+                  photo: String(reader.result || ''),
+                  name: file.name,
+                  uploadedAt: new Date().toISOString(),
+                });
+              reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+              reader.readAsDataURL(file);
+            })
+        )
+      );
+      const merged = [...getItemPhotos(photoTarget), ...added];
+      const updated = await updateConsultationPhoto(
+        photoTarget,
+        merged,
+        merged[0]?.name || null,
+        defaultActor,
+        adminEmail
+      );
+      setConsultations((prev) =>
+        prev.map((item) =>
+          item.id === photoTarget.id
+            ? {
+                ...item,
+                treatmentHistoryPhotos: updated.treatmentHistoryPhotos,
+                treatmentHistoryPhoto: updated.treatmentHistoryPhoto,
+                treatmentHistoryPhotoName: updated.treatmentHistoryPhotoName,
+                treatmentHistoryPhotoUploadedAt: updated.treatmentHistoryPhotoUploadedAt,
+              }
+            : item
+        )
+      );
+      setPhotoTarget((prev) =>
+        prev
+          ? {
+              ...prev,
+              treatmentHistoryPhotos: updated.treatmentHistoryPhotos,
+              treatmentHistoryPhoto: updated.treatmentHistoryPhoto,
+              treatmentHistoryPhotoName: updated.treatmentHistoryPhotoName,
+            }
+          : null
+      );
+      setNotification({ type: 'success', text: `${added.length} treatment photo(s) uploaded for ${photoTarget.name}` });
+    } catch (err) {
+      setNotification({ type: 'error', text: err.message || 'Photo upload failed' });
+    } finally {
+      setPhotoSaving(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveSinglePhoto = async (photoId) => {
+    if (!photoTarget) return;
+    setPhotoSaving(true);
+    try {
+      const remaining = getItemPhotos(photoTarget).filter((p) => p.id !== photoId);
+      const updated = await updateConsultationPhoto(
+        photoTarget,
+        remaining,
+        remaining[0]?.name || null,
+        defaultActor,
+        adminEmail
+      );
+      setConsultations((prev) =>
+        prev.map((item) =>
+          item.id === photoTarget.id
+            ? {
+                ...item,
+                treatmentHistoryPhotos: updated.treatmentHistoryPhotos,
+                treatmentHistoryPhoto: updated.treatmentHistoryPhoto,
+                treatmentHistoryPhotoName: updated.treatmentHistoryPhotoName,
+                treatmentHistoryPhotoUploadedAt: updated.treatmentHistoryPhotoUploadedAt,
+              }
+            : item
+        )
+      );
+      setPhotoTarget((prev) =>
+        prev
+          ? {
+              ...prev,
+              treatmentHistoryPhotos: updated.treatmentHistoryPhotos,
+              treatmentHistoryPhoto: updated.treatmentHistoryPhoto,
+              treatmentHistoryPhotoName: updated.treatmentHistoryPhotoName,
+            }
+          : null
+      );
+      setNotification({ type: 'success', text: 'Treatment photo removed' });
+    } catch (err) {
+      setNotification({ type: 'error', text: err.message || 'Failed to remove photo' });
+    } finally {
+      setPhotoSaving(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    if (!photoTarget) return;
+    setPhotoSaving(true);
+    try {
+      await updateConsultationPhoto(photoTarget, [], null, defaultActor, adminEmail);
+      setConsultations((prev) =>
+        prev.map((item) =>
+          item.id === photoTarget.id
+            ? {
+                ...item,
+                treatmentHistoryPhotos: [],
+                treatmentHistoryPhoto: null,
+                treatmentHistoryPhotoName: null,
+                treatmentHistoryPhotoUploadedAt: null,
+              }
+            : item
+        )
+      );
+      setPhotoTarget(null);
+      setNotification({ type: 'success', text: 'All treatment history photos removed' });
+    } finally {
+      setPhotoSaving(false);
+    }
+  };
 
   // Needs Follow-Up -> Return to Patient Leads Modal
   const [followUpTarget, setFollowUpTarget] = useState(null);
@@ -254,6 +404,7 @@ export default function Consultations() {
       status: CONSULTATION_STATUS.SCHEDULED,
       notes: '',
       actorName: '',
+      treatmentHistoryPhotos: [],
     });
     setFormErrors({});
     setModalError('');
@@ -280,10 +431,43 @@ export default function Consultations() {
       status: item.status || CONSULTATION_STATUS.SCHEDULED,
       notes: item.notes || '',
       actorName: '',
+      treatmentHistoryPhotos: getItemPhotos(item),
     });
     setFormErrors({});
     setModalError('');
     setModalMode('edit');
+  };
+
+  const handleFormPhotosChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    try {
+      const added = await Promise.all(
+        files.map(
+          (file, idx) =>
+            new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                resolve({
+                  id: `form-photo-${Date.now()}-${idx}`,
+                  photo: String(reader.result || ''),
+                  name: file.name,
+                  uploadedAt: new Date().toISOString(),
+                });
+              reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+              reader.readAsDataURL(file);
+            })
+        )
+      );
+      setFormData((prev) => ({
+        ...prev,
+        treatmentHistoryPhotos: [...(prev.treatmentHistoryPhotos || []), ...added],
+      }));
+    } catch {
+      // ignore read failure
+    } finally {
+      e.target.value = '';
+    }
   };
 
   const handleFormChange = (e) => {
@@ -317,11 +501,21 @@ export default function Consultations() {
     setFormSubmitting(true);
     try {
       if (modalMode === 'create') {
-        const created = await createConsultation(
+        let created = await createConsultation(
           formData,
           formData.actorName || defaultActor,
           adminEmail
         );
+        if ((formData.treatmentHistoryPhotos?.length || 0) > 0) {
+          const withPhotos = await updateConsultationPhoto(
+            created,
+            formData.treatmentHistoryPhotos,
+            formData.treatmentHistoryPhotos[0]?.name || null,
+            formData.actorName || defaultActor,
+            adminEmail
+          );
+          created = { ...created, ...withPhotos };
+        }
         setConsultations((prev) => [created, ...prev]);
         showNotification(`Consultation "${created.name}" (${created.consultationCode}) added.`);
       } else if (modalMode === 'edit' && editingItem) {
@@ -331,12 +525,20 @@ export default function Consultations() {
         const payloadToSave = switchedToFollowUp
           ? { ...formData, status: editingItem.status }
           : formData;
-        const updated = await updateConsultation(
+        let updated = await updateConsultation(
           editingItem.id,
           payloadToSave,
           formData.actorName || defaultActor,
           adminEmail
         );
+        const withPhotos = await updateConsultationPhoto(
+          updated,
+          formData.treatmentHistoryPhotos || [],
+          formData.treatmentHistoryPhotos?.[0]?.name || null,
+          formData.actorName || defaultActor,
+          adminEmail
+        );
+        updated = { ...updated, ...withPhotos };
         setConsultations((prev) => prev.map((c) => (c.id === editingItem.id ? updated : c)));
         if (viewingItem?.id === editingItem.id) setViewingItem(updated);
         if (switchedToFollowUp) {
@@ -741,6 +943,7 @@ export default function Consultations() {
                   <th>Doctor & Type</th>
                   <th>Date & Slot</th>
                   <th>Condition & Notes</th>
+                  <th>Treatment Photo</th>
                   <th>Added / Updated By</th>
                   <th>Status</th>
                   <th style={{ textAlign: 'right' }}>Actions</th>
@@ -816,6 +1019,25 @@ export default function Consultations() {
                           {c.notes || c.treatmentsPlanned || '—'}
                         </span>
                       </div>
+                    </td>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => setPhotoTarget(c)}
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '999px',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          border: '1px solid',
+                          cursor: 'pointer',
+                          background: c.treatmentHistoryPhoto ? '#dcfce7' : '#fef3c7',
+                          color: c.treatmentHistoryPhoto ? '#166534' : '#92400e',
+                          borderColor: c.treatmentHistoryPhoto ? '#86efac' : '#fde68a',
+                        }}
+                      >
+                        {c.treatmentHistoryPhoto ? 'Uploaded • View' : 'Not Uploaded • Upload'}
+                      </button>
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>
                       <button
@@ -1535,6 +1757,71 @@ export default function Consultations() {
                       />
                     </div>
 
+                    <div className="admin-field-group admin-form-grid-full">
+                      <label className="admin-field-label">
+                        Treatment History Photos (Optional — Multiple Allowed)
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="admin-field-input"
+                        onChange={handleFormPhotosChange}
+                      />
+                      {(formData.treatmentHistoryPhotos?.length || 0) > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
+                          {formData.treatmentHistoryPhotos.map((img, idx) => (
+                            <div
+                              key={img.id || idx}
+                              style={{
+                                position: 'relative',
+                                border: '1px solid #cbd5e1',
+                                borderRadius: '6px',
+                                padding: '4px',
+                                width: '92px',
+                                background: '#fff',
+                              }}
+                            >
+                              <img
+                                src={img.photo}
+                                alt={img.name || 'Treatment Photo'}
+                                style={{ width: '100%', height: '58px', objectFit: 'cover', borderRadius: '4px' }}
+                              />
+                              <div style={{ fontSize: '0.68rem', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {img.name || 'Photo'}
+                              </div>
+                              <button
+                                type="button"
+                                title="Remove photo"
+                                onClick={() =>
+                                  setFormData((prev) => ({
+                                    ...prev,
+                                    treatmentHistoryPhotos: (prev.treatmentHistoryPhotos || []).filter((_, i) => i !== idx),
+                                  }))
+                                }
+                                style={{
+                                  position: 'absolute',
+                                  top: '2px',
+                                  right: '2px',
+                                  width: '18px',
+                                  height: '18px',
+                                  borderRadius: '50%',
+                                  border: 'none',
+                                  background: 'rgba(0,0,0,0.65)',
+                                  color: '#fff',
+                                  cursor: 'pointer',
+                                  fontSize: '11px',
+                                  lineHeight: '18px',
+                                }}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
                     <div className="admin-field-group">
                       <label className="admin-field-label">
                         {modalMode === 'create' ? 'Added By (Admin Email)' : 'Updated By (Admin Email)'}
@@ -1740,6 +2027,105 @@ export default function Consultations() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Treatment History Photo Upload & Monitor Modal */}
+      {photoTarget && (
+        <div className="admin-modal-overlay" onClick={() => setPhotoTarget(null)}>
+          <div className="crm-modal-card" style={{ maxWidth: '520px' }} onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal-header">
+              <h2>Treatment History Photos — {photoTarget.name}</h2>
+              <button type="button" className="admin-icon-btn" onClick={() => setPhotoTarget(null)}>
+                <X size={15} />
+              </button>
+            </div>
+            <div className="crm-modal-body" style={{ display: 'grid', gap: '0.85rem' }}>
+              {(() => {
+                const photos = getItemPhotos(photoTarget);
+                return (
+                  <>
+                    <div style={{ fontSize: '0.84rem', color: '#475569' }}>
+                      Status:{' '}
+                      <strong style={{ color: photos.length > 0 ? '#166534' : '#92400e' }}>
+                        {photos.length > 0 ? `Uploaded (${photos.length})` : 'Not Uploaded'}
+                      </strong>
+                    </div>
+                    {photos.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+                        {photos.map((p) => (
+                          <div
+                            key={p.id}
+                            style={{
+                              position: 'relative',
+                              border: '1px solid #cbd5e1',
+                              borderRadius: '8px',
+                              padding: '5px',
+                              width: '132px',
+                              background: '#fff',
+                            }}
+                          >
+                            <img
+                              src={p.photo}
+                              alt={p.name || 'Treatment History'}
+                              style={{ width: '100%', height: '86px', objectFit: 'cover', borderRadius: '6px' }}
+                            />
+                            <div style={{ fontSize: '0.7rem', marginTop: '3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {p.name || 'Photo'}
+                            </div>
+                            <button
+                              type="button"
+                              title="Remove photo"
+                              disabled={photoSaving}
+                              onClick={() => handleRemoveSinglePhoto(p.id)}
+                              style={{
+                                position: 'absolute',
+                                top: '3px',
+                                right: '3px',
+                                width: '20px',
+                                height: '20px',
+                                borderRadius: '50%',
+                                border: 'none',
+                                background: 'rgba(0,0,0,0.65)',
+                                color: '#fff',
+                                cursor: 'pointer',
+                                fontSize: '12px',
+                                lineHeight: '20px',
+                              }}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+                        Upload Treatment History Photos (Multiple Allowed)
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        disabled={photoSaving}
+                        onChange={handlePhotoFileChange}
+                      />
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+            <div className="admin-modal-footer">
+              {getItemPhotos(photoTarget).length > 0 && (
+                <button type="button" className="admin-btn admin-btn-danger" disabled={photoSaving} onClick={handleRemovePhoto}>
+                  Remove All
+                </button>
+              )}
+              <button type="button" className="admin-btn admin-btn-outline" onClick={() => setPhotoTarget(null)}>
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

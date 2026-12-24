@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { generateNextCode } from "../utils/codes";
 
 export interface LedgerPostInput {
+  hospitalId: string;
   transactionType: "Income" | "Expense" | "Transfer";
   accountCode: string;
   departmentCode?: string;
@@ -23,15 +24,21 @@ export async function postFinancialTransaction(
   input: LedgerPostInput
 ) {
   const account =
-    (await tx.financialAccount.findUnique({ where: { account_code: input.accountCode } })) ??
-    (await tx.financialAccount.findFirst({ where: { account_type: input.transactionType } }));
+    (await tx.financialAccount.findFirst({
+      where: { hospital_id: input.hospitalId, account_code: input.accountCode }
+    })) ??
+    (await tx.financialAccount.findFirst({
+      where: { hospital_id: input.hospitalId, account_type: input.transactionType }
+    }));
 
   if (!account) {
     throw new Error(`Financial account not found for code ${input.accountCode}`);
   }
 
   const department = input.departmentCode
-    ? await tx.department.findUnique({ where: { code: input.departmentCode } })
+    ? await tx.department.findFirst({
+        where: { hospital_id: input.hospitalId, code: input.departmentCode }
+      })
     : null;
 
   const year = new Date().getUTCFullYear();
@@ -41,7 +48,8 @@ export async function postFinancialTransaction(
     "transaction_number",
     `TX-${year}`,
     4,
-    1
+    1,
+    input.hospitalId
   );
 
   const normalizedMode =
@@ -53,6 +61,7 @@ export async function postFinancialTransaction(
 
   return tx.financialTransaction.create({
     data: {
+      hospital_id: input.hospitalId,
       transaction_number: txNumber,
       transaction_type: input.transactionType,
       account_id: account.id,

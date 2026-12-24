@@ -27,7 +27,8 @@ export function Layout({ activePage, onNavigate, children }: LayoutProps) {
 
   if (!user) return null;
 
-  const canAccess = (perm: string, id: PageId) => canAccessNavPage(id, perm, can);
+  const canAccess = (perm: string, id: PageId) =>
+    canAccessNavPage(id, perm, can, user.hierarchy?.tier);
 
   const toggleGroup = (id: string) => {
     setOpenGroups((prev) => {

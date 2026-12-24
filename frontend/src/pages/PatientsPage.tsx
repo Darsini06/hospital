@@ -7,7 +7,7 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { api, downloadCsv, formatDateOnly, formatDateTime } from "../services/api";
-import type { PaginatedResult, PatientHistoryRecord, PatientRecord } from "../types/erp";
+import type { PaginatedResult, PatientHistoryRecord, PatientRecord, TreatmentReportItem } from "../types/erp";
 
 export function PatientsPage() {
   const { can } = useAuth();
@@ -29,6 +29,11 @@ export function PatientsPage() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingPatient, setEditingPatient] = useState<PatientRecord | null>(null);
+  const [newPatientReports, setNewPatientReports] = useState<
+    Array<{ title: string; photo_data: string; file_name?: string; source?: string }>
+  >([]);
+  const [reportUploading, setReportUploading] = useState(false);
+  const [previewReport, setPreviewReport] = useState<TreatmentReportItem | null>(null);
   const [historyTarget, setHistoryTarget] = useState<{ patientId: string; name: string; hist?: PatientHistoryRecord | null } | null>(null);
   const [viewHistory, setViewHistory] = useState<{ patient: PatientRecord; history: PatientHistoryRecord | null } | null>(null);
   const [view360, setView360] = useState<{
@@ -75,6 +80,7 @@ export function PatientsPage() {
       const alg = String(f.get("allergies") ?? "").trim();
       payload.allergies = alg ? alg.split(",").map((s) => s.trim()).filter(Boolean) : [];
       payload.address = String(f.get("address") ?? "");
+      payload.treatment_reports = newPatientReports;
     }
     try {
       if (editingPatient) {
@@ -86,6 +92,7 @@ export function PatientsPage() {
       }
       setFormOpen(false);
       setEditingPatient(null);
+      setNewPatientReports([]);
       await fetchData();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Save failed");
@@ -117,6 +124,67 @@ export function PatientsPage() {
       setViewHistory({ patient: p, history: res.history });
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Unable to load medical history");
+    }
+  };
+
+  const readImagesAsReports = async (files: File[], source: string) =>
+    Promise.all(
+      files.map(
+        (file) =>
+          new Promise<{ title: string; photo_data: string; file_name: string; source: string }>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () =>
+              resolve({
+                title: file.name.replace(/\.[^.]+$/, "") || "Treatment Report",
+                photo_data: String(reader.result || ""),
+                file_name: file.name,
+                source
+              });
+            reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+            reader.readAsDataURL(file);
+          })
+      )
+    );
+
+  const handleNewPatientReportFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    try {
+      const items = await readImagesAsReports(files, "Registration Upload");
+      setNewPatientReports((prev) => [...prev, ...items]);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to read image files");
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  const handleUploadHistoryReports = async (patientId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setReportUploading(true);
+    try {
+      const reports = await readImagesAsReports(files, "Medical History Upload");
+      const updatedDoc = await api.post<PatientHistoryRecord>(`/patients/${patientId}/history/reports`, { reports });
+      setViewHistory((prev) => (prev && prev.patient.id === patientId ? { ...prev, history: updatedDoc } : prev));
+      setView360((prev) => (prev && prev.patient.id === patientId ? { ...prev, history: updatedDoc } : prev));
+      showToast(`${reports.length} treatment report${reports.length > 1 ? "s" : ""} uploaded`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to upload treatment reports");
+    } finally {
+      setReportUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleDeleteHistoryReport = async (patientId: string, reportId: string) => {
+    try {
+      const updatedDoc = await api.del<PatientHistoryRecord>(`/patients/${patientId}/history/reports/${reportId}`);
+      setViewHistory((prev) => (prev && prev.patient.id === patientId ? { ...prev, history: updatedDoc } : prev));
+      setView360((prev) => (prev && prev.patient.id === patientId ? { ...prev, history: updatedDoc } : prev));
+      showToast("Treatment report removed");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to remove treatment report");
     }
   };
 
@@ -200,6 +268,7 @@ export function PatientsPage() {
               disabled={!can("patients", "create")}
               onClick={() => {
                 setEditingPatient(null);
+                setNewPatientReports([]);
                 setFormOpen(true);
               }}
             >
@@ -299,10 +368,33 @@ export function PatientsPage() {
             )}
           </div>
           {!editingPatient && (
-            <div className="form-field" style={{ marginTop: 10 }}>
-              <label>Address &amp; Emergency Contact</label>
-              <input name="address" placeholder="Residential address & emergency phone" />
-            </div>
+            <>
+              <div className="form-field" style={{ marginTop: 10 }}>
+                <label>Address &amp; Emergency Contact</label>
+                <input name="address" placeholder="Residential address & emergency phone" />
+              </div>
+              <div className="form-field" style={{ marginTop: 10 }}>
+                <label>Treatment Report Photos (Optional — Multiple Allowed)</label>
+                <input type="file" accept="image/*" multiple onChange={(e) => void handleNewPatientReportFiles(e)} />
+                {newPatientReports.length > 0 && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+                    {newPatientReports.map((rep, idx) => (
+                      <div key={`${rep.file_name || "rep"}-${idx}`} style={{ position: "relative", border: "1px solid var(--border)", borderRadius: 6, padding: 4, width: 96 }}>
+                        <img src={rep.photo_data} alt={rep.title} style={{ width: "100%", height: 60, objectFit: "cover", borderRadius: 4 }} />
+                        <button
+                          type="button"
+                          title="Remove"
+                          onClick={() => setNewPatientReports((prev) => prev.filter((_, i) => i !== idx))}
+                          style={{ position: "absolute", top: 2, right: 2, width: 18, height: 18, borderRadius: "50%", border: "none", background: "rgba(0,0,0,0.65)", color: "#fff", cursor: "pointer", fontSize: 11, lineHeight: "18px" }}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
           )}
           <div className="form-actions">
             <button type="button" className="btn btn-outline" onClick={() => setFormOpen(false)}>Cancel</button>
@@ -350,6 +442,23 @@ export function PatientsPage() {
                   <div><strong>Surgeries:</strong> {view360.history.past_surgeries.join(", ") || "None"}</div>
                   <div><strong>Medications:</strong> {view360.history.current_medications.join(", ") || "None"}</div>
                   <div><strong>Notes:</strong> {view360.history.summary_notes || "—"}</div>
+                  {(view360.history.treatment_reports?.length ?? 0) > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      <strong>Treatment Reports ({view360.history.treatment_reports!.length}):</strong>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
+                        {view360.history.treatment_reports!.map((rep) => (
+                          <div
+                            key={rep.report_id}
+                            style={{ border: "1px solid var(--border)", borderRadius: 6, padding: 4, width: 104, cursor: "pointer" }}
+                            onClick={() => setPreviewReport(rep)}
+                          >
+                            <img src={rep.photo_data} alt={rep.title} style={{ width: "100%", height: 62, objectFit: "cover", borderRadius: 4 }} />
+                            <div style={{ fontSize: 10.5, marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{rep.title}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : (
                 "No medical history recorded yet."
@@ -391,6 +500,83 @@ export function PatientsPage() {
                 <span style={{ color: "var(--muted)" }}>No medical history recorded for this patient yet.</span>
               )}
             </div>
+            <div className="card" style={{ padding: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "var(--primary)" }}>
+                  Treatment Report Photos ({viewHistory.history?.treatment_reports?.length ?? 0})
+                </div>
+                {can("patients", "edit") && (
+                  <label className="btn btn-outline btn-sm" style={{ cursor: reportUploading ? "wait" : "pointer", margin: 0 }}>
+                    {reportUploading ? "Uploading..." : "+ Upload Reports (Multiple)"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={reportUploading}
+                      style={{ display: "none" }}
+                      onChange={(e) => void handleUploadHistoryReports(viewHistory.patient.id, e)}
+                    />
+                  </label>
+                )}
+              </div>
+              {(viewHistory.history?.treatment_reports?.length ?? 0) > 0 ? (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                  {viewHistory.history!.treatment_reports!.map((rep) => (
+                    <div
+                      key={rep.report_id}
+                      style={{
+                        position: "relative",
+                        border: "1px solid var(--border)",
+                        borderRadius: 8,
+                        padding: 6,
+                        width: 132,
+                        background: "var(--surface)"
+                      }}
+                    >
+                      <img
+                        src={rep.photo_data}
+                        alt={rep.title}
+                        onClick={() => setPreviewReport(rep)}
+                        style={{ width: "100%", height: 84, objectFit: "cover", borderRadius: 6, cursor: "pointer" }}
+                      />
+                      <div style={{ fontSize: 11.5, fontWeight: 600, marginTop: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {rep.title}
+                      </div>
+                      <div style={{ fontSize: 10.5, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {rep.source || "Uploaded"}
+                      </div>
+                      {can("patients", "edit") && (
+                        <button
+                          type="button"
+                          title="Delete report"
+                          onClick={() => void handleDeleteHistoryReport(viewHistory.patient.id, rep.report_id)}
+                          style={{
+                            position: "absolute",
+                            top: 4,
+                            right: 4,
+                            width: 20,
+                            height: 20,
+                            borderRadius: "50%",
+                            border: "none",
+                            background: "rgba(0,0,0,0.65)",
+                            color: "#fff",
+                            cursor: "pointer",
+                            fontSize: 12,
+                            lineHeight: "20px"
+                          }}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <span style={{ color: "var(--muted)", fontSize: 12.5 }}>
+                  No treatment report photos uploaded yet. You can upload multiple images at once.
+                </span>
+              )}
+            </div>
             {can("patients", "edit") && (
               <div className="form-actions">
                 <button
@@ -430,6 +616,27 @@ export function PatientsPage() {
               <button type="submit" className="btn btn-primary">Save Medical History</button>
             </div>
           </form>
+        )}
+      </Modal>
+
+      <Modal
+        open={Boolean(previewReport)}
+        title={previewReport ? `${previewReport.title}${previewReport.source ? ` (${previewReport.source})` : ""}` : ""}
+        onClose={() => setPreviewReport(null)}
+        size="wide"
+      >
+        {previewReport && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "center" }}>
+            <img
+              src={previewReport.photo_data}
+              alt={previewReport.title}
+              style={{ maxWidth: "100%", maxHeight: "70vh", borderRadius: 8, border: "1px solid var(--border)" }}
+            />
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>
+              {previewReport.file_name || "Image"}
+              {previewReport.uploaded_at ? ` • Uploaded ${formatDateTime(previewReport.uploaded_at)}` : ""}
+            </div>
+          </div>
         )}
       </Modal>
 

@@ -67,8 +67,10 @@ export function PhysioPage({
   const [planSessions, setPlanSessions] = useState(10);
   const [planGapDays, setPlanGapDays] = useState(2);
   const [planSkipSundays, setPlanSkipSundays] = useState(true);
-  const [planFee, setPlanFee] = useState(5000);
+  const [planPerSessionFee, setPlanPerSessionFee] = useState(600);
   const [planPayType, setPlanPayType] = useState<"Full-Package" | "Per-Session">("Full-Package");
+  const [treatDefaultSessions, setTreatDefaultSessions] = useState(10);
+  const [treatPerSessionFee, setTreatPerSessionFee] = useState(600);
   const [editingSession, setEditingSession] = useState<PhysioSessionRecord | null>(null);
 
   const load = useCallback(async () => {
@@ -102,14 +104,16 @@ export function PhysioPage({
   const handleSaveTreatment = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const sessionsCount = Number(f.get("default_sessions")) || 1;
+    const perSessionFee = Number(f.get("per_session_fee")) || 0;
     const payload = {
       name: f.get("name"),
       category: f.get("category"),
-      default_sessions: Number(f.get("default_sessions")),
+      default_sessions: sessionsCount,
       session_gap_days: Number(f.get("session_gap_days") || 2),
       skip_sundays: f.get("skip_sundays") === "on",
-      default_package_fee: Number(f.get("default_package_fee")),
-      per_session_fee: Number(f.get("per_session_fee"))
+      per_session_fee: perSessionFee,
+      default_package_fee: Math.round(perSessionFee * sessionsCount * 100) / 100
     };
     try {
       if (editingTreatment) {
@@ -158,18 +162,13 @@ export function PhysioPage({
   };
 
   const applyCatalogDefaults = (
-    item: PhysioTreatmentItem | undefined,
-    payType: "Full-Package" | "Per-Session"
+    item: PhysioTreatmentItem | undefined
   ) => {
     if (!item) return;
     setPlanSessions(item.default_sessions);
     setPlanGapDays(item.session_gap_days ?? 2);
     setPlanSkipSundays(item.skip_sundays ?? true);
-    setPlanFee(
-      payType === "Full-Package"
-        ? Number(item.default_package_fee)
-        : Number(item.per_session_fee) * item.default_sessions
-    );
+    setPlanPerSessionFee(Number(item.per_session_fee));
   };
 
   const openCreatePlan = async () => {
@@ -185,7 +184,7 @@ export function PhysioPage({
       const first = trts.items[0];
       setSelectedTreatmentId(first?.id ?? "");
       setPlanPayType("Full-Package");
-      if (first) applyCatalogDefaults(first, "Full-Package");
+      if (first) applyCatalogDefaults(first);
       setCreateOpen(true);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Failed to load lookups");
@@ -199,6 +198,7 @@ export function PhysioPage({
       return;
     }
     const f = new FormData(e.currentTarget);
+    const fullPackageFee = Math.round(planPerSessionFee * planSessions * 100) / 100;
     try {
       await api.post("/physio/plans", {
         patient_id: f.get("patient_id"),
@@ -208,15 +208,34 @@ export function PhysioPage({
         session_gap_days: planGapDays,
         skip_sundays: planSkipSundays,
         payment_type: planPayType,
-        package_fee: planFee,
+        per_session_fee: planPerSessionFee,
+        package_fee: fullPackageFee,
         discount_amount: Number(f.get("discount_amount") || 0),
         start_date: f.get("start_date")
       });
-      showToast("Physiotherapy plan & sessions created");
+      showToast(
+        planPayType === "Per-Session"
+          ? "Plan created with Session #1 invoice (per-session billing)"
+          : "Physiotherapy plan & full package invoice created"
+      );
       setCreateOpen(false);
       await load();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Plan creation failed");
+    }
+  };
+
+  const handleGenerateSessionInvoice = async (sessionId: string) => {
+    setSavingSessionId(sessionId);
+    try {
+      const inv = await api.post<{ id: string; invoice_number: string }>(`/physio/sessions/${sessionId}/invoice`);
+      showToast(`Generated session invoice ${inv.invoice_number}`);
+      await load();
+      setPreviewInvoiceId(inv.id);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to generate session invoice");
+    } finally {
+      setSavingSessionId(null);
     }
   };
 
@@ -317,6 +336,8 @@ export function PhysioPage({
                   disabled={!can("physio", "create")}
                   onClick={() => {
                     setEditingTreatment(null);
+                    setTreatDefaultSessions(10);
+                    setTreatPerSessionFee(600);
                     setAddTreatmentOpen(true);
                   }}
                 >
@@ -363,6 +384,8 @@ export function PhysioPage({
                       disabled={!can("physio", "edit")}
                       onClick={() => {
                         setEditingTreatment(t);
+                        setTreatDefaultSessions(t.default_sessions);
+                        setTreatPerSessionFee(Number(t.per_session_fee));
                         setAddTreatmentOpen(true);
                       }}
                     />
@@ -478,22 +501,29 @@ export function PhysioPage({
               }
             },
             {
-              header: "Package Billing",
-              render: (p) => (
-                <div>
-                  <div>{formatCurrency(Number(p.package_fee) - Number(p.discount_amount))}</div>
-                  {p.invoice && (
-                    <button
-                      type="button"
-                      className="audit-link mono"
-                      title="Open Professional Invoice (A4 / A5)"
-                      onClick={() => setPreviewInvoiceId(p.invoice!.id)}
-                    >
-                      {p.invoice.invoice_number} ({p.invoice.status})
-                    </button>
-                  )}
-                </div>
-              )
+              header: "Billing",
+              render: (p) => {
+                const perSession = Math.round((Number(p.package_fee) / Math.max(1, p.total_sessions)) * 100) / 100;
+                return (
+                  <div>
+                    <div>
+                      {p.payment_type === "Per-Session"
+                        ? `${formatCurrency(perSession)} / session (Total ${formatCurrency(p.package_fee)})`
+                        : formatCurrency(Number(p.package_fee) - Number(p.discount_amount))}
+                    </div>
+                    {p.invoice && (
+                      <button
+                        type="button"
+                        className="audit-link mono"
+                        title="Open Professional Invoice (A4 / A5)"
+                        onClick={() => setPreviewInvoiceId(p.invoice!.id)}
+                      >
+                        {p.invoice.invoice_number} ({p.invoice.status})
+                      </button>
+                    )}
+                  </div>
+                );
+              }
             },
             { header: "Status", render: (p) => <StatusBadge status={p.status} /> },
             {
@@ -566,6 +596,7 @@ export function PhysioPage({
                   <th>Session #</th>
                   <th>Scheduled Date</th>
                   <th>Status</th>
+                  <th>Session Invoice</th>
                   <th>Clinical Note</th>
                   <th>Attendance &amp; Date Actions</th>
                 </tr>
@@ -574,11 +605,36 @@ export function PhysioPage({
                 {activePlan.sessions.map((s) => {
                   const isBusy = savingSessionId === s.id;
                   const noteText = s.clinical_note?.content;
+                  const perSessionAmt =
+                    Math.round((Number(activePlan.package_fee) / Math.max(1, activePlan.total_sessions)) * 100) / 100;
                   return (
                     <tr key={s.id}>
                       <td><StatusBadge status={`#${s.session_number}`} tone="badge-primary" /></td>
                       <td>{formatDateOnly(s.scheduled_date)}</td>
                       <td><StatusBadge status={s.attendance_status} /></td>
+                      <td>
+                        {s.invoice ? (
+                          <button
+                            type="button"
+                            className="audit-link mono"
+                            title="View / Print Session Invoice"
+                            onClick={() => setPreviewInvoiceId(s.invoice!.id)}
+                          >
+                            {s.invoice.invoice_number} ({s.invoice.status})
+                          </button>
+                        ) : activePlan.payment_type === "Per-Session" ? (
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            disabled={!can("physio", "session") || isBusy}
+                            onClick={() => void handleGenerateSessionInvoice(s.id)}
+                          >
+                            Generate Invoice ({formatCurrency(perSessionAmt)})
+                          </button>
+                        ) : (
+                          <span style={{ color: "var(--muted)", fontSize: 12 }}>Covered in Package</span>
+                        )}
+                      </td>
                       <td style={{ maxWidth: 340 }}>
                         {noteText ? (
                           <span>{noteText}</span>
@@ -641,13 +697,42 @@ export function PhysioPage({
           <div className="form-grid">
             <div className="form-field"><label>Treatment Name *</label><input name="name" defaultValue={editingTreatment?.name ?? ""} placeholder="e.g. Sports Ankle Rehab" required /></div>
             <div className="form-field"><label>Category *</label><input name="category" defaultValue={editingTreatment?.category ?? "Orthopedic Rehab"} required /></div>
-            <div className="form-field"><label>Default Sessions *</label><input name="default_sessions" type="number" min={1} max={100} defaultValue={editingTreatment?.default_sessions ?? 10} required /></div>
+            <div className="form-field">
+              <label>Default Sessions *</label>
+              <input
+                name="default_sessions"
+                type="number"
+                min={1}
+                max={100}
+                value={treatDefaultSessions}
+                onChange={(e) => setTreatDefaultSessions(Math.max(1, Number(e.target.value) || 1))}
+                required
+              />
+            </div>
             <div className="form-field">
               <label>Default Session Gap (Days) *</label>
               <input name="session_gap_days" type="number" min={1} max={30} defaultValue={editingTreatment?.session_gap_days ?? 2} required />
             </div>
-            <div className="form-field"><label>Full Package Fee (₹) *</label><input name="default_package_fee" type="number" min={0} defaultValue={editingTreatment ? Number(editingTreatment.default_package_fee) : 5000} required /></div>
-            <div className="form-field"><label>Per-Session Fee (₹) *</label><input name="per_session_fee" type="number" min={0} defaultValue={editingTreatment ? Number(editingTreatment.per_session_fee) : 600} required /></div>
+            <div className="form-field">
+              <label>Per-Session Fee (₹) *</label>
+              <input
+                name="per_session_fee"
+                type="number"
+                min={0}
+                value={treatPerSessionFee}
+                onChange={(e) => setTreatPerSessionFee(Math.max(0, Number(e.target.value) || 0))}
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label>Auto Full Package Fee (Sessions × Per-Session)</label>
+              <input
+                type="text"
+                readOnly
+                value={formatCurrency(treatPerSessionFee * treatDefaultSessions)}
+                style={{ background: "var(--surface)", fontWeight: 700 }}
+              />
+            </div>
           </div>
           <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 13 }}>
             <input name="skip_sundays" type="checkbox" defaultChecked={editingTreatment ? editingTreatment.skip_sundays : true} />
@@ -704,12 +789,12 @@ export function PhysioPage({
                 onChange={(e) => {
                   const id = e.target.value;
                   setSelectedTreatmentId(id);
-                  applyCatalogDefaults(catalogOptions.find((x) => x.id === id), planPayType);
+                  applyCatalogDefaults(catalogOptions.find((x) => x.id === id));
                 }}
               >
                 {catalogOptions.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.name} ({t.default_sessions} sessions • {formatCurrency(t.default_package_fee)})
+                    {t.name} ({t.default_sessions} sessions • {formatCurrency(t.per_session_fee)}/session)
                   </option>
                 ))}
               </select>
@@ -721,7 +806,7 @@ export function PhysioPage({
                 min={1}
                 max={100}
                 value={planSessions}
-                onChange={(e) => setPlanSessions(Number(e.target.value) || 1)}
+                onChange={(e) => setPlanSessions(Math.max(1, Number(e.target.value) || 1))}
                 required
               />
             </div>
@@ -740,24 +825,33 @@ export function PhysioPage({
               <label>Payment Type</label>
               <select
                 value={planPayType}
-                onChange={(e) => {
-                  const pt = e.target.value as "Full-Package" | "Per-Session";
-                  setPlanPayType(pt);
-                  applyCatalogDefaults(catalogOptions.find((x) => x.id === selectedTreatmentId), pt);
-                }}
+                onChange={(e) => setPlanPayType(e.target.value as "Full-Package" | "Per-Session")}
               >
                 <option value="Full-Package">Full-Package</option>
                 <option value="Per-Session">Per-Session</option>
               </select>
             </div>
             <div className="form-field">
-              <label>Package Fee (₹) *</label>
+              <label>Per-Session Fee (₹) *</label>
               <input
                 type="number"
                 min={0}
-                value={planFee}
-                onChange={(e) => setPlanFee(Number(e.target.value) || 0)}
+                value={planPerSessionFee}
+                onChange={(e) => setPlanPerSessionFee(Math.max(0, Number(e.target.value) || 0))}
                 required
+              />
+            </div>
+            <div className="form-field">
+              <label>{planPayType === "Full-Package" ? "Full Package Invoice Amount (₹)" : "Invoice Now (Session #1) / Total Package"}</label>
+              <input
+                type="text"
+                readOnly
+                value={
+                  planPayType === "Full-Package"
+                    ? formatCurrency(planPerSessionFee * planSessions)
+                    : `${formatCurrency(planPerSessionFee)} now • Total ${formatCurrency(planPerSessionFee * planSessions)}`
+                }
+                style={{ background: "var(--surface)", fontWeight: 700 }}
               />
             </div>
             <div className="form-field"><label>Discount (₹)</label><input name="discount_amount" type="number" min={0} defaultValue={0} /></div>

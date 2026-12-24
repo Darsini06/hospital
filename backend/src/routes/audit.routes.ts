@@ -23,15 +23,17 @@ async function resolveAuditScope(user: NonNullable<Request["user"]>): Promise<{
   if (crossDept.includes(user.hierarchy.tier)) return null;
 
   const accounts = await prisma.userAccount.findMany({
-    where:
-      user.hierarchy.tier === "MEDICAL_OPS_MANAGER"
+    where: {
+      hospital_id: user.hospitalId,
+      ...(user.hierarchy.tier === "MEDICAL_OPS_MANAGER"
         ? {
             OR: [
               { employee: { employee_type: "Doctor" } },
               { role: { code: "MEDICAL_OPS_MANAGER" } }
             ]
           }
-        : { employee: { employee_type: user.employeeType } },
+        : { employee: { employee_type: user.employeeType } })
+    },
     select: { id: true, employee_id: true }
   });
 
@@ -55,7 +57,7 @@ router.get(
     const roleFilter = typeof req.query.role === "string" ? req.query.role : "ALL";
     const patientFilter = typeof req.query.patient_id === "string" ? req.query.patient_id : "ALL";
 
-    const filter: Record<string, unknown> = {};
+    const filter: Record<string, unknown> = { hospital_id: user.hospitalId };
     if (roleFilter !== "ALL") filter.actor_role = roleFilter;
     if (patientFilter !== "ALL") filter.patient_id = patientFilter;
 
@@ -80,7 +82,10 @@ router.get(
         .limit(pg.pageSize)
         .lean(),
       AuditEventModel.countDocuments(filter),
-      prisma.patient.findMany({ select: { id: true, uhid: true, first_name: true, last_name: true } })
+      prisma.patient.findMany({
+        where: { hospital_id: user.hospitalId },
+        select: { id: true, uhid: true, first_name: true, last_name: true }
+      })
     ]);
 
     const patMap = new Map(
@@ -105,14 +110,19 @@ router.get(
       return;
     }
 
-    const scope = await resolveAuditScope(req.user!);
-    const noteFilter: Record<string, unknown> = scope
-      ? { author_id: { $in: scope.employeeIds } }
-      : {};
+    const user = req.user!;
+    const scope = await resolveAuditScope(user);
+    const noteFilter: Record<string, unknown> = {
+      hospital_id: user.hospitalId,
+      ...(scope ? { author_id: { $in: scope.employeeIds } } : {})
+    };
 
     const [notes, patients] = await Promise.all([
       ClinicalNoteModel.find(noteFilter).sort({ created_at: -1 }).limit(100).lean(),
-      prisma.patient.findMany({ select: { id: true, uhid: true, first_name: true, last_name: true } })
+      prisma.patient.findMany({
+        where: { hospital_id: user.hospitalId },
+        select: { id: true, uhid: true, first_name: true, last_name: true }
+      })
     ]);
     const patMap = new Map(
       patients.map((p) => [p.id, `${p.first_name} ${p.last_name} (${p.uhid})`])
@@ -136,10 +146,12 @@ router.get(
       return;
     }
 
-    const scope = await resolveAuditScope(req.user!);
-    const activityFilter: Record<string, unknown> = scope
-      ? { user_id: { $in: scope.userIds } }
-      : {};
+    const user = req.user!;
+    const scope = await resolveAuditScope(user);
+    const activityFilter: Record<string, unknown> = {
+      hospital_id: user.hospitalId,
+      ...(scope ? { user_id: { $in: scope.userIds } } : {})
+    };
 
     const [userActivity, systemEvents] = await Promise.all([
       UserActivityLogModel.find(activityFilter).sort({ timestamp: -1 }).limit(50).lean(),
